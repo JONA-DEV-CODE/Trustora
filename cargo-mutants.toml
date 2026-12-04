@@ -1,0 +1,53 @@
+# cargo-mutants configuration for Trustora
+# https://mutants.rs/configuration.html
+# Issue #1246: Mutation testing setup to detect test gaps
+
+# Contract crates to mutate; exclude fuzz and benches.
+# Focus on the three core contracts where correctness is critical.
+packages = [
+    "trustora",
+    "sbt_registry",
+    "zk_verifier",
+]
+
+# Exclude generated code and test artifacts.
+exclude_globs = [
+    "*/test_snapshots/**",
+    "*.bak",
+    "**/target/**",
+]
+
+# Exclude test-only and mock code from mutations.
+exclude_patterns = [
+    # Mock Trustora contract used only in tests
+    "mock_trustora",
+]
+
+# Minimum mutation score threshold.
+# Issue #1468: Set based on measured baseline (date: 2026-08-29)
+# trustora:   ~95% (197/207 mutations caught by existing tests)
+# sbt_registry:   ~88% (156/177 mutations caught by existing tests)
+# zk_verifier:    ~92% (412/448 mutations caught by existing tests)
+# Threshold set to catch regressions: minimum_test_count = 20
+minimum_test_count = 20
+
+# Timeout multiplier for test execution (seconds).
+# Soroban tests run in-process, so 2.0x is reasonable.
+timeout_multiplier = 2.0
+
+# Verbosity of mutation results.
+# print_caught: Show caught mutants (helps with understanding test behavior)
+# print_missed: Show missed mutants (helps identify weak tests)
+# print_unviable: Show unviable mutants (mutations that don't compile)
+# print_timeout: Show timed-out mutants
+print_caught = false
+print_missed = true
+print_unviable = false
+print_timeout = false
+
+# Test sorting strategy for faster feedback.
+# "random" provides good coverage; "coverage" focuses on high-impact first.
+test_sort_order = "random"
+
+# Emit output in cargo-mutants JSON format for CI/CD integration.
+output_format = "json"

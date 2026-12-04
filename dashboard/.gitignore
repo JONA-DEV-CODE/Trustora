@@ -1,0 +1,45 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+.env.local
+.env.*.local
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+.next
+out
+build/
+
+# Compiled contract client artefacts — TypeScript sources in src/lib/contracts/
+# are the single source of truth; .js siblings are stale build output (#1461).
+src/lib/contracts/*.js
+
+# Cache and testing
+.cache/
+.eslintcache
+.nyc_output/
+coverage/
+
+# OS files
+Thumbs.db
+.DS_Store
+

@@ -1,0 +1,156 @@
+# Build artifacts
+target/
+*.wasm
+*.d
+
+# Editor/backup files
+*.bak
+*.orig
+
+# Node
+node_modules/
+frontend/node_modules/
+dashboard/node_modules/
+api-server/node_modules/
+
+# Lock files (generated)
+frontend/package-lock.json
+frontend/pnpm-lock.yaml
+api-server/package-lock.json
+
+# Coverage
+coverage/
+frontend/coverage/
+dashboard/coverage/
+api-server/coverage/
+*.lcov
+.nyc_output/
+lcov.info
+.c8/
+
+# Test snapshots and fixtures generated at runtime
+**/test_snapshots/
+**/__snapshots__/
+**/*.snap
+**/proptest-regressions/
+
+# API contract snapshots are committed as a regression baseline (see
+# api-server/tests/snapshots.test.ts)
+!api-server/tests/__snapshots__/
+!api-server/tests/__snapshots__/*.snap
+
+# Backup files
+*.bak.*
+**/*.rs.bak
+
+# Proptest regression files — excluded by default, but committed for
+# contracts where seeds are part of the test contract.
+**/proptest-regressions/
+!contracts/trustora/proptest-regressions/
+!contracts/trustora/proptest-regressions/**
+!contracts/sbt_registry/proptest-regressions/
+!contracts/sbt_registry/proptest-regressions/**
+!contracts/zk_verifier/proptest-regressions/
+!contracts/zk_verifier/proptest-regressions/**
+
+# Benchmark history / artifacts
+benches/history/*.json
+benches/history/*.csv
+
+# Profiling artifacts
+*.profdata
+*.profraw
+perf.data
+perf.data.old
+
+# Editor temp / generated
+*.tmp
+.direnv/
+.envrc
+
+# Python bytecode (scripts)
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+
+# Log files
+*.log
+logs/
+
+# Runtime / local data stores
+api-server/.data/
+.data/
+
+# IDE / OS
+.DS_Store
+*.swp
+*.swo
+.vscode/settings.json
+.idea/
+*.iml
+Thumbs.db
+
+# Misc
+.env
+*.env.local
+dist/
+dashboard/dist/
+frontend/dist/
+api-server/dist/
+
+# Generated TypeScript API client (issue #1309) — regenerate with
+# `npm --prefix api-server run generate:client`. The OpenAPI spec it's
+# generated from (api-server/openapi/openapi.json) IS committed.
+api-server/generated/
+
+# Hardhat build/fork cache (bridge integration test fixture)
+api-server/cache/
+api-server/artifacts/
+
+# Rust / Cargo
+Cargo.lock.bak
+
+# Fuzz artifacts
+fuzz/corpus/
+fuzz/artifacts/
+
+# Alertmanager rendered config (contains secrets — never commit)
+monitoring/prometheus/alertmanager.rendered.yml
+
+# Mutation testing
+mutants.out/
+mutants.out.old/
+
+# TLC model-checker state directory
+formal-verification/states/
+
+# Temporary / generated docs
+plan.md
+plan2.md
+task.md
+CHANGELOG_ISSUES_*.md
+FILES_CHANGED.txt
+TASK_IMPLEMENTATIONS.md
+IMPLEMENTATION_SUMMARY.md
+VERIFICATION_CHECKLIST.md
+
+# Rust source backup files (e.g. lib.rs.bak created by editors/tools)
+**/*.rs.bak
+**/*.rs.orig
+**/*.rs.tmp
+
+# Soroban / Stellar generated artifacts
+*.wasm.gz
+.stellar/
+
+# OS-generated junk
+**/.DS_Store
+**/Thumbs.db
+
+# Longevity test output (#1632)
+longevity-reports/
+
+# Development status dashboard output (scripts/dev_status.py, #1673)
+reports/dev-status/
+# Issue #1676: local development env files (only the .example is committed)
+api-server/.env.development

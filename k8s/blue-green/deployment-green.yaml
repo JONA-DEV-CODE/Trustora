@@ -1,0 +1,112 @@
+# api-server "green" slot — Issue #1648: blue-green deployment.
+#
+# One of two identical Deployments (blue / green). Only the slot selected by
+# the live Service (service.yaml, selector `slot: <active>`) receives
+# production traffic; the other slot is idle or hosts the next release and is
+# reachable through the preview Service (service-preview.yaml) for
+# pre-switch validation.
+#
+# Do not edit image tags here by hand — scripts/blue_green_deploy.sh sets the
+# image on the idle slot with `kubectl set image`. See
+# docs/blue-green-deployment.md.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trustora-api-server-green
+  namespace: trustora
+  labels:
+    app: trustora-api-server
+    slot: green
+    app.kubernetes.io/name: trustora-api-server
+    app.kubernetes.io/component: api
+    app.kubernetes.io/part-of: trustora
+spec:
+  # Idle at install time; blue_green_deploy.sh scales this up for a release.
+  replicas: 0
+  selector:
+    matchLabels:
+      app: trustora-api-server
+      slot: green
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: trustora-api-server
+        slot: green
+        app.kubernetes.io/name: trustora-api-server
+        app.kubernetes.io/component: api
+        app.kubernetes.io/part-of: trustora
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics/events"
+        prometheus.io/port: "3001"
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: api-server
+          # Tag is set at deploy time by scripts/blue_green_deploy.sh via
+          # `kubectl set image`. Do not set :latest here. See issue #1825.
+          image: trustora/api-server:IMAGE_TAG
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: PORT
+              value: "3001"
+            - name: LOG_LEVEL
+              value: info
+            - name: LOG_FILE
+              value: /var/log/trustora/api.log
+            - name: DEPLOYMENT_SLOT
+              value: green
+          envFrom:
+            - secretRef:
+                name: trustora-api-server-env
+          # Allow in-flight requests to drain after the Service stops routing
+          # here, before SIGTERM reaches the process.
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 10"]
+          startupProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: log-dir
+              mountPath: /var/log/trustora
+      volumes:
+        - name: log-dir
+          emptyDir: {}

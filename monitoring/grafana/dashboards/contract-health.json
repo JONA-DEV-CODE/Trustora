@@ -1,0 +1,364 @@
+{
+  "title": "Contract Health",
+  "uid": "qp-contract-health",
+  "schemaVersion": 38,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Contract Paused",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "trustora_contract_paused",
+          "legendFormat": "paused"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "OK",
+                  "color": "green"
+                },
+                "1": {
+                  "text": "PAUSED",
+                  "color": "red"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "API Up",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "up{job=\"trustora-exporter\"}",
+          "legendFormat": "up"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "DOWN",
+                  "color": "red"
+                },
+                "1": {
+                  "text": "UP",
+                  "color": "green"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "Error Rate (5m)",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "rate(trustora_api_errors_total[5m])",
+          "legendFormat": "errors/s"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "thresholds": {
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "Active Slices",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "trustora_active_slices_total",
+          "legendFormat": "slices"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Recent Errors by Code",
+      "type": "table",
+      "targets": [
+        {
+          "expr": "sum by (error_code) (increase(trustora_api_errors_total[1h]))",
+          "legendFormat": "{{error_code}}",
+          "instant": true
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 6,
+      "title": "Error Rate Over Time",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "rate(trustora_api_errors_total[5m])",
+          "legendFormat": "errors/s"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 7,
+      "title": "Contract Logs",
+      "type": "logs",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "expr": "{job=\"trustora-api\"}",
+          "legendFormat": ""
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 10
+      }
+    },
+    {
+      "id": 8,
+      "title": "Migration Progress",
+      "type": "gauge",
+      "targets": [
+        {
+          "expr": "trustora_migration_progress_ratio",
+          "legendFormat": "job {{migration_id}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "thresholds": {
+            "steps": [
+              {
+                "color": "blue",
+                "value": 0
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 8,
+        "h": 6
+      }
+    },
+    {
+      "id": 9,
+      "title": "Migration Jobs",
+      "type": "table",
+      "description": "One row per configured migration_id (MIGRATION_JOB_IDS). status: 0=InProgress, 1=Completed.",
+      "targets": [
+        {
+          "expr": "trustora_migration_status",
+          "legendFormat": "status",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "trustora_migration_cursor",
+          "legendFormat": "cursor",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "trustora_migration_total_items",
+          "legendFormat": "total_items",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "trustora_migration_migrated_total",
+          "legendFormat": "migrated",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "expr": "trustora_migration_skipped_total",
+          "legendFormat": "skipped",
+          "instant": true,
+          "format": "table"
+        }
+      ],
+      "gridPos": {
+        "x": 8,
+        "y": 22,
+        "w": 16,
+        "h": 6
+      }
+    },
+    {
+      "id": 10,
+      "title": "Migration Cursor Over Time",
+      "type": "timeseries",
+      "description": "Cursor should advance monotonically while a job is InProgress; a flat line for an extended period indicates a stalled orchestrator (see MigrationStalled alert).",
+      "targets": [
+        {
+          "expr": "trustora_migration_cursor",
+          "legendFormat": "job {{migration_id}} cursor"
+        },
+        {
+          "expr": "trustora_migration_total_items",
+          "legendFormat": "job {{migration_id}} total_items"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 8
+      }
+    },
+    {
+      "id": 11,
+      "title": "Active Credentials",
+      "type": "stat",
+      "description": "credentials_issued_total - credentials_revoked_total, from get_state_metrics().",
+      "targets": [
+        {
+          "expr": "trustora_credentials_active_total",
+          "legendFormat": "active"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 12,
+      "title": "Revoked Credentials",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "trustora_credentials_revoked_snapshot_total",
+          "legendFormat": "revoked"
+        }
+      ],
+      "gridPos": {
+        "x": 6,
+        "y": 36,
+        "w": 6,
+        "h": 5
+      }
+    },
+    {
+      "id": 13,
+      "title": "Storage Usage Estimate",
+      "type": "timeseries",
+      "description": "Coarse proxy for on-chain storage growth (sum of credential/slice/DID counters). Track the slope, not the absolute value — see docs/operator-health-metrics.md.",
+      "targets": [
+        {
+          "expr": "trustora_storage_entries_estimate",
+          "legendFormat": "storage entries"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 36,
+        "w": 12,
+        "h": 5
+      }
+    },
+    {
+      "id": 14,
+      "title": "Contract State Version",
+      "type": "stat",
+      "description": "Should be a single flat value across all exporter instances; a step change marks an upgrade/migration boundary.",
+      "targets": [
+        {
+          "expr": "trustora_state_version",
+          "legendFormat": "version"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 6,
+        "h": 5
+      }
+    }
+  ]
+}
