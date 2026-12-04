@@ -1,6 +1,6 @@
 # API Endpoint Examples
 
-Practical curl and JavaScript examples for every QuorumProof contract endpoint, with realistic sample responses. All hex values are representative 32-byte or proof-sized payloads.
+Practical curl and JavaScript examples for every Trustora contract endpoint, with realistic sample responses. All hex values are representative 32-byte or proof-sized payloads.
 
 ---
 
@@ -8,7 +8,7 @@ Practical curl and JavaScript examples for every QuorumProof contract endpoint, 
 
 ```bash
 # Environment variables used throughout these examples
-export CONTRACT_QUORUM_PROOF=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
+export CONTRACT_TRUSTORA=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 export CONTRACT_ZK_VERIFIER=CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSC4
 export CONTRACT_SBT_REGISTRY=CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBSC4
 export ADMIN_ADDRESS=GCEZWKCA5VLDNRLN3RPRJMRZOX3Z6G5CHCGZRXDMTGEYJ66SDOQ62RK
@@ -18,14 +18,14 @@ export NETWORK_PASSPHRASE="Test SDF Network ; September 2015"
 
 ---
 
-## Credential Operations (`quorum_proof` contract)
+## Credential Operations (`trustora` contract)
 
 ### Issue a Credential
 
 **curl (via Soroban CLI)**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   --source-account admin_key.json \
   -- issue_credential \
@@ -40,7 +40,7 @@ soroban contract invoke \
 import * as StellarSdk from 'stellar-sdk';
 
 const server = new StellarSdk.SorobanRpc.Server(process.env.RPC_URL);
-const contract = new StellarSdk.Contract(process.env.CONTRACT_QUORUM_PROOF);
+const contract = new StellarSdk.Contract(process.env.CONTRACT_TRUSTORA);
 
 const metadataHash = Buffer.from(
   'a3f1b2c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2',
@@ -74,7 +74,7 @@ const tx = new StellarSdk.TransactionBuilder(sourceAccount, { fee: '100' })
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   -- get_credential \
   --credential-id 42
@@ -110,7 +110,7 @@ console.log(credential);
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   -- get_credentials_by_subject \
   --subject "GBVZHJRZMJXHE3RQXEKW3KRJM45OZDXOLYG35PNZGJDAZOFMFKQLM4H"
@@ -128,7 +128,7 @@ soroban contract invoke \
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   --source-account issuer_key.json \
   -- revoke_credential \
@@ -159,7 +159,7 @@ null
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   -- get_credential_count
 ```
@@ -178,7 +178,7 @@ soroban contract invoke \
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   --source-account issuer_key.json \
   -- create_quorum_slice \
@@ -201,7 +201,7 @@ soroban contract invoke \
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   --source-account attestor_key.json \
   -- attest_credential \
@@ -222,7 +222,7 @@ null
 **curl**
 ```bash
 soroban contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --network testnet \
   -- is_quorum_reached \
   --credential-id 42 \

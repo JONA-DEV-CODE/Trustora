@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
-vi.mock('../../lib/contracts/quorumProof', () => ({
+vi.mock('../../lib/contracts/trustora', () => ({
   getCredential: vi.fn(),
   getAttestors: vi.fn(),
   isExpired: vi.fn(),
@@ -93,7 +93,7 @@ describe('CredentialCompare — validation', () => {
 
 describe('CredentialCompare — identical credentials', () => {
   beforeEach(async () => {
-    const contracts = await import('../../lib/contracts/quorumProof');
+    const contracts = await import('../../lib/contracts/trustora');
     vi.mocked(contracts.getCredential).mockResolvedValue(makeCredential(1n));
     vi.mocked(contracts.getAttestors).mockResolvedValue([]);
     vi.mocked(contracts.isExpired).mockResolvedValue(false);
@@ -122,7 +122,7 @@ describe('CredentialCompare — identical credentials', () => {
 
 describe('CredentialCompare — different credentials', () => {
   beforeEach(async () => {
-    const contracts = await import('../../lib/contracts/quorumProof');
+    const contracts = await import('../../lib/contracts/trustora');
     vi.mocked(contracts.getCredential)
       .mockResolvedValueOnce(makeCredential(1n, { credential_type: 1 }))  // Degree
       .mockResolvedValueOnce(makeCredential(2n, { credential_type: 2 })); // License
@@ -153,7 +153,7 @@ describe('CredentialCompare — different credentials', () => {
 
 describe('CredentialCompare — revoked credential', () => {
   beforeEach(async () => {
-    const contracts = await import('../../lib/contracts/quorumProof');
+    const contracts = await import('../../lib/contracts/trustora');
     vi.mocked(contracts.getCredential)
       .mockResolvedValueOnce(makeCredential(1n, { revoked: false }))
       .mockResolvedValueOnce(makeCredential(2n, { revoked: true }));
@@ -173,7 +173,7 @@ describe('CredentialCompare — revoked credential', () => {
 
 describe('CredentialCompare — fetch error', () => {
   beforeEach(async () => {
-    const contracts = await import('../../lib/contracts/quorumProof');
+    const contracts = await import('../../lib/contracts/trustora');
     vi.mocked(contracts.getCredential).mockRejectedValue(new Error('RPC timeout'));
   });
 

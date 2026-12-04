@@ -1,6 +1,6 @@
-# CI/CD Pipeline — QuorumProof
+# CI/CD Pipeline — Trustora
 
-This document describes the automated CI/CD pipeline for building, testing, and deploying QuorumProof smart contracts.
+This document describes the automated CI/CD pipeline for building, testing, and deploying Trustora smart contracts.
 
 ---
 
@@ -35,7 +35,7 @@ Triggered automatically when a PR is opened or updated against `main`.
 **What it does:**
 
 1. Builds contracts and runs tests.
-2. Deploys all three contracts (`quorum_proof`, `sbt_registry`, `zk_verifier`) to Stellar testnet.
+2. Deploys all three contracts (`trustora`, `sbt_registry`, `zk_verifier`) to Stellar testnet.
 3. Posts a comment on the PR with the deployed contract IDs.
 
 **Required secrets** (configured in the `testnet` GitHub environment):

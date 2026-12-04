@@ -1,5 +1,5 @@
 //! Example: Credential Attestation Contract
-//! Constructed using QuorumProof snippets: `qp-contract`, `qp-error-enum`, `qp-storage-get`, `qp-storage-set`, `qp-require-auth`, `qp-quorum-slice`, `qp-event-publish`.
+//! Constructed using Trustora snippets: `qp-contract`, `qp-error-enum`, `qp-storage-get`, `qp-storage-set`, `qp-require-auth`, `qp-quorum-slice`, `qp-event-publish`.
 
 #![no_std]
 use soroban_sdk::{

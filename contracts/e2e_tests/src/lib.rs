@@ -242,11 +242,11 @@ mod tests {
     // These tests validate that deployed contracts can be invoked on testnet/futurenet
 
     #[tokio::test]
-    async fn test_quorum_proof_issue_credential_flow() {
+    async fn test_trustora_issue_credential_flow() {
         if let Ok(client) = StellarE2EClient::new(Network::Testnet) {
             match client.is_network_reachable().await {
                 Ok(true) => {
-                    println!("Network is reachable, verifying QuorumProof contract deployment...");
+                    println!("Network is reachable, verifying Trustora contract deployment...");
                     // Note: Full contract invocation requires:
                     // - Account setup on testnet
                     // - Contract deployed and contract ID known
@@ -298,7 +298,7 @@ mod tests {
     #[tokio::test]
     async fn test_full_credential_lifecycle() {
         // This test validates the end-to-end credential flow:
-        // 1. QuorumProof: issue_credential
+        // 1. Trustora: issue_credential
         // 2. SbtRegistry: mint (binding credential to SBT)
         // 3. ZkVerifier: verify_claim (on demand proof verification)
         if let Ok(client) = StellarE2EClient::new(Network::Testnet) {

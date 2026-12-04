@@ -4,12 +4,12 @@
 Accepted
 
 ## Context
-QuorumProof issues verifiable credentials (degrees, licenses, employment history) that engineers present to third parties (employers, licensing boards, immigration authorities) to prove professional standing. A single credential typically bundles many attributes: full name, date of birth, institution, graduation year, GPA, license number, jurisdiction, etc.
+Trustora issues verifiable credentials (degrees, licenses, employment history) that engineers present to third parties (employers, licensing boards, immigration authorities) to prove professional standing. A single credential typically bundles many attributes: full name, date of birth, institution, graduation year, GPA, license number, jurisdiction, etc.
 
 Presenting a credential today, with a conventional digital signature (ECDSA/Ed25519), means presenting the entire signed payload — the verifier receives every attribute even when only one or two are relevant (e.g. "is this person licensed in this jurisdiction?" does not require revealing their date of birth or GPA). This is a data minimization problem: engineers are forced to over-share personal data to prove a narrow claim, and every verifier who receives a full credential becomes a copy of the individual's complete professional record sitting in a third party's database.
 
 ## Problem Statement
-How should QuorumProof let a credential holder prove a subset of attested claims to a verifier while:
+How should Trustora let a credential holder prove a subset of attested claims to a verifier while:
 1. Not revealing the other attributes contained in the credential
 2. Preserving unforgeability — the verifier must be convinced the disclosed attributes were signed by a legitimate issuer, without contacting the issuer
 3. Preventing the presentation itself from becoming a new tracking identifier (unlinkability across multiple presentations of the same credential)
@@ -38,7 +38,7 @@ How should QuorumProof let a credential holder prove a subset of attested claims
   - Native selective disclosure — no auxiliary Merkle structure or generic circuit needed
   - Proof size and disclosed message count are independent of the number of hidden messages (constant-size core proof)
   - Presentations are unlinkable: each derived proof is randomized, so two presentations of the same credential to two verifiers (or the same verifier twice) cannot be correlated by the signature material itself
-  - Supports proof-of-knowledge extensions (range proofs, predicates) built on the same pairing group, which QuorumProof already uses for its other ZK circuits
+  - Supports proof-of-knowledge extensions (range proofs, predicates) built on the same pairing group, which Trustora already uses for its other ZK circuits
   - Well-studied security proofs under the q-SDH / DDH assumption in the pairing setting
 - **Cons**:
   - Requires pairing-friendly curve arithmetic (BLS12-381) inside the Soroban contract, which is more expensive per operation than a hash-based check
@@ -46,15 +46,15 @@ How should QuorumProof let a credential holder prove a subset of attested claims
   - Issuer must commit to the maximum message vector length at signing time (schema must be fixed per credential type)
 
 ## Decision
-**Adopt BBS+ signatures as the credential signing and presentation scheme for selective disclosure in QuorumProof**, implemented in `contracts/bbs_plus_v1`.
+**Adopt BBS+ signatures as the credential signing and presentation scheme for selective disclosure in Trustora**, implemented in `contracts/bbs_plus_v1`.
 
 Each credential is signed as a vector of messages (one per attribute). Holders derive presentation proofs off-chain (or via a helper contract call) that disclose only the attributes required by a given verifier; the `bbs_plus_v1` contract verifies the resulting proof of knowledge on-chain without ever learning the hidden attribute values.
 
 ## Rationale
 
-1. **Purpose-built for the problem**: Unlike Merkle redaction or generic SNARK wrapping, BBS+ was designed specifically for multi-message selective disclosure, so it directly minimizes the amount of new cryptographic machinery QuorumProof has to build and audit.
+1. **Purpose-built for the problem**: Unlike Merkle redaction or generic SNARK wrapping, BBS+ was designed specifically for multi-message selective disclosure, so it directly minimizes the amount of new cryptographic machinery Trustora has to build and audit.
 2. **Unlinkability by default**: Each derived proof re-randomizes the signature commitment, so verifiers and issuers cannot correlate separate presentations of the same underlying credential — a requirement for cross-border credential use where an engineer may present to dozens of independent verifiers.
-3. **Reuses existing pairing infrastructure**: QuorumProof already implements pairing operations (`primitives::pairing`, `G1`/`G2`/`Gt` arithmetic) for its ZK verifier stack (see [ADR-003](./adr-003-zk-verification.md)); BBS+ shares this arithmetic base, avoiding a second, unrelated curve library.
+3. **Reuses existing pairing infrastructure**: Trustora already implements pairing operations (`primitives::pairing`, `G1`/`G2`/`Gt` arithmetic) for its ZK verifier stack (see [ADR-003](./adr-003-zk-verification.md)); BBS+ shares this arithmetic base, avoiding a second, unrelated curve library.
 4. **Standardization trajectory**: The IETF CFRG draft gives a reviewed, versioned specification to track, reducing the risk of inventing an ad hoc scheme.
 
 ## Consequences

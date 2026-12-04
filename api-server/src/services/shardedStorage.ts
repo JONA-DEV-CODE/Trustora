@@ -172,7 +172,7 @@ export class ShardedCredentialStore {
     this.readQuorumSize = options.readQuorum ?? Math.floor(this.replicationFactor / 2) + 1;
     validateQuorumConfig(this.replicationFactor, this.writeQuorumSize, this.readQuorumSize);
 
-    this.dataDir = options.dataDir ?? process.env.SHARD_STORE_DATA_DIR ?? path.join(os.tmpdir(), 'quorumproof-shards', randomUUID());
+    this.dataDir = options.dataDir ?? process.env.SHARD_STORE_DATA_DIR ?? path.join(os.tmpdir(), 'trustora-shards', randomUUID());
     this.shards = this.buildShards(this._shardCount, this.replicationFactor, this.generation);
   }
 

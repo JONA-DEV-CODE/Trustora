@@ -3,7 +3,7 @@
 Issue #1661 — Add Cost Alert Thresholds
 
 This document covers the cost monitoring setup, alert thresholds, alert
-routing, and threshold tuning guidance for QuorumProof's Stellar Soroban
+routing, and threshold tuning guidance for Trustora's Stellar Soroban
 gas costs.
 
 For background on the gas cost tracking implementation, see
@@ -30,15 +30,15 @@ Soroban charges a `minResourceFee` (in stroops) per contract invocation,
 based on CPU, memory, and ledger-entry usage. Without monitoring, cost
 overruns go unnoticed until the infrastructure bill arrives.
 
-QuorumProof records every fee via `api-server/src/services/gasCostTracker.ts`
+Trustora records every fee via `api-server/src/services/gasCostTracker.ts`
 and exposes three Prometheus metrics used by the alert rules in
-`monitoring/prometheus/alerts.yml` (group: `quorumproof-cost`):
+`monitoring/prometheus/alerts.yml` (group: `trustora-cost`):
 
 | Metric | Type | Description |
 |---|---|---|
-| `quorumproof_cost_operation_stroops_total` | Counter | Cumulative gas cost per operation name (stroops) |
-| `quorumproof_cost_daily_budget_stroops` | Gauge | Operator-configured daily budget (default 100,000,000 stroops = 10 XLM) |
-| `quorumproof_cost_total_stroops_24h` | Gauge (recorded) | Rolling 24-hour total (computed by recording rule in alerts.yml) |
+| `trustora_cost_operation_stroops_total` | Counter | Cumulative gas cost per operation name (stroops) |
+| `trustora_cost_daily_budget_stroops` | Gauge | Operator-configured daily budget (default 100,000,000 stroops = 10 XLM) |
+| `trustora_cost_total_stroops_24h` | Gauge (recorded) | Rolling 24-hour total (computed by recording rule in alerts.yml) |
 
 1 XLM = 10,000,000 stroops. At $0.12/XLM, 100,000,000 stroops ≈ $0.12/day.
 
@@ -66,12 +66,12 @@ Import the following PromQL queries into a new panel:
 
 ```promql
 # Rolling 24-hour gas cost in XLM
-quorumproof_cost_total_stroops_24h / 10000000
+trustora_cost_total_stroops_24h / 10000000
 
 # Per-operation cost breakdown (top 5, last 24 h)
 topk(5,
   sum by (operation) (
-    increase(quorumproof_cost_operation_stroops_total[24h])
+    increase(trustora_cost_operation_stroops_total[24h])
   )
 ) / 10000000
 ```
@@ -81,12 +81,12 @@ topk(5,
 ## Alert Thresholds
 
 Three alert rules are defined in `monitoring/prometheus/alerts.yml` under
-the `quorumproof-cost` group:
+the `trustora-cost` group:
 
 ### CostBudgetWarning (warning)
 
 ```yaml
-expr: quorumproof_cost_total_stroops_24h > (quorumproof_cost_daily_budget_stroops * 0.80)
+expr: trustora_cost_total_stroops_24h > (trustora_cost_daily_budget_stroops * 0.80)
 for: 15m
 ```
 
@@ -97,18 +97,18 @@ enough time to review top spenders and reduce call volume.
 ### CostBudgetCritical (critical → PagerDuty)
 
 ```yaml
-expr: quorumproof_cost_total_stroops_24h > quorumproof_cost_daily_budget_stroops
+expr: trustora_cost_total_stroops_24h > trustora_cost_daily_budget_stroops
 for: 5m
 ```
 
 Fires when the rolling 24-hour cost **exceeds 100 % of the daily budget**.
-Routes to both `#quorumproof-cost` (Slack) and `#quorumproof-critical`
+Routes to both `#trustora-cost` (Slack) and `#trustora-critical`
 (Slack + PagerDuty) via the alertmanager routing tree.
 
 ### CostOperationSpike (warning)
 
 ```yaml
-expr: increase(quorumproof_cost_operation_stroops_total[1h]) > (quorumproof_cost_daily_budget_stroops / 48)
+expr: increase(trustora_cost_operation_stroops_total[1h]) > (trustora_cost_daily_budget_stroops / 48)
 for: 10m
 ```
 
@@ -126,34 +126,34 @@ as follows:
 
 ```
 CostBudgetWarning (severity: warning, team: platform)
-  → #quorumproof-cost (Slack)
+  → #trustora-cost (Slack)
   → repeat every 4 h
 
 CostBudgetCritical (severity: critical, team: platform)
-  → #quorumproof-cost (Slack)         ← via platform route (continue: true)
-  → #quorumproof-critical (Slack)     ← via critical route
+  → #trustora-cost (Slack)         ← via platform route (continue: true)
+  → #trustora-critical (Slack)     ← via critical route
   → PagerDuty on-call                 ← via critical route
 
 CostOperationSpike (severity: warning, team: platform)
-  → #quorumproof-cost (Slack)
+  → #trustora-cost (Slack)
   → repeat every 4 h
 ```
 
 The `team: platform` label on all cost alerts ensures they are routed to the
-`quorumproof-platform` receiver (dedicated `#quorumproof-cost` channel)
+`trustora-platform` receiver (dedicated `#trustora-cost` channel)
 regardless of severity, so billing alerts are separated from operational
-noise in `#quorumproof-alerts`.
+noise in `#trustora-alerts`.
 
 ### Configuring the Slack channel
 
 ```bash
 # Update the Kubernetes secret to set the webhook URL
-kubectl -n quorumproof create secret generic quorumproof-api-server-env \
+kubectl -n trustora create secret generic trustora-api-server-env \
   --from-literal=SLACK_ALERT_WEBHOOK_URL=https://hooks.slack.com/... \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
-The `#quorumproof-cost` channel must exist in your Slack workspace and
+The `#trustora-cost` channel must exist in your Slack workspace and
 the webhook must be configured to post to it. The channel name is hardcoded
 in `monitoring/prometheus/alertmanager.yml`; change it to match your
 workspace if needed.
@@ -164,7 +164,7 @@ workspace if needed.
 
 ### Setting the daily budget
 
-The daily budget is controlled by the `quorumproof_cost_daily_budget_stroops`
+The daily budget is controlled by the `trustora_cost_daily_budget_stroops`
 Prometheus gauge. The API server reads this from the environment and exposes
 it at `/metrics/costs` for Prometheus:
 
@@ -189,10 +189,10 @@ multipliers in `alerts.yml`. To change:
 # Edit monitoring/prometheus/alerts.yml:
 
 # CostBudgetWarning
-expr: quorumproof_cost_total_stroops_24h > (quorumproof_cost_daily_budget_stroops * 0.70)
+expr: trustora_cost_total_stroops_24h > (trustora_cost_daily_budget_stroops * 0.70)
 
 # CostBudgetCritical
-expr: quorumproof_cost_total_stroops_24h > (quorumproof_cost_daily_budget_stroops * 1.20)
+expr: trustora_cost_total_stroops_24h > (trustora_cost_daily_budget_stroops * 1.20)
 ```
 
 Reload Prometheus after editing alerts.yml:
@@ -263,7 +263,7 @@ When `CostBudgetWarning` or `CostBudgetCritical` fires:
 
 4. **Defer non-critical background work:**
    ```bash
-   kubectl -n quorumproof set env deployment/quorumproof-api-server \
+   kubectl -n trustora set env deployment/trustora-api-server \
      DISABLE_BACKGROUND_JOBS=true
    ```
 

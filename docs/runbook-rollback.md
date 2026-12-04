@@ -54,7 +54,7 @@ Service. If that annotation is empty (the previous slot was already recycled),
 redeploy the last known-good image instead:
 
 ```bash
-./scripts/blue_green_deploy.sh deploy <registry>/quorumproof-api-server:<previous-tag>
+./scripts/blue_green_deploy.sh deploy <registry>/trustora-api-server:<previous-tag>
 ```
 
 ### 2.2 Canary

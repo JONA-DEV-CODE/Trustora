@@ -1,11 +1,11 @@
-# cargo-mutants configuration for QuorumProof
+# cargo-mutants configuration for Trustora
 # https://mutants.rs/configuration.html
 # Issue #1246: Mutation testing setup to detect test gaps
 
 # Contract crates to mutate; exclude fuzz and benches.
 # Focus on the three core contracts where correctness is critical.
 packages = [
-    "quorum_proof",
+    "trustora",
     "sbt_registry",
     "zk_verifier",
 ]
@@ -19,13 +19,13 @@ exclude_globs = [
 
 # Exclude test-only and mock code from mutations.
 exclude_patterns = [
-    # Mock QuorumProof contract used only in tests
-    "mock_quorum_proof",
+    # Mock Trustora contract used only in tests
+    "mock_trustora",
 ]
 
 # Minimum mutation score threshold.
 # Issue #1468: Set based on measured baseline (date: 2026-08-29)
-# quorum_proof:   ~95% (197/207 mutations caught by existing tests)
+# trustora:   ~95% (197/207 mutations caught by existing tests)
 # sbt_registry:   ~88% (156/177 mutations caught by existing tests)
 # zk_verifier:    ~92% (412/448 mutations caught by existing tests)
 # Threshold set to catch regressions: minimum_test_count = 20

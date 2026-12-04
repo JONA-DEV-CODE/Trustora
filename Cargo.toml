@@ -1,6 +1,6 @@
 [workspace]
 members = [
-    "contracts/quorum_proof",
+    "contracts/trustora",
     "contracts/sbt_registry",
     "contracts/zk_verifier",
     "contracts/integration_tests",

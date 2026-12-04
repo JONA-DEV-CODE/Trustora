@@ -17,13 +17,13 @@ apiVersion: chaos-mesh.org/v1alpha1
 kind: NetworkChaos
 metadata:
   name: soroban-rpc-latency
-  namespace: quorumproof
+  namespace: trustora
 spec:
   action: delay
   mode: all
   selector:
     namespaces:
-      - quorumproof
+      - trustora
     labelSelectors:
       app.kubernetes.io/component: monitoring
   delay:
@@ -36,7 +36,7 @@ spec:
     mode: all
     selector:
       namespaces:
-        - quorumproof
+        - trustora
       labelSelectors:
         app.kubernetes.io/component: monitoring
   direction: to

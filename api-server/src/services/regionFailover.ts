@@ -266,18 +266,18 @@ export class RegionFailoverDetector {
     const labels = `region="${s.region}",role="${s.role}"`;
     const peerUp = s.peer.state === 'healthy' ? 1 : s.peer.state === 'unhealthy' ? 0 : -1;
     return [
-      '# HELP quorumproof_region_peer_up Peer region readiness as seen from this region (1 up, 0 down, -1 unknown).',
-      '# TYPE quorumproof_region_peer_up gauge',
-      `quorumproof_region_peer_up{${labels}} ${peerUp}`,
-      '# HELP quorumproof_region_failover_active 1 when this secondary region is serving because the primary is down.',
-      '# TYPE quorumproof_region_failover_active gauge',
-      `quorumproof_region_failover_active{${labels}} ${s.failoverActive ? 1 : 0}`,
-      '# HELP quorumproof_region_peer_probe_latency_ms Latency of the last peer health probe.',
-      '# TYPE quorumproof_region_peer_probe_latency_ms gauge',
-      `quorumproof_region_peer_probe_latency_ms{${labels}} ${s.peer.lastLatencyMs ?? 0}`,
-      '# HELP quorumproof_region_failovers_total Failover activations observed by this process.',
-      '# TYPE quorumproof_region_failovers_total counter',
-      `quorumproof_region_failovers_total{${labels}} ${s.totalFailovers}`,
+      '# HELP trustora_region_peer_up Peer region readiness as seen from this region (1 up, 0 down, -1 unknown).',
+      '# TYPE trustora_region_peer_up gauge',
+      `trustora_region_peer_up{${labels}} ${peerUp}`,
+      '# HELP trustora_region_failover_active 1 when this secondary region is serving because the primary is down.',
+      '# TYPE trustora_region_failover_active gauge',
+      `trustora_region_failover_active{${labels}} ${s.failoverActive ? 1 : 0}`,
+      '# HELP trustora_region_peer_probe_latency_ms Latency of the last peer health probe.',
+      '# TYPE trustora_region_peer_probe_latency_ms gauge',
+      `trustora_region_peer_probe_latency_ms{${labels}} ${s.peer.lastLatencyMs ?? 0}`,
+      '# HELP trustora_region_failovers_total Failover activations observed by this process.',
+      '# TYPE trustora_region_failovers_total counter',
+      `trustora_region_failovers_total{${labels}} ${s.totalFailovers}`,
       '',
     ].join('\n');
   }

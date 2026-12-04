@@ -1,6 +1,6 @@
 # Quorum Slice Trust Model — Contributor Guide
 
-This guide walks through how QuorumProof's trust model works end-to-end: from the FBA theory that underpins it all the way down to the exact `quorum_proof` contract calls a developer makes. It is intended for contributors who are new to the codebase or to Stellar's Federated Byzantine Agreement (FBA) model.
+This guide walks through how Trustora's trust model works end-to-end: from the FBA theory that underpins it all the way down to the exact `trustora` contract calls a developer makes. It is intended for contributors who are new to the codebase or to Stellar's Federated Byzantine Agreement (FBA) model.
 
 > **Prerequisites**: Skim [ADR-001: FBA Trust Model](./adr/adr-001-fba-trust-model.md) first. This guide deliberately does not restate the theoretical rationale — ADR-001 covers that. Instead it translates the theory into concrete contract interactions.
 
@@ -22,7 +22,7 @@ This guide walks through how QuorumProof's trust model works end-to-end: from th
 
 ## 1. What Is a Quorum Slice?
 
-In Stellar's FBA model each participant defines its own *quorum slice* — the minimal set of peers whose agreement is sufficient to accept a fact. QuorumProof applies this directly to credential attestation:
+In Stellar's FBA model each participant defines its own *quorum slice* — the minimal set of peers whose agreement is sufficient to accept a fact. Trustora applies this directly to credential attestation:
 
 - An engineer (the **credential subject**) owns a `credential_id`.
 - She defines a **quorum slice** consisting of the institutions she trusts: her university, a national engineering society, and one or more former employers.
@@ -264,7 +264,7 @@ Below is a concrete example of a Brazilian mechanical engineer, Ana, seeking ver
 
   ┌──────────┐   create_slice(creator=Ana, ...)   ┌──────────────┐
   │   Ana    │ ─────────────────────────────────► │  Contract    │
-  │ (subject)│ ◄── slice_id = 7 ─────────────────│ quorum_proof │
+  │ (subject)│ ◄── slice_id = 7 ─────────────────│ trustora │
   └──────────┘                                    └──────┬───────┘
                                                          │
   ┌──────────┐   attest(attestor=CREA, cred=42,          │
@@ -303,5 +303,5 @@ Below is a concrete example of a Brazilian mechanical engineer, Ana, seeking ver
 - [ADR-001: Federated Byzantine Agreement Trust Model](./adr/adr-001-fba-trust-model.md) — theoretical rationale for FBA
 - [ADR-006: Quorum Intersection Verification](./adr/adr-006-quorum-intersection-verification.md) — nested slices, off-chain certificate pattern, equivocation handling
 - [ADR-008: Economic Security Model](./adr/adr-008-economic-security-model.md) — reputation-tied weighting and cost-of-attack estimation
-- [contracts/quorum_proof/API.md](../contracts/quorum_proof/API.md) — full contract API reference
+- [contracts/trustora/API.md](../contracts/trustora/API.md) — full contract API reference
 - [docs/architecture.md](./architecture.md) — broader trust-slice architecture overview

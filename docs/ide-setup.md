@@ -1,7 +1,7 @@
-# IDE Setup Guide — VS Code for QuorumProof
+# IDE Setup Guide — VS Code for Trustora
 
 This guide covers everything you need to get a productive VS Code environment for
-QuorumProof — Rust/Soroban contract development, TypeScript API server, and the
+Trustora — Rust/Soroban contract development, TypeScript API server, and the
 React frontend — all in one workspace.
 
 ---
@@ -60,7 +60,7 @@ manually from the Extensions panel (`Ctrl+Shift+X` / `⌘⇧X`).
 Open the repository root directly:
 
 ```
-File → Open Folder → /path/to/QuorumProof
+File → Open Folder → /path/to/Trustora
 ```
 
 VS Code will automatically pick up `.vscode/settings.json`, `.vscode/tasks.json`,
@@ -73,7 +73,7 @@ and `.vscode/launch.json`.
 Debug configurations live in `.vscode/launch.json`. Open the Run & Debug panel
 (`Ctrl+Shift+D` / `⌘⇧D`), pick a configuration from the dropdown, and press F5.
 
-### Debug Rust Tests (quorum_proof / sbt_registry / zk_verifier)
+### Debug Rust Tests (trustora / sbt_registry / zk_verifier)
 
 These three configurations use **CodeLLDB** (`vadimcn.vscode-lldb`) to compile
 and launch the test binary for a specific Soroban contract package.
@@ -88,7 +88,7 @@ because Soroban's `soroban-sdk` test utilities work on native targets.
 **Steps:**
 
 1. Set a breakpoint anywhere in `contracts/<name>/src/`.
-2. Select e.g. "Debug Rust Tests (quorum_proof)" in the Run & Debug panel.
+2. Select e.g. "Debug Rust Tests (trustora)" in the Run & Debug panel.
 3. Press F5. VS Code compiles the test binary, then pauses at your breakpoint.
 
 **Filtering to a single test:**
@@ -148,7 +148,7 @@ Tasks are defined in `.vscode/tasks.json` and can be run from:
 | **Validate Environment** | Runs `scripts/validate_env.sh` — checks that required env vars and tools are present |
 | **Start API Server** | `npm run dev` in `api-server/` — starts the TypeScript API server with `tsx` |
 | **Start Frontend** | `npm run dev` in `frontend/` — starts the Vite dev server |
-| **Run CLI Help** | `./cli/qp --help` — shows available CLI commands (requires CLI binary from issue #1662) |
+| **Run CLI Help** | `./cli/trustora --help` — shows available CLI commands (requires CLI binary from issue #1662) |
 
 Rust tasks ("Build Contracts", "Test Contracts") use the `$rustc` problem matcher,
 so compiler errors appear in VS Code's Problems panel and you can navigate to them
@@ -191,13 +191,13 @@ is much faster than `cargo build`. Errors appear as squiggles immediately.
 
 ### Multiple workspace members
 
-The Cargo workspace has five members (`quorum_proof`, `sbt_registry`, `zk_verifier`,
+The Cargo workspace has five members (`trustora`, `sbt_registry`, `zk_verifier`,
 `integration_tests`, `e2e_tests`). rust-analyzer loads all of them. If you only
 want to work on one contract, you can narrow the scope with:
 
 ```json
 "rust-analyzer.linkedProjects": [
-  "contracts/quorum_proof/Cargo.toml"
+  "contracts/trustora/Cargo.toml"
 ]
 ```
 

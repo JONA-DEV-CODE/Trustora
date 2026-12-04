@@ -1,8 +1,8 @@
 /**
  * Issue #3 follow-up — monitoring/prometheus/prometheus.yml never scraped
  * api-server's /metrics/events route, so the four alert rules in alerts.yml
- * that reference quorumproof_critical_events_total /
- * quorumproof_critical_event_alert_failures_total could never evaluate true.
+ * that reference trustora_critical_events_total /
+ * trustora_critical_event_alert_failures_total could never evaluate true.
  *
  * These tests read the real monitoring/prometheus/*.yml files (not copies)
  * so a future rename on either side of the contract breaks CI instead of
@@ -27,14 +27,14 @@ const CRITICAL_EVENT_ALERT_NAMES = [
   'CriticalEventAlertingDegraded',
 ] as const;
 
-/** Pulls out `- alert: <name>` ... next `- alert:`/EOF block, then every `quorumproof_*` token in it. */
+/** Pulls out `- alert: <name>` ... next `- alert:`/EOF block, then every `trustora_*` token in it. */
 function metricNamesReferencedByAlert(alertsYml: string, alertName: string): string[] {
   const startMarker = `- alert: ${alertName}`;
   const start = alertsYml.indexOf(startMarker);
   if (start === -1) throw new Error(`alert ${alertName} not found in alerts.yml`);
   const nextAlert = alertsYml.indexOf('- alert:', start + startMarker.length);
   const block = alertsYml.slice(start, nextAlert === -1 ? undefined : nextAlert);
-  const matches = block.match(/quorumproof_[a-zA-Z0-9_]+/g) ?? [];
+  const matches = block.match(/trustora_[a-zA-Z0-9_]+/g) ?? [];
   return [...new Set(matches)];
 }
 
@@ -47,7 +47,7 @@ describe('critical-event alert rules reference metrics the listener actually emi
   const exposition = listener.getMetricsPrometheus();
 
   for (const alertName of CRITICAL_EVENT_ALERT_NAMES) {
-    it(`every quorumproof_* metric in ${alertName}'s expr is emitted by getMetricsPrometheus()`, () => {
+    it(`every trustora_* metric in ${alertName}'s expr is emitted by getMetricsPrometheus()`, () => {
       const names = metricNamesReferencedByAlert(alertsYml, alertName);
       expect(names.length).toBeGreaterThan(0);
       for (const name of names) {
@@ -62,7 +62,7 @@ describe('critical-event alert rules reference metrics the listener actually emi
     const allReferenced = new Set(
       CRITICAL_EVENT_ALERT_NAMES.flatMap((name) => metricNamesReferencedByAlert(alertsYml, name))
     );
-    expect(allReferenced).toEqual(new Set(['quorumproof_critical_events_total', 'quorumproof_critical_event_alert_failures_total']));
+    expect(allReferenced).toEqual(new Set(['trustora_critical_events_total', 'trustora_critical_event_alert_failures_total']));
   });
 });
 

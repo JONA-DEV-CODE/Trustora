@@ -65,7 +65,7 @@ if [[ $ALL -eq 1 ]]; then
   command -v docker >/dev/null 2>&1 || { echo "error: docker is required for --all" >&2; exit 2; }
   overall=0
   while IFS='|' read -r name context dockerfile; do
-    ref="quorumproof/${name}:scan-local"
+    ref="trustora/${name}:scan-local"
     echo "==> Building $name"
     docker build -q -t "$ref" -f "$ROOT_DIR/$dockerfile" "$ROOT_DIR/$context" >/dev/null
     set +e

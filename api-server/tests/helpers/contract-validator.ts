@@ -101,7 +101,7 @@ export interface ValidationResult {
 }
 
 /**
- * Contract definitions for QuorumProof API
+ * Contract definitions for Trustora API
  */
 export const CREDENTIAL_CONTRACT: ApiContract = {
   endpoint: "/credentials/:id",

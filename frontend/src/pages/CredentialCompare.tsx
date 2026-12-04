@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navbar } from '../components/Navbar';
-import { getCredential, getAttestors, isExpired } from '../lib/contracts/quorumProof';
-import type { Credential } from '../lib/contracts/quorumProof';
+import { getCredential, getAttestors, isExpired } from '../lib/contracts/trustora';
+import type { Credential } from '../lib/contracts/trustora';
 import { credTypeLabel, formatAddress, formatTimestamp } from '../lib/credentialUtils';
 import { captureError } from '../lib/sentry';
 
@@ -191,7 +191,7 @@ export default function CredentialCompare() {
           Powered by{' '}
           <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Soroban</a>
           {' · '}
-          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">QuorumProof</a>
+          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">Trustora</a>
         </div>
       </footer>
     </>

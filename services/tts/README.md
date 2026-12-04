@@ -1,10 +1,10 @@
-# QuorumProof TTS Service
+# Trustora TTS Service
 
-A provider-agnostic Text-to-Speech (TTS) client library for the QuorumProof platform.
+A provider-agnostic Text-to-Speech (TTS) client library for the Trustora platform.
 
 ## Purpose
 
-`TTSService` enables QuorumProof to read credential and attestation status aloud,
+`TTSService` enables Trustora to read credential and attestation status aloud,
 supporting accessibility requirements for users with visual impairments or who prefer
 audio feedback. Example use cases:
 
@@ -50,7 +50,7 @@ Or import the TypeScript source directly in a monorepo setup with workspace refe
 ## Usage
 
 ```typescript
-import { TTSService, TTSError } from '@quorumproof/tts-service';
+import { TTSService, TTSError } from '@trustora/tts-service';
 
 // Implement TTSProvider for your chosen backend (example: ElevenLabs)
 const elevenLabsProvider = {
@@ -100,13 +100,13 @@ jitter" recommendation):
 
 ```bash
 # Build
-docker build -t quorumproof-tts -f services/tts/Dockerfile services/tts
+docker build -t trustora-tts -f services/tts/Dockerfile services/tts
 
 # Run (pass provider credentials via env)
 docker run -p 3010:3010 \
   -e ELEVENLABS_API_KEY=... \
   -e TTS_MAX_RETRIES=3 \
-  quorumproof-tts
+  trustora-tts
 ```
 
 The container exposes port `3010` and expects a thin HTTP wrapper (not included) to be

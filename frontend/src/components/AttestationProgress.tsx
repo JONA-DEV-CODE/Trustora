@@ -2,7 +2,7 @@
  * AttestationProgress — issue #468
  * Shows signed vs pending attestors and estimated time to completion.
  */
-import type { QuorumSlice } from '../lib/contracts/quorumProof';
+import type { QuorumSlice } from '../lib/contracts/trustora';
 import { formatAddress } from '../lib/credentialUtils';
 import { estimateCompletion } from './AttestationProgress.utils';
 

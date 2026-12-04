@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This threat model documents credential fraud vectors in the QuorumProof ecosystem, mitigation strategies, and operational safeguards. It complements the cross-chain trust model documentation and focuses on scenarios where valid-looking but fraudulent credentials enter the system.
+This threat model documents credential fraud vectors in the Trustora ecosystem, mitigation strategies, and operational safeguards. It complements the cross-chain trust model documentation and focuses on scenarios where valid-looking but fraudulent credentials enter the system.
 
 ## Threat Model Scope
 

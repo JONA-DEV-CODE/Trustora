@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof uses zero-knowledge proofs to enable privacy-preserving credential verification on Stellar Soroban. This document specifies the proof formats, verification algorithms, circuit design constraints, and security assumptions for both supported proof systems: **Groth16** and **PLONK**.
+Trustora uses zero-knowledge proofs to enable privacy-preserving credential verification on Stellar Soroban. This document specifies the proof formats, verification algorithms, circuit design constraints, and security assumptions for both supported proof systems: **Groth16** and **PLONK**.
 
 ---
 
@@ -133,7 +133,7 @@ Public inputs are passed as a flat byte string. Each input is a **32-byte big-en
 
 ### 3.1 Standard Public Input Layout for Credential Claims
 
-For all credential claim circuits in QuorumProof, the public inputs follow this convention:
+For all credential claim circuits in Trustora, the public inputs follow this convention:
 
 ```
 Index  Offset  Field             Description
@@ -243,7 +243,7 @@ The permutation polynomial identity and quotient polynomial identity are checked
 
 ## 7. Schnorr Selective Disclosure
 
-For partial claim disclosure (revealing only that a claim exists, not its value), QuorumProof supports a **hash-based Schnorr sigma protocol**. This is separate from the Groth16/PLONK proof system.
+For partial claim disclosure (revealing only that a claim exists, not its value), Trustora supports a **hash-based Schnorr sigma protocol**. This is separate from the Groth16/PLONK proof system.
 
 ### 7.1 Schnorr Proof Format
 
@@ -313,7 +313,7 @@ The contract does **not** enforce nonce uniqueness on-chain (to avoid persistent
 
 ### 8.5 Trusted Setup Requirements
 
-**Groth16:** Requires a circuit-specific trusted setup ceremony (Powers of Tau + phase-2 circuit-specific contributions). The toxic waste from the ceremony must be securely destroyed. QuorumProof recommends using the Hermez/Iden3 phase-1 ceremony outputs.
+**Groth16:** Requires a circuit-specific trusted setup ceremony (Powers of Tau + phase-2 circuit-specific contributions). The toxic waste from the ceremony must be securely destroyed. Trustora recommends using the Hermez/Iden3 phase-1 ceremony outputs.
 
 **PLONK:** Uses a universal structured reference string (SRS). A single phase-1 ceremony (e.g., the Ethereum KZG ceremony) suffices for all circuits. No per-circuit ceremony is required.
 

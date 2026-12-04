@@ -1,9 +1,9 @@
 locals {
   common_tags = {
-    Project     = "quorumproof"
+    Project     = "trustora"
     Environment = "production"
     ManagedBy   = "terraform"
-    Repository  = "QuorumProof/QuorumProof"
+    Repository  = "Trustora/Trustora"
   }
 }
 

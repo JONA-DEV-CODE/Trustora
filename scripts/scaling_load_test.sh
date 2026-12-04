@@ -13,7 +13,7 @@
 #                                   [--rps N] [--dry-run]
 #
 # Environment (override via env or flags):
-#   NAMESPACE        Kubernetes namespace (default: quorumproof)
+#   NAMESPACE        Kubernetes namespace (default: trustora)
 #   LOAD_DURATION    Seconds to sustain load   (default: 120)
 #   LOAD_RPS         Target requests per second (default: 500)
 #   API_URL          Base URL of the api-server  (default: http://localhost:3001)
@@ -33,7 +33,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(dirname "$SCRIPT_DIR")"
 
 # ── Defaults ──────────────────────────────────────────────────────────────────
-NAMESPACE="${NAMESPACE:-quorumproof}"
+NAMESPACE="${NAMESPACE:-trustora}"
 LOAD_DURATION="${LOAD_DURATION:-120}"
 LOAD_RPS="${LOAD_RPS:-500}"
 API_URL="${API_URL:-http://localhost:3001}"
@@ -79,12 +79,12 @@ check_prerequisites() {
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
 hpa_current_replicas() {
-  kubectl -n "$NAMESPACE" get hpa quorumproof-api-server \
+  kubectl -n "$NAMESPACE" get hpa trustora-api-server \
     -o jsonpath='{.status.currentReplicas}' 2>/dev/null || echo "0"
 }
 
 hpa_desired_replicas() {
-  kubectl -n "$NAMESPACE" get hpa quorumproof-api-server \
+  kubectl -n "$NAMESPACE" get hpa trustora-api-server \
     -o jsonpath='{.status.desiredReplicas}' 2>/dev/null || echo "0"
 }
 
@@ -155,14 +155,14 @@ generate_load() {
 record_hpa_status() {
   local label="$1"
   info "HPA status ($label):"
-  kubectl -n "$NAMESPACE" get hpa quorumproof-api-server \
+  kubectl -n "$NAMESPACE" get hpa trustora-api-server \
     -o custom-columns='REPLICAS:.status.currentReplicas,DESIRED:.status.desiredReplicas,MIN:.spec.minReplicas,MAX:.spec.maxReplicas,CPU:.status.currentMetrics[0].resource.current.averageUtilization' \
     2>/dev/null || warn "HPA not found (is it deployed?)"
 }
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 main() {
-  info "=== QuorumProof Scaling Load Test ==="
+  info "=== Trustora Scaling Load Test ==="
   info "Namespace:  $NAMESPACE"
   info "Duration:   ${LOAD_DURATION}s at ${LOAD_RPS} req/s"
   info "API URL:    $API_URL"

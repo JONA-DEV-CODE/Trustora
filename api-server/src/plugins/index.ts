@@ -1,9 +1,9 @@
 /**
  * #1647 — Plugin bootstrap from environment.
  *
- *   QUORUMPROOF_PLUGINS        comma-separated module specifiers, loaded in order
+ *   TRUSTORA_PLUGINS        comma-separated module specifiers, loaded in order
  *                              e.g. "@acme/qp-plugin-audit,./plugins/credential-logger/index.js"
- *   QUORUMPROOF_PLUGIN_CONFIG  JSON object keyed by plugin *specifier*, passed as ctx.config
+ *   TRUSTORA_PLUGIN_CONFIG  JSON object keyed by plugin *specifier*, passed as ctx.config
  *                              e.g. '{"@acme/qp-plugin-audit":{"endpoint":"https://..."}}'
  *   PLUGINS_STRICT             "true" to refuse startup if any plugin fails to load
  *   PLUGIN_EVENT_TIMEOUT_MS    per-event handler timeout (default 5000)
@@ -36,18 +36,18 @@ export async function loadPluginsFromEnv(
   registry: PluginRegistry = pluginRegistry,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<void> {
-  const specs = (env.QUORUMPROOF_PLUGINS ?? '')
+  const specs = (env.TRUSTORA_PLUGINS ?? '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
   if (specs.length === 0) return;
 
   let allConfig: Record<string, Record<string, unknown>> = {};
-  if (env.QUORUMPROOF_PLUGIN_CONFIG) {
+  if (env.TRUSTORA_PLUGIN_CONFIG) {
     try {
-      allConfig = JSON.parse(env.QUORUMPROOF_PLUGIN_CONFIG);
+      allConfig = JSON.parse(env.TRUSTORA_PLUGIN_CONFIG);
     } catch (err) {
-      throw new Error(`QUORUMPROOF_PLUGIN_CONFIG is not valid JSON: ${(err as Error).message}`);
+      throw new Error(`TRUSTORA_PLUGIN_CONFIG is not valid JSON: ${(err as Error).message}`);
     }
   }
 

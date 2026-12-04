@@ -4,7 +4,7 @@
 #   kubectl apply -k k8s/network-policy/
 #
 # Or apply to a specific environment overlay:
-#   kubectl apply -k k8s/network-policy/ -n quorumproof
+#   kubectl apply -k k8s/network-policy/ -n trustora
 #
 # WARNING: Apply default-deny.yaml LAST in the ordering if testing incrementally,
 # or apply all at once with kustomize. Applying default-deny without the allow

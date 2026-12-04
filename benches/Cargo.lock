@@ -872,10 +872,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "quorum-proof-benches"
+name = "trustora-benches"
 version = "0.1.0"
 dependencies = [
- "quorum_proof",
+ "trustora",
  "sbt_registry",
  "serde",
  "serde_json",
@@ -884,7 +884,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "quorum_proof"
+name = "trustora"
 version = "0.1.0"
 dependencies = [
  "soroban-sdk",

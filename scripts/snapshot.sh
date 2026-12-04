@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/snapshot.sh — Export QuorumProof contract state to a JSON snapshot.
+# scripts/snapshot.sh — Export Trustora contract state to a JSON snapshot.
 #
 # Usage:
 #   ./scripts/snapshot.sh [--network testnet|mainnet] [--output path/to/file.json]
@@ -18,14 +18,14 @@ if [[ -f "$ROOT_DIR/.env" ]]; then
 fi
 
 NETWORK="${STELLAR_NETWORK:-testnet}"
-CONTRACT_ID="${CONTRACT_QUORUM_PROOF:?CONTRACT_QUORUM_PROOF must be set}"
+CONTRACT_ID="${CONTRACT_TRUSTORA:?CONTRACT_TRUSTORA must be set}"
 TIMESTAMP="$(date +%F)"
 OUTPUT_DIR="$ROOT_DIR/backups/snapshots"
-OUTPUT_FILE="${1:-$OUTPUT_DIR/quorumproof-$TIMESTAMP.json}"
+OUTPUT_FILE="${1:-$OUTPUT_DIR/trustora-$TIMESTAMP.json}"
 
 mkdir -p "$OUTPUT_DIR"
 
-echo "==> Snapshotting QuorumProof contract $CONTRACT_ID on $NETWORK"
+echo "==> Snapshotting Trustora contract $CONTRACT_ID on $NETWORK"
 
 invoke() {
   soroban contract invoke \

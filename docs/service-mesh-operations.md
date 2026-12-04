@@ -2,7 +2,7 @@
 
 Issue #1660 — Implement Service Mesh for Observability
 
-This guide covers the Istio service mesh deployment for QuorumProof:
+This guide covers the Istio service mesh deployment for Trustora:
 installation, mTLS enforcement, traffic visualisation, and day-2 operations.
 
 ---
@@ -22,7 +22,7 @@ installation, mTLS enforcement, traffic visualisation, and day-2 operations.
 
 ## Overview
 
-QuorumProof uses **Istio** as its service mesh to provide:
+Trustora uses **Istio** as its service mesh to provide:
 
 | Capability | How it's configured |
 |---|---|
@@ -54,13 +54,13 @@ istioctl install --set profile=default -y
 istioctl verify-install
 ```
 
-### 2. Enable sidecar injection for the quorumproof namespace
+### 2. Enable sidecar injection for the trustora namespace
 
 ```bash
-kubectl label namespace quorumproof istio-injection=enabled
+kubectl label namespace trustora istio-injection=enabled
 
 # Restart the api-server so Istio injects the Envoy sidecar
-kubectl -n quorumproof rollout restart deployment/quorumproof-api-server
+kubectl -n trustora rollout restart deployment/trustora-api-server
 ```
 
 ### 3. Apply mesh configuration
@@ -72,7 +72,7 @@ kubectl apply -f k8s/istio-mesh.yaml
 ### 4. Verify sidecar injection
 
 ```bash
-kubectl -n quorumproof get pods -o jsonpath='{range .items[*]}{.metadata.name}: {.spec.containers[*].name}{"\n"}{end}'
+kubectl -n trustora get pods -o jsonpath='{range .items[*]}{.metadata.name}: {.spec.containers[*].name}{"\n"}{end}'
 # Expected: api-server pod shows two containers (api-server + istio-proxy)
 ```
 
@@ -81,7 +81,7 @@ kubectl -n quorumproof get pods -o jsonpath='{range .items[*]}{.metadata.name}: 
 ## mTLS Enforcement
 
 The `PeerAuthentication` resource in `k8s/istio-mesh.yaml` sets mTLS to
-`STRICT` for the entire `quorumproof` namespace. All pod-to-pod
+`STRICT` for the entire `trustora` namespace. All pod-to-pod
 communication must use workload certificates issued by Istio's internal CA
 (Citadel / istiod).
 
@@ -89,11 +89,11 @@ communication must use workload certificates issued by Istio's internal CA
 
 ```bash
 # Check TLS mode for api-server
-istioctl authn tls-check quorumproof-api-server.quorumproof.svc.cluster.local
+istioctl authn tls-check trustora-api-server.trustora.svc.cluster.local
 
 # Expected output:
 # HOST:PORT                                          STATUS    SERVER     CLIENT     AUTHN POLICY  DESTINATION RULE
-# quorumproof-api-server.quorumproof:80              OK        STRICT     ISTIO_MUTUAL  ...
+# trustora-api-server.trustora:80              OK        STRICT     ISTIO_MUTUAL  ...
 ```
 
 ### What mTLS protects
@@ -108,9 +108,9 @@ istioctl authn tls-check quorumproof-api-server.quorumproof.svc.cluster.local
 
 ```bash
 # View the workload certificate for an api-server pod
-kubectl -n quorumproof exec -c istio-proxy \
-  $(kubectl -n quorumproof get pod -l app=quorumproof-api-server -o jsonpath='{.items[0].metadata.name}') \
-  -- openssl s_client -connect quorumproof-api-server:80 2>&1 | head -30
+kubectl -n trustora exec -c istio-proxy \
+  $(kubectl -n trustora get pod -l app=trustora-api-server -o jsonpath='{.items[0].metadata.name}') \
+  -- openssl s_client -connect trustora-api-server:80 2>&1 | head -30
 ```
 
 ---
@@ -127,8 +127,8 @@ success rates, and latency.
 istioctl dashboard kiali
 ```
 
-Navigate to Graph → Namespace: `quorumproof`. You should see:
-- `quorumproof-api-server` as the central node
+Navigate to Graph → Namespace: `trustora`. You should see:
+- `trustora-api-server` as the central node
 - Edges to `stellar-rpc-egress` (external Stellar RPC calls)
 - Health icons (green = healthy, red = error rate elevated)
 
@@ -171,7 +171,7 @@ istioctl dashboard jaeger
 ```
 
 Search by:
-- `service: quorumproof-api-server`
+- `service: trustora-api-server`
 - `operation: /api/credentials/verify-batch`
 - Time range: last 15 minutes
 
@@ -184,7 +184,7 @@ The `Telemetry` resource sets `randomSamplingPercentage: 100` for staging.
 For production, reduce to 1–5 % to control trace volume:
 
 ```bash
-kubectl -n quorumproof patch telemetry quorumproof-telemetry \
+kubectl -n trustora patch telemetry trustora-telemetry \
   --type merge \
   -p '{"spec":{"tracing":[{"providers":[{"name":"zipkin"}],"randomSamplingPercentage":5}]}}'
 ```
@@ -207,15 +207,15 @@ complement the application-level metrics from `monitoring/exporter/`.
 ### Example PromQL queries
 
 ```promql
-# Request success rate for quorumproof-api-server (last 5 min)
-sum(rate(istio_requests_total{destination_service="quorumproof-api-server.quorumproof.svc.cluster.local",response_code!~"5.."}[5m]))
+# Request success rate for trustora-api-server (last 5 min)
+sum(rate(istio_requests_total{destination_service="trustora-api-server.trustora.svc.cluster.local",response_code!~"5.."}[5m]))
   /
-sum(rate(istio_requests_total{destination_service="quorumproof-api-server.quorumproof.svc.cluster.local"}[5m]))
+sum(rate(istio_requests_total{destination_service="trustora-api-server.trustora.svc.cluster.local"}[5m]))
 
 # p95 request latency
 histogram_quantile(0.95,
   sum by (le) (
-    rate(istio_request_duration_milliseconds_bucket{destination_service=~"quorumproof.*"}[5m])
+    rate(istio_request_duration_milliseconds_bucket{destination_service=~"trustora.*"}[5m])
   )
 )
 ```
@@ -231,17 +231,17 @@ histogram_quantile(0.95,
 kubectl apply -f k8s/istio-mesh.yaml
 
 # Verify no validation errors
-istioctl analyze -n quorumproof
+istioctl analyze -n trustora
 ```
 
 ### Disable mTLS temporarily (debug only)
 
 ```bash
-kubectl -n quorumproof patch peerauthentication quorumproof-mtls \
+kubectl -n trustora patch peerauthentication trustora-mtls \
   --type merge \
   -p '{"spec":{"mtls":{"mode":"PERMISSIVE"}}}'
 # Re-enable:
-kubectl -n quorumproof patch peerauthentication quorumproof-mtls \
+kubectl -n trustora patch peerauthentication trustora-mtls \
   --type merge \
   -p '{"spec":{"mtls":{"mode":"STRICT"}}}'
 ```
@@ -250,15 +250,15 @@ kubectl -n quorumproof patch peerauthentication quorumproof-mtls \
 
 ```bash
 istioctl upgrade --set profile=default
-kubectl -n quorumproof rollout restart deployment/quorumproof-api-server
+kubectl -n trustora rollout restart deployment/trustora-api-server
 ```
 
 ### Remove the mesh
 
 ```bash
 kubectl delete -f k8s/istio-mesh.yaml
-kubectl label namespace quorumproof istio-injection-
-kubectl -n quorumproof rollout restart deployment/quorumproof-api-server
+kubectl label namespace trustora istio-injection-
+kubectl -n trustora rollout restart deployment/trustora-api-server
 istioctl uninstall --purge
 ```
 
@@ -271,9 +271,9 @@ istioctl uninstall --purge
 The Istio sidecar init container failed. Check:
 
 ```bash
-kubectl -n quorumproof describe pod <pod-name>
+kubectl -n trustora describe pod <pod-name>
 # Look for iptables errors in the istio-init container log
-kubectl -n quorumproof logs <pod-name> -c istio-init
+kubectl -n trustora logs <pod-name> -c istio-init
 ```
 
 Common cause: the cluster node doesn't allow `NET_ADMIN` capability.
@@ -301,4 +301,4 @@ Stellar RPC latency spikes. Adjust `baseEjectionTime` or
 
 Verify promtail is configured to scrape the Envoy access log path. The
 access logs are written to stdout by default; confirm the promtail config in
-`monitoring/loki/promtail.yml` targets the `quorumproof` namespace pods.
+`monitoring/loki/promtail.yml` targets the `trustora` namespace pods.

@@ -1,4 +1,4 @@
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 import { credTypeLabel, formatAddress, formatTimestamp } from '../lib/credentialUtils';
 
 // ── Types ─────────────────────────────────────────────────────────────────────

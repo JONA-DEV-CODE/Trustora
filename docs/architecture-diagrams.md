@@ -1,6 +1,6 @@
 # System Architecture Diagrams
 
-> Issue #1644. These diagrams show how QuorumProof fits together: the overall
+> Issue #1644. These diagrams show how Trustora fits together: the overall
 > system, how the contracts call each other, how data moves through a
 > credential's lifecycle, and how the system is deployed. The prose reference is
 > [architecture.md](./architecture.md). The design decisions behind the diagrams
@@ -57,14 +57,14 @@ flowchart LR
     subgraph Stellar["Stellar network"]
         RPC[Soroban RPC]
         subgraph Contracts
-            QP[quorum_proof]
+            QP[trustora]
             SBT[sbt_registry]
             ZK[zk_verifier]
         end
     end
 
     subgraph Obs["Observability (monitoring/)"]
-        EXP[quorumproof-exporter]
+        EXP[trustora-exporter]
         PROM[Prometheus]
         AM[Alertmanager]
         GRAF[Grafana]
@@ -88,7 +88,7 @@ flowchart LR
 
 | Component | Responsibility | Source |
 |---|---|---|
-| `quorum_proof` | Credentials, quorum slices, attestations, disputes, pause/admin | `contracts/quorum_proof` |
+| `trustora` | Credentials, quorum slices, attestations, disputes, pause/admin | `contracts/trustora` |
 | `sbt_registry` | Soulbound tokens bound to credentials; non-transferable | `contracts/sbt_registry` |
 | `zk_verifier` | Groth16 / PLONK proof verification over BLS12-381 | `contracts/zk_verifier` |
 | API server | Read-only query layer, indexing, auth, notifications | `api-server/` |
@@ -103,7 +103,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    QP[quorum_proof]
+    QP[trustora]
     SBT[sbt_registry]
     ZK[zk_verifier]
 
@@ -112,7 +112,7 @@ flowchart TD
     QP -->|verify_claim / verify_groth16_proof<br/>in verify_engineer| ZK
 ```
 
-`sbt_registry` stores the `quorum_proof` contract ID at initialization. That's
+`sbt_registry` stores the `trustora` contract ID at initialization. That's
 why it has to be deployed last (see
 [Deployment order](./architecture.md#deployment-order)).
 
@@ -124,7 +124,7 @@ sequenceDiagram
     actor Issuer
     actor Engineer as Engineer (subject)
     actor Att as Attestors<br/>(university, society, employer)
-    participant QP as quorum_proof
+    participant QP as trustora
     participant SBT as sbt_registry
 
     Engineer->>QP: create_slice(creator, attestors, weights, threshold)
@@ -150,7 +150,7 @@ sequenceDiagram
     actor V as Verifier (employer)
     participant API as API server
     participant RPC as Soroban RPC
-    participant QP as quorum_proof
+    participant QP as trustora
     participant SBT as sbt_registry
     participant ZK as zk_verifier
 
@@ -287,7 +287,7 @@ flowchart TB
     AUR1 -. global replication .-> AUR2
     S31 -. cross-region replication .-> S32
     SVC1 & SVC2 --> RPC[Soroban RPC<br/>primary + fallback provider]
-    RPC --> NET[(Stellar mainnet<br/>quorum_proof · sbt_registry · zk_verifier)]
+    RPC --> NET[(Stellar mainnet<br/>trustora · sbt_registry · zk_verifier)]
 ```
 
 Defined in `infra/terraform/` (modules `network`, `compute`, `database`,

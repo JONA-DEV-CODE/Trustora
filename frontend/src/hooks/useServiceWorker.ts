@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Registers the QuorumProof service worker and tracks online/offline state.
+ * Registers the Trustora service worker and tracks online/offline state.
  * Returns `isOnline` — true when the browser has network access.
  */
 export function useServiceWorker(): { isOnline: boolean } {

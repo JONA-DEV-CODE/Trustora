@@ -6,7 +6,7 @@ import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { AttestationProgress } from '../../components/AttestationProgress';
 import { estimateCompletion } from '../../components/AttestationProgress.utils';
-import type { QuorumSlice } from '../../lib/contracts/quorumProof';
+import type { QuorumSlice } from '../../lib/contracts/trustora';
 
 const ADDR_A = 'GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWNN';
 const ADDR_B = 'GBAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWNN';

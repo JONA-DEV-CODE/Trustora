@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Zero-knowledge proof verification is the most cryptographically dense part of QuorumProof, and it is easy to use the `zk_verifier` contract correctly without understanding *why* it is safe. This guide is the missing "how verification actually works" education layer: it walks through the Groth16 proof structure, the PLONK protocol currently implemented on-chain, folding schemes as the likely next step, worked examples with concrete test vectors, and the security implications a developer must keep in mind before shipping changes to this contract.
+Zero-knowledge proof verification is the most cryptographically dense part of Trustora, and it is easy to use the `zk_verifier` contract correctly without understanding *why* it is safe. This guide is the missing "how verification actually works" education layer: it walks through the Groth16 proof structure, the PLONK protocol currently implemented on-chain, folding schemes as the likely next step, worked examples with concrete test vectors, and the security implications a developer must keep in mind before shipping changes to this contract.
 
 This guide is deliberately conceptual/educational. For the authoritative byte-level API, see:
 - [`docs/zk-proof-scheme-specification.md`](./zk-proof-scheme-specification.md) — canonical wire formats
@@ -45,7 +45,7 @@ where vk_x = IC₀ + Σ xᵢ·ICᵢ
 
 If any public input is wrong, or the proof was generated for a different circuit or different verifying key, the pairing equation fails.
 
-### 1.3 How QuorumProof verifies Groth16 today
+### 1.3 How Trustora verifies Groth16 today
 
 Soroban does not currently expose BN254 pairing host functions, so `contracts/zk_verifier` cannot perform the real pairing check above on-chain today. Instead it performs **structural and cryptographic binding validation**:
 1. Proof is exactly 256 bytes and none of `A`, `B`, `C` is the point at infinity (all-zero)
@@ -65,7 +65,7 @@ Where Groth16 needs a per-circuit trusted setup, PLONK (Gabizon, Williamson, Cio
 - KZG opening proofs (`[W_zeta]`, `[W_zeta_omega]`)
 - Scalar evaluations at the challenge point (`a_bar`, `b_bar`, `c_bar`, `s1_bar`, `s2_bar`, `zw_bar`)
 
-QuorumProof's PLONK verifier (`contracts/zk_verifier/src/plonk.rs`) performs **genuine BLS12-381 pairing checks** — unlike the Groth16 path above, Soroban does expose the BLS12-381 pairing host functions QuorumProof relies on here. See [`docs/plonk-verification.md`](./plonk-verification.md) for the exact 624-byte proof layout and the r0-direct linearisation variant used.
+Trustora's PLONK verifier (`contracts/zk_verifier/src/plonk.rs`) performs **genuine BLS12-381 pairing checks** — unlike the Groth16 path above, Soroban does expose the BLS12-381 pairing host functions Trustora relies on here. See [`docs/plonk-verification.md`](./plonk-verification.md) for the exact 624-byte proof layout and the r0-direct linearisation variant used.
 
 ### 2.2 Folding schemes — the next step beyond one-shot SNARKs
 
@@ -73,7 +73,7 @@ Both Groth16 and PLONK verify *one* proof for *one* circuit execution. When a wo
 
 **Folding schemes** (Nova — Kothapalli, Setty, Tzialla 2021; and successors like SuperNova, ProtoStar, HyperNova) instead "fold" two instances of the same relation into one, accumulating an arbitrary number of steps into a single running instance with **constant-size folding cost per step**. Only at the very end is a single, small "compression" SNARK (often Groth16 or PLONK itself) applied to the final folded instance to produce a succinct, verifier-friendly proof.
 
-Why this matters for QuorumProof specifically:
+Why this matters for Trustora specifically:
 - Credential lifecycles are inherently incremental (issue → attest → re-attest → revoke-check → present), which is exactly the recursive/incremental structure folding schemes target
 - A folded proof lets a holder prove "my full attestation history is valid" in time roughly linear in the *number of new steps since last proof*, not the full history length
 - Folding schemes are not yet implemented in this repository — they are documented here as the evaluated next architectural step, not as shipped functionality. Do not assume any `fold_*` contract entry points exist; grep `contracts/zk_verifier` before relying on this section for implementation details.
@@ -158,7 +158,7 @@ When `verify_claim` or `verify_groth16_proof` return `false`, the two most commo
 
 4. **Public input binding matters as much as the proof.** A pairing check (or the binding-hash equivalent) is only meaningful relative to the specific public inputs it was computed against. Never separate a proof from its public inputs when passing them across a trust boundary (e.g. API → contract call) — a proof valid for public inputs `X` says nothing about public inputs `X'`.
 
-5. **Proof malleability and replay.** Some proof systems permit malleating a valid proof into another valid proof for the same statement (e.g. re-randomizing `A`/`B` in certain Groth16 implementations if the implementation is not malleability-resistant). QuorumProof's binding hash over `(proof, vk_hash, credential_id, claim_type)` is specifically designed to prevent a malleated or replayed proof from being accepted for a different claim context — do not remove this binding when refactoring.
+5. **Proof malleability and replay.** Some proof systems permit malleating a valid proof into another valid proof for the same statement (e.g. re-randomizing `A`/`B` in certain Groth16 implementations if the implementation is not malleability-resistant). Trustora's binding hash over `(proof, vk_hash, credential_id, claim_type)` is specifically designed to prevent a malleated or replayed proof from being accepted for a different claim context — do not remove this binding when refactoring.
 
 6. **Folding schemes widen the audit surface.** If folding is adopted (see §2.2), the recursive verifier circuit itself becomes part of the trusted computation — a bug in the folding/accumulation logic can silently accept an invalid step anywhere in a long chain, and that error compounds until the final compression proof is checked. Any future folding implementation needs its own dedicated security review; do not assume today's Groth16/PLONK security analysis transfers automatically.
 

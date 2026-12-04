@@ -11,15 +11,15 @@ apiVersion: chaos-mesh.org/v1alpha1
 kind: PodChaos
 metadata:
   name: api-server-unavailable
-  namespace: quorumproof
+  namespace: trustora
 spec:
   action: pod-failure
   mode: one
   selector:
     namespaces:
-      - quorumproof
+      - trustora
     labelSelectors:
-      app: quorumproof-api-server
+      app: trustora-api-server
   duration: '2m'
   scheduler:
     cron: '@every 1h'

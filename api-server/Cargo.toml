@@ -1,13 +1,13 @@
 [workspace]
 
 [package]
-name = "quorumproof-backup"
+name = "trustora-backup"
 version = "0.1.0"
 edition = "2021"
 publish = false
 
 [lib]
-name = "quorumproof_backup"
+name = "trustora_backup"
 path = "src/backup.rs"
 
 [dependencies]

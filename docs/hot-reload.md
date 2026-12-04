@@ -51,14 +51,14 @@ The script:
 1. Fingerprints every `*.rs` and `Cargo.toml` under `contracts/` (build output
    under `target/` is excluded).
 2. When the fingerprint changes, runs
-   `cargo build --target wasm32-unknown-unknown -p quorum_proof`.
+   `cargo build --target wasm32-unknown-unknown -p trustora`.
 3. Keeps running after a failed build, so the next save can fix it.
 
 ### Options
 
 | Variable | Default | Effect |
 |---|---|---|
-| `CONTRACT_PACKAGES` | `quorum_proof` | Space-separated packages to build, e.g. `"quorum_proof sbt_registry zk_verifier"` |
+| `CONTRACT_PACKAGES` | `trustora` | Space-separated packages to build, e.g. `"trustora sbt_registry zk_verifier"` |
 | `WATCH_PROFILE` | `dev` | `release` uses `--release` and matches the artifacts CI and deploy scripts produce |
 | `WATCH_INTERVAL` | `2` | Polling interval in seconds (polling mode only) |
 
@@ -74,7 +74,7 @@ cargo install --locked cargo-watch
 Debug builds are for iteration only. Run a release build before deploying:
 
 ```bash
-WATCH_PROFILE=release CONTRACT_PACKAGES="quorum_proof sbt_registry zk_verifier" \
+WATCH_PROFILE=release CONTRACT_PACKAGES="trustora sbt_registry zk_verifier" \
   ./scripts/dev-watch-contracts.sh
 ```
 

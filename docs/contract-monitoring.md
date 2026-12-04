@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide covers the automated contract monitoring system for QuorumProof, including gas usage tracking, anomaly detection, and the monitoring dashboard.
+This guide covers the automated contract monitoring system for Trustora, including gas usage tracking, anomaly detection, and the monitoring dashboard.
 
 ---
 
@@ -12,7 +12,7 @@ This guide covers the automated contract monitoring system for QuorumProof, incl
 Stellar RPC / Soroban
         │
         ▼
-  quorumproof-exporter   (event scraper, port 9101)
+  trustora-exporter   (event scraper, port 9101)
         │
         ├─→ Prometheus   (metrics storage, port 9090)
         │
@@ -33,7 +33,7 @@ cp .env.example .env
 
 # Set required variables
 export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
-export CONTRACT_QUORUM_PROOF=<your-contract-id>
+export CONTRACT_TRUSTORA=<your-contract-id>
 export SCRAPE_INTERVAL_SECONDS=15
 export EXPORTER_PORT=9101
 ```
@@ -50,7 +50,7 @@ docker compose up -d
 docker compose ps
 
 # View logs
-docker compose logs -f quorumproof-exporter
+docker compose logs -f trustora-exporter
 ```
 
 ### 3. Access Dashboards
@@ -64,36 +64,36 @@ docker compose logs -f quorumproof-exporter
 
 ## Metrics Reference
 
-All metrics are prefixed `quorumproof_`.
+All metrics are prefixed `trustora_`.
 
 ### Counters
 
 | Metric | Description | Labels |
 |---|---|---|
-| `quorumproof_credentials_issued_total` | Total credentials issued | - |
-| `quorumproof_credentials_revoked_total` | Total credentials revoked | - |
-| `quorumproof_attestations_total` | Total attestations created | - |
-| `quorumproof_proof_requests_total` | Total ZK proof requests | - |
-| `quorumproof_api_errors_total` | Total API errors | `error_code` |
-| `quorumproof_rate_limit_hits_total` | Rate limit exceeded events | `address` |
+| `trustora_credentials_issued_total` | Total credentials issued | - |
+| `trustora_credentials_revoked_total` | Total credentials revoked | - |
+| `trustora_attestations_total` | Total attestations created | - |
+| `trustora_proof_requests_total` | Total ZK proof requests | - |
+| `trustora_api_errors_total` | Total API errors | `error_code` |
+| `trustora_rate_limit_hits_total` | Rate limit exceeded events | `address` |
 
 ### Gauges
 
 | Metric | Description | Labels |
 |---|---|---|
-| `quorumproof_attestation_success_rate` | Attestation success rate (0–1) | - |
-| `quorumproof_contract_paused` | Contract pause status (0 or 1) | - |
-| `quorumproof_active_slices_total` | Number of active quorum slices | - |
-| `quorumproof_contract_gas_usage` | Gas used per operation | `operation` |
-| `quorumproof_contract_state_size` | Contract state size in bytes | - |
+| `trustora_attestation_success_rate` | Attestation success rate (0–1) | - |
+| `trustora_contract_paused` | Contract pause status (0 or 1) | - |
+| `trustora_active_slices_total` | Number of active quorum slices | - |
+| `trustora_contract_gas_usage` | Gas used per operation | `operation` |
+| `trustora_contract_state_size` | Contract state size in bytes | - |
 
 ### Histograms
 
 | Metric | Description | Labels |
 |---|---|---|
-| `quorumproof_api_request_duration_seconds` | API request latency | `route` |
-| `quorumproof_rpc_scrape_duration_seconds` | Exporter RPC scrape latency | - |
-| `quorumproof_contract_invocation_duration_seconds` | Contract invocation latency | `operation` |
+| `trustora_api_request_duration_seconds` | API request latency | `route` |
+| `trustora_rpc_scrape_duration_seconds` | Exporter RPC scrape latency | - |
+| `trustora_contract_invocation_duration_seconds` | Contract invocation latency | `operation` |
 
 ---
 
@@ -106,7 +106,7 @@ The exporter tracks gas usage per operation type:
 ```bash
 # Query gas usage for credential issuance
 curl -s 'http://localhost:9090/api/v1/query' \
-  --data-urlencode 'query=quorumproof_contract_gas_usage{operation="issue_credential"}' | jq .
+  --data-urlencode 'query=trustora_contract_gas_usage{operation="issue_credential"}' | jq .
 ```
 
 ### Gas Anomaly Detection
@@ -115,7 +115,7 @@ Prometheus alerts fire when gas usage exceeds thresholds:
 
 ```yaml
 - alert: HighGasUsage
-  expr: quorumproof_contract_gas_usage > 1000000
+  expr: trustora_contract_gas_usage > 1000000
   for: 5m
   labels:
     severity: warning
@@ -125,9 +125,9 @@ Prometheus alerts fire when gas usage exceeds thresholds:
 
 If gas usage is consistently high:
 
-1. **Check contract state size**: `quorumproof_contract_state_size`
-2. **Review operation frequency**: `rate(quorumproof_*_total[5m])`
-3. **Analyze error patterns**: `quorumproof_api_errors_total`
+1. **Check contract state size**: `trustora_contract_state_size`
+2. **Review operation frequency**: `rate(trustora_*_total[5m])`
+3. **Analyze error patterns**: `trustora_api_errors_total`
 4. **Profile contract code**: Use Soroban profiler on testnet
 
 ---
@@ -188,7 +188,7 @@ Alerts are defined in `prometheus/alerts.yml` and routed to AlertManager.
 STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 
 # Contract ID to monitor
-CONTRACT_QUORUM_PROOF=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
+CONTRACT_TRUSTORA=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 
 # Scrape interval in seconds
 SCRAPE_INTERVAL_SECONDS=15
@@ -203,9 +203,9 @@ Edit `prometheus/prometheus.yml` to add the exporter job:
 
 ```yaml
 scrape_configs:
-  - job_name: 'quorumproof-exporter'
+  - job_name: 'trustora-exporter'
     static_configs:
-      - targets: ['quorumproof-exporter:9101']
+      - targets: ['trustora-exporter:9101']
     scrape_interval: 15s
     scrape_timeout: 10s
 ```
@@ -216,17 +216,17 @@ scrape_configs:
 
 ### No metrics appearing
 
-1. Check exporter is running: `docker compose ps quorumproof-exporter`
-2. Check logs: `docker compose logs quorumproof-exporter`
+1. Check exporter is running: `docker compose ps trustora-exporter`
+2. Check logs: `docker compose logs trustora-exporter`
 3. Verify RPC endpoint is reachable: `curl $STELLAR_RPC_URL/health`
-4. Verify contract ID is correct: `echo $CONTRACT_QUORUM_PROOF`
+4. Verify contract ID is correct: `echo $CONTRACT_TRUSTORA`
 
 ### High error rate
 
 1. Check RPC endpoint status
 2. Verify contract is not paused
-3. Check contract state size: `quorumproof_contract_state_size`
-4. Review error codes: `quorumproof_api_errors_total`
+3. Check contract state size: `trustora_contract_state_size`
+4. Review error codes: `trustora_api_errors_total`
 
 ### Metrics not updating
 
@@ -251,7 +251,7 @@ For more frequent updates (use with caution):
 
 ```bash
 export SCRAPE_INTERVAL_SECONDS=5
-docker compose restart quorumproof-exporter
+docker compose restart trustora-exporter
 ```
 
 ### Increase Prometheus Retention
@@ -269,12 +269,12 @@ command:
 For high-volume monitoring, run multiple exporter instances:
 
 ```yaml
-quorumproof-exporter-1:
+trustora-exporter-1:
   # ... config ...
   environment:
     EXPORTER_PORT: 9101
 
-quorumproof-exporter-2:
+trustora-exporter-2:
   # ... config ...
   environment:
     EXPORTER_PORT: 9102
@@ -294,7 +294,7 @@ receivers:
   - name: 'slack'
     slack_configs:
       - api_url: 'https://hooks.slack.com/services/YOUR/WEBHOOK/URL'
-        channel: '#quorumproof-alerts'
+        channel: '#trustora-alerts'
 ```
 
 ### PagerDuty Integration

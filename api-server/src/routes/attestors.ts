@@ -144,7 +144,7 @@ export function _resetAvailabilityStoreForTest(): void {
 
 // ---------------------------------------------------------------------------
 // Seed registry — in a production deployment this would be backed by the
-// on-chain QuorumProof contract state or a persistent off-chain store.
+// on-chain Trustora contract state or a persistent off-chain store.
 // ---------------------------------------------------------------------------
 const ATTESTOR_REGISTRY: Attestor[] = [
   {

@@ -8,7 +8,7 @@ BASELINE_FILE="${1:-.benchmark-baseline.json}"
 OUTPUT_FILE="benchmark-results.json"
 
 echo "Running performance benchmarks..."
-cargo test -p quorum-proof-benches --test benchmarks -- --nocapture > /tmp/bench_output.txt 2>&1
+cargo test -p trustora-benches --test benchmarks -- --nocapture > /tmp/bench_output.txt 2>&1
 
 # Extract benchmark metrics from test output
 echo "Extracting benchmark metrics..."

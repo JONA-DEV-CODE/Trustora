@@ -13,7 +13,7 @@ mock_provider "aws" {
 variables {
   name                   = "qp-test"
   bucket_name            = "qp-test-logs"
-  source_log_group_names = ["/quorumproof/qp-test/api-server"]
+  source_log_group_names = ["/trustora/qp-test/api-server"]
 }
 
 run "default_tiering_and_retention" {

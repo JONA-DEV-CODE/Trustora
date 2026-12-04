@@ -111,7 +111,7 @@ async function main() {
 
   // Restart-without-chain-hit persistence check.
   console.log('\nPersistence check (DurableLog-backed SearchIndexStore):');
-  const dataDir = path.join(os.tmpdir(), 'quorumproof-search-bench', randomUUID());
+  const dataDir = path.join(os.tmpdir(), 'trustora-search-bench', randomUUID());
   const store1 = new SearchIndexStore(dataDir);
   const sample = batch.slice(0, 5000);
   const writeStart = performance.now();

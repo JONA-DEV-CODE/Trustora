@@ -1,9 +1,9 @@
 #!/bin/bash
 
-# QuorumProof Dashboard Installation Script
+# Trustora Dashboard Installation Script
 
 echo "╔════════════════════════════════════════════════════════════╗"
-echo "║        QuorumProof Dashboard - Setup Script               ║"
+echo "║        Trustora Dashboard - Setup Script               ║"
 echo "╚════════════════════════════════════════════════════════════╝"
 echo ""
 

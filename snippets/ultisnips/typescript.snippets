@@ -1,6 +1,6 @@
-# QuorumProof TypeScript & Client SDK Snippets
+# Trustora TypeScript & Client SDK Snippets
 
-snippet qp-invoke-contract "Stellar SDK Contract Invocation" b
+snippet trustora-invoke-contract "Stellar SDK Contract Invocation" b
 import { Contract, Operation, TransactionBuilder, BASE_FEE } from "@stellar/stellar-sdk";
 
 async function invokeContract(client: any, sourceKeypair: any, contractId: string, method: string, args: any[]) {
@@ -20,7 +20,7 @@ async function invokeContract(client: any, sourceKeypair: any, contractId: strin
 }
 endsnippet
 
-snippet qp-verify-credential "Verify Credential Function" b
+snippet trustora-verify-credential "Verify Credential Function" b
 export async function verifyCredential(credential: {
     id: string;
     issuer: string;
@@ -38,12 +38,12 @@ export async function verifyCredential(credential: {
 }
 endsnippet
 
-snippet qp-ws-subscribe "WebSocket Event Subscription" b
+snippet trustora-ws-subscribe "WebSocket Event Subscription" b
 export function subscribeToEvents(url: string, onEvent: (data: any) => void) {
     const ws = new WebSocket(url);
 
     ws.onopen = () => {
-        console.log("Connected to QuorumProof event feed");
+        console.log("Connected to Trustora event feed");
         ws.send(JSON.stringify({ action: "subscribe", topic: "credentials" }));
     };
 

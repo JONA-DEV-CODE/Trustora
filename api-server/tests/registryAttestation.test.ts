@@ -268,14 +268,14 @@ describe('end-to-end worked example: issuance and independent re-verification', 
   it('issues a credential bound to a 2-of-3 oracle-committee registry proof, then a third party independently re-verifies it later using only the on-chain hash and the published document', () => {
     // --- Setup: three independently-operated oracles, known to verifiers ---
     const oracleGov = makeOracle('gov-registrar');
-    const oracleQp = makeOracle('quorumproof-witness');
+    const oracleQp = makeOracle('trustora-witness');
     const oracleAudit = makeOracle('third-party-auditor');
     const oracleRegistry: OracleIdentity[] = [oracleGov.identity, oracleQp.identity, oracleAudit.identity];
 
     // --- Step 1: each oracle independently fetches the same registry endpoint ---
     const fetchedAt = new Date().toISOString();
     const attGov = signRegistryFetchAttestation(fetchInput({ oracleId: 'gov-registrar', fetchedAt }), oracleGov.privateKeyPem);
-    const attQp = signRegistryFetchAttestation(fetchInput({ oracleId: 'quorumproof-witness', fetchedAt }), oracleQp.privateKeyPem);
+    const attQp = signRegistryFetchAttestation(fetchInput({ oracleId: 'trustora-witness', fetchedAt }), oracleQp.privateKeyPem);
     const attAudit = signRegistryFetchAttestation(fetchInput({ oracleId: 'third-party-auditor', fetchedAt }), oracleAudit.privateKeyPem);
 
     // --- Step 2: form a 2-of-3 quorum ---

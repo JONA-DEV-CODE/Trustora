@@ -1,5 +1,5 @@
 variable "name" {
-  description = "Name prefix for all network resources (e.g. quorumproof-prod-use1)."
+  description = "Name prefix for all network resources (e.g. trustora-prod-use1)."
   type        = string
 }
 

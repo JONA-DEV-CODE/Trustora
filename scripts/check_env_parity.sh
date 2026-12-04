@@ -101,7 +101,7 @@ REQUIRED_MISSING=()   # required vars absent or empty in env1
 REQUIRED_VARS=(
     STELLAR_NETWORK
     STELLAR_RPC_URL
-    CONTRACT_QUORUM_PROOF
+    CONTRACT_TRUSTORA
     CONTRACT_SBT_REGISTRY
     CONTRACT_ZK_VERIFIER
 )
@@ -117,7 +117,7 @@ if [ ! -f "$ENV2" ]; then
     exit 1
 fi
 
-echo -e "${BOLD}QuorumProof Environment Parity Checker${RESET}"
+echo -e "${BOLD}Trustora Environment Parity Checker${RESET}"
 echo -e "  env1 (primary):  ${CYAN}$ENV1${RESET}"
 echo -e "  env2 (reference): ${CYAN}$ENV2${RESET}"
 echo ""
@@ -341,7 +341,7 @@ if [ -n "$REPORT_FILE" ]; then
 EOF
     else
         {
-            echo "QuorumProof Environment Parity Report"
+            echo "Trustora Environment Parity Report"
             echo "Generated: $TIMESTAMP"
             echo "env1: $ENV1"
             echo "env2: $ENV2"

@@ -2,13 +2,13 @@
 // Verifies that core protocol invariants hold after every mutating operation.
 // Fail-fast on any violation to detect state corruption early.
 
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+use trustora::{TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use zk_verifier::{ZkVerifierContract, ZkVerifierContractClient};
 use soroban_sdk::{testutils::Address as _, Bytes, BytesN, Env, Vec};
 
 struct Contracts<'a> {
-    qp: QuorumProofContractClient<'a>,
+    qp: TrustoraContractClient<'a>,
     sbt: SbtRegistryContractClient<'a>,
     #[allow(dead_code)]
     zk: ZkVerifierContractClient<'a>,
@@ -19,8 +19,8 @@ fn setup(env: &Env) -> Contracts<'_> {
     env.mock_all_auths();
     let admin = soroban_sdk::Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);

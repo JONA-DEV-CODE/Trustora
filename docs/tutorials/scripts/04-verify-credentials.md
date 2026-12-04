@@ -19,7 +19,7 @@
 **On screen:** `docs/api-response-examples.md` open at "Verification".
 
 **Narration**
-> As a verifier, you don't need a Stellar wallet. You call the QuorumProof REST API with an API key and get a signed-off answer backed by the ledger.
+> As a verifier, you don't need a Stellar wallet. You call the Trustora REST API with an API key and get a signed-off answer backed by the ledger.
 
 ### Scene 2 — Look up a credential (00:45–02:00)
 

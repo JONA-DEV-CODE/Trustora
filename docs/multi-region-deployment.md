@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof supports deployment to multiple Stellar networks (testnet, mainnet) with automated failover and consistency verification. This guide covers deployment strategies, failover procedures, and cross-region verification.
+Trustora supports deployment to multiple Stellar networks (testnet, mainnet) with automated failover and consistency verification. This guide covers deployment strategies, failover procedures, and cross-region verification.
 
 > **See also:** [multi-region-failover.md](./multi-region-failover.md) for active/passive failover of the api-server, database and S3 data across AWS regions (#1650).
 
@@ -12,7 +12,7 @@ QuorumProof supports deployment to multiple Stellar networks (testnet, mainnet) 
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│                  QuorumProof Contracts                  │
+│                  Trustora Contracts                  │
 ├─────────────────────────────────────────────────────────┤
 │                                                         │
 │  ┌──────────────────┐         ┌──────────────────┐    │
@@ -210,7 +210,7 @@ echo "Step 5: Verifying contract state consistency..."
 
 # Step 6: Run reconciliation (see Reconciliation & State Sync below)
 echo "Step 6: Running state reconciliation..."
-./scripts/reconcile_state.sh --network testnet --contract "$CONTRACT_QUORUM_PROOF"
+./scripts/reconcile_state.sh --network testnet --contract "$CONTRACT_TRUSTORA"
 
 # Step 7: Resume monitoring
 echo "Step 7: Failover complete. Monitoring resumed on backup endpoint."
@@ -267,7 +267,7 @@ After a failover, run `scripts/reconcile_state.sh` to:
 ```bash
 # Reconcile state after failover
 ./scripts/reconcile_state.sh --network testnet \
-  --contract "$CONTRACT_QUORUM_PROOF" \
+  --contract "$CONTRACT_TRUSTORA" \
   --primary "$STELLAR_RPC_URL" \
   --backup "$RPC_TESTNET_BACKUP"
 
@@ -363,7 +363,7 @@ soroban contract invoke --id CAAAAAAA... -- pause --admin <ADMIN>
 # Restore from backup
 export BACKUP_ENCRYPTION_KEY="your-key"
 ./scripts/restore_from_backup.sh \
-  --backup backups/daily/quorumproof-2026-05-29.json.enc \
+  --backup backups/daily/trustora-2026-05-29.json.enc \
   --contract CAAAAAAA... \
   --network testnet
 
@@ -426,16 +426,16 @@ After deployment, store contract IDs in multiple places:
 
 ```bash
 # 1. Update .env
-export CONTRACT_QUORUM_PROOF_TESTNET=CAAAAAAA...
-export CONTRACT_QUORUM_PROOF_MAINNET=CAAAAAAA...
+export CONTRACT_TRUSTORA_TESTNET=CAAAAAAA...
+export CONTRACT_TRUSTORA_MAINNET=CAAAAAAA...
 
 # 2. Update GitHub Secrets
-gh secret set CONTRACT_QUORUM_PROOF_TESTNET -b "CAAAAAAA..."
-gh secret set CONTRACT_QUORUM_PROOF_MAINNET -b "CAAAAAAA..."
+gh secret set CONTRACT_TRUSTORA_TESTNET -b "CAAAAAAA..."
+gh secret set CONTRACT_TRUSTORA_MAINNET -b "CAAAAAAA..."
 
 # 3. Update frontend config
-echo "VITE_CONTRACT_QUORUM_PROOF_TESTNET=CAAAAAAA..." >> frontend/.env
-echo "VITE_CONTRACT_QUORUM_PROOF_MAINNET=CAAAAAAA..." >> frontend/.env
+echo "VITE_CONTRACT_TRUSTORA_TESTNET=CAAAAAAA..." >> frontend/.env
+echo "VITE_CONTRACT_TRUSTORA_MAINNET=CAAAAAAA..." >> frontend/.env
 
 # 4. Document in wiki
 # Add to GitHub wiki or team documentation
@@ -462,15 +462,15 @@ Monitor deployment health across regions:
 
 ```promql
 # Check RPC endpoint availability
-up{job="quorumproof-exporter"}
+up{job="trustora-exporter"}
 
 # Compare metrics across regions
-quorumproof_credentials_issued_total{region="testnet"}
-quorumproof_credentials_issued_total{region="mainnet"}
+trustora_credentials_issued_total{region="testnet"}
+trustora_credentials_issued_total{region="mainnet"}
 
 # Detect consistency issues
-abs(quorumproof_credentials_issued_total{region="testnet"} - 
-    quorumproof_credentials_issued_total{region="mainnet"}) > 0
+abs(trustora_credentials_issued_total{region="testnet"} -
+    trustora_credentials_issued_total{region="mainnet"}) > 0
 ```
 
 ### Alerting Rules
@@ -478,8 +478,8 @@ abs(quorumproof_credentials_issued_total{region="testnet"} -
 ```yaml
 - alert: RegionInconsistency
   expr: |
-    abs(quorumproof_credentials_issued_total{region="testnet"} - 
-        quorumproof_credentials_issued_total{region="mainnet"}) > 10
+    abs(trustora_credentials_issued_total{region="testnet"} -
+        trustora_credentials_issued_total{region="mainnet"}) > 10
   for: 5m
   labels:
     severity: warning
@@ -487,7 +487,7 @@ abs(quorumproof_credentials_issued_total{region="testnet"} -
     summary: "Credential count inconsistency between regions"
 
 - alert: RPCEndpointDown
-  expr: up{job="quorumproof-exporter"} == 0
+  expr: up{job="trustora-exporter"} == 0
   for: 1m
   labels:
     severity: critical
@@ -620,7 +620,7 @@ echo "$(date -u +%Y-%m-%dT%H:%M:%SZ)  $(whoami)  PASS  Failover drill completed;
    ```bash
    export BACKUP_ENCRYPTION_KEY="your-key"
    ./scripts/restore_from_backup.sh \
-     --backup backups/daily/quorumproof-mainnet-2026-05-29.json.enc \
+     --backup backups/daily/trustora-mainnet-2026-05-29.json.enc \
      --contract <NEW_MAINNET_CONTRACT> \
      --network mainnet
    ```

@@ -3,13 +3,13 @@
 # Outputs to docs/contracts/ with a version stamp matching the contract version.
 set -euo pipefail
 
-CONTRACTS=(quorum_proof sbt_registry zk_verifier)
+CONTRACTS=(trustora sbt_registry zk_verifier)
 OUT_DIR="docs/contracts"
 mkdir -p "$OUT_DIR"
 
 # Derive version from version.rs (major.minor.patch)
 VERSION=$(grep -oP 'Version::new\(\K[0-9]+, [0-9]+, [0-9]+' \
-  contracts/quorum_proof/src/version.rs | head -1 | tr -d ' ' | tr ',' '.')
+  contracts/trustora/src/version.rs | head -1 | tr -d ' ' | tr ',' '.')
 VERSION="${VERSION:-unknown}"
 
 echo "Generating contract docs for v${VERSION}..."

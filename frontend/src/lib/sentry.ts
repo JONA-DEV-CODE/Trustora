@@ -1,5 +1,5 @@
 /**
- * Sentry error tracking integration for QuorumProof.
+ * Sentry error tracking integration for Trustora.
  * Initialise once at app startup. No-ops gracefully when DSN is absent (dev/test).
  */
 
@@ -42,5 +42,5 @@ export function captureError(
   });
 
   // Always mirror to console so local development isn't silenced
-  console.error(`[QuorumProof:${category}]`, err, extras ?? '');
+  console.error(`[Trustora:${category}]`, err, extras ?? '');
 }

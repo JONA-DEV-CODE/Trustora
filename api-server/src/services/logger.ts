@@ -2,7 +2,7 @@
  * #586 — Structured file-based logging via pino.
  *
  * Log destination:
- *   - LOG_FILE env var (default: /var/log/quorumproof/api.log) — always written
+ *   - LOG_FILE env var (default: /var/log/trustora/api.log) — always written
  *   - stdout — also written unless LOG_STDOUT=false
  *
  * This dual-destination ensures:
@@ -21,7 +21,7 @@ import { dirname } from 'path';
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
-const LOG_FILE = process.env.LOG_FILE ?? '/var/log/quorumproof/api.log';
+const LOG_FILE = process.env.LOG_FILE ?? '/var/log/trustora/api.log';
 const LOG_LEVEL = (process.env.LOG_LEVEL ?? 'info') as pino.Level;
 const LOG_STDOUT = process.env.LOG_STDOUT !== 'false';
 
@@ -75,7 +75,7 @@ function buildStreams(): pino.MultiStreamRes {
 const pinoLogger = pino(
   {
     level: LOG_LEVEL,
-    base: { service: 'quorumproof-api' },
+    base: { service: 'trustora-api' },
     timestamp: pino.stdTimeFunctions.isoTime,
     redact: {
       paths: [
@@ -130,7 +130,7 @@ function childFor(module?: string): pino.Logger {
 // ---------------------------------------------------------------------------
 
 class StructuredLogger {
-  constructor(private readonly _service = 'quorumproof-api') {}
+  constructor(private readonly _service = 'trustora-api') {}
 
   debug(message: string, module?: string, metadata?: Record<string, unknown>): void {
     childFor(module).debug({ ...metadata }, message);

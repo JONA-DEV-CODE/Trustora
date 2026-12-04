@@ -31,7 +31,7 @@ on:
       wasm_artifact:
         description: "Path to the compiled .wasm file (relative to repo root)"
         required: true
-        default: "target/wasm32-unknown-unknown/release/quorum_proof.wasm"
+        default: "target/wasm32-unknown-unknown/release/trustora.wasm"
       network:
         description: "Target network"
         required: true
@@ -88,15 +88,15 @@ jobs:
           cargo build \
             --release \
             --target wasm32-unknown-unknown \
-            -p quorum_proof
-          WASM_PATH="target/wasm32-unknown-unknown/release/quorum_proof.wasm"
+            -p trustora
+          WASM_PATH="target/wasm32-unknown-unknown/release/trustora.wasm"
           echo "wasm_path=$WASM_PATH" >> "$GITHUB_OUTPUT"
 
       - name: Upload WASM artifact
         uses: actions/upload-artifact@v4
         with:
-          name: quorum-proof-wasm
-          path: target/wasm32-unknown-unknown/release/quorum_proof.wasm
+          name: trustora-wasm
+          path: target/wasm32-unknown-unknown/release/trustora.wasm
           retention-days: 7
 
   canary:
@@ -113,7 +113,7 @@ jobs:
       - name: Download WASM artifact
         uses: actions/download-artifact@v4
         with:
-          name: quorum-proof-wasm
+          name: trustora-wasm
           path: target/wasm32-unknown-unknown/release/
 
       - name: Install Stellar CLI
@@ -142,13 +142,13 @@ jobs:
           CANARY_LATENCY_P95_MS: "2000"
           PROMETHEUS_URL: ${{ vars.PROMETHEUS_URL || 'http://localhost:9090' }}
           NOTIFY_WEBHOOK: ${{ secrets.NOTIFY_WEBHOOK }}
-          CONTRACT_QUORUM_PROOF: ${{ github.event.inputs.contract_id || vars.CONTRACT_QUORUM_PROOF }}
+          CONTRACT_TRUSTORA: ${{ github.event.inputs.contract_id || vars.CONTRACT_TRUSTORA }}
           DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
         run: |
           chmod +x scripts/canary_deploy.sh
           scripts/canary_deploy.sh \
-            "$CONTRACT_QUORUM_PROOF" \
-            "target/wasm32-unknown-unknown/release/quorum_proof.wasm" \
+            "$CONTRACT_TRUSTORA" \
+            "target/wasm32-unknown-unknown/release/trustora.wasm" \
             "$STELLAR_SECRET_KEY"
 
       # ── Issue #1491: Prometheus alert check ────────────────────────────────
@@ -227,7 +227,7 @@ jobs:
             if [[ -n "${NOTIFY_WEBHOOK:-}" ]]; then
               curl -s -X POST "${NOTIFY_WEBHOOK}" \
                 -H 'Content-Type: application/json' \
-                -d "{\"text\":\"[QuorumProof Canary] Prometheus alert check FAILED: ${FIRING_CRITICAL} critical alert(s) firing on canary ${CANARY_VERSION}. Rollback triggered.\"}" \
+                -d "{\"text\":\"[Trustora Canary] Prometheus alert check FAILED: ${FIRING_CRITICAL} critical alert(s) firing on canary ${CANARY_VERSION}. Rollback triggered.\"}" \
                 || true
             fi
             echo ""

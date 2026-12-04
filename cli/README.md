@@ -1,6 +1,6 @@
-# QuorumProof CLI (`qp`)
+# Trustora CLI (`qp`)
 
-A bash-based command-line toolkit for deploying QuorumProof contracts, verifying credentials, and analyzing quorum slices directly against any Stellar network.
+A bash-based command-line toolkit for deploying Trustora contracts, verifying credentials, and analyzing quorum slices directly against any Stellar network.
 
 ---
 
@@ -25,15 +25,15 @@ The CLI lives entirely in `cli/` at the project root — no build step required.
 
 ```bash
 # Make scripts executable (one-time setup)
-chmod +x cli/qp cli/commands/deploy.sh cli/commands/verify.sh cli/commands/analyze.sh
+chmod +x cli/trustora cli/commands/deploy.sh cli/commands/verify.sh cli/commands/analyze.sh
 ```
 
 Optionally add the `cli/` directory to your `PATH` for convenience:
 
 ```bash
-export PATH="$PATH:/workspaces/QuorumProof/cli"
+export PATH="$PATH:/workspaces/Trustora/cli"
 # then you can call:
-qp deploy --network testnet
+trustora deploy --network testnet
 ```
 
 ### Prerequisites
@@ -63,7 +63,7 @@ Key variables used by the CLI:
 STELLAR_NETWORK=testnet
 
 # Contract addresses (set after first deployment)
-CONTRACT_QUORUM_PROOF=<your-contract-id>
+CONTRACT_TRUSTORA=<your-contract-id>
 CONTRACT_SBT_REGISTRY=<your-contract-id>
 CONTRACT_ZK_VERIFIER=<your-contract-id>
 
@@ -89,18 +89,18 @@ Networks are defined in `environments.toml`:
 ### Global options
 
 ```
-./cli/qp --help       Show help
-./cli/qp --version    Show version
+./cli/trustora --help       Show help
+./cli/trustora --version    Show version
 ```
 
 ---
 
 ### `deploy`
 
-Deploy one or all QuorumProof contracts to a Stellar network.
+Deploy one or all Trustora contracts to a Stellar network.
 
 ```
-./cli/qp deploy [options]
+./cli/trustora deploy [options]
 ```
 
 **Options:**
@@ -108,7 +108,7 @@ Deploy one or all QuorumProof contracts to a Stellar network.
 | Flag | Description | Default |
 |------|-------------|---------|
 | `--network <name>` | Target network | `testnet` / `$STELLAR_NETWORK` |
-| `--contract <name>` | `quorum_proof`, `sbt_registry`, `zk_verifier`, or `all` | `all` |
+| `--contract <name>` | `trustora`, `sbt_registry`, `zk_verifier`, or `all` | `all` |
 | `--wasm-dir <path>` | Directory containing compiled `.wasm` files | `target/wasm32-unknown-unknown/release` |
 | `--dry-run` | Print commands without executing | off |
 | `--manifest <path>` | JSON manifest output path | `deployment-<network>.json` |
@@ -122,19 +122,19 @@ Deploy one or all QuorumProof contracts to a Stellar network.
 ./scripts/build.sh
 
 # Deploy all contracts to testnet
-./cli/qp deploy --network testnet
+./cli/trustora deploy --network testnet
 
 # Deploy only the zk_verifier
-./cli/qp deploy --network testnet --contract zk_verifier
+./cli/trustora deploy --network testnet --contract zk_verifier
 
 # Preview deployment commands without executing
-./cli/qp deploy --network testnet --dry-run
+./cli/trustora deploy --network testnet --dry-run
 
 # Deploy to mainnet with a named signing key
-./cli/qp deploy --network mainnet --source my-prod-key
+./cli/trustora deploy --network mainnet --source my-prod-key
 
 # Custom WASM directory
-./cli/qp deploy --wasm-dir ./target/release --network testnet
+./cli/trustora deploy --wasm-dir ./target/release --network testnet
 ```
 
 **Output (success):**
@@ -146,7 +146,7 @@ Deploy one or all QuorumProof contracts to a Stellar network.
   "deployer": "GABC...",
   "wasm_dir": "target/wasm32-unknown-unknown/release",
   "contracts": {
-    "quorum_proof": "CABC...",
+    "trustora": "CABC...",
     "sbt_registry": "CDEF...",
     "zk_verifier": "CGHI..."
   }
@@ -162,7 +162,7 @@ The manifest is written to `deployment-<network>.json` (or `--manifest` path). T
 Verify a credential by ID, checking both its on-chain data and attestation status.
 
 ```
-./cli/qp verify --credential-id <id> [options]
+./cli/trustora verify --credential-id <id> [options]
 ```
 
 **Options:**
@@ -171,7 +171,7 @@ Verify a credential by ID, checking both its on-chain data and attestation statu
 |------|-------------|---------|
 | `--credential-id <id>` | Credential ID to look up (**required**) | — |
 | `--network <name>` | Network to query | `testnet` / `$STELLAR_NETWORK` |
-| `--contract <address>` | `quorum_proof` contract address | `$CONTRACT_QUORUM_PROOF` |
+| `--contract <address>` | `trustora` contract address | `$CONTRACT_TRUSTORA` |
 | `--output <format>` | `json`, `table`, or `minimal` | `table` |
 | `--source <key>` | Stellar key for simulation | `deployer` |
 | `--help` | Show help | — |
@@ -180,22 +180,22 @@ Verify a credential by ID, checking both its on-chain data and attestation statu
 
 ```bash
 # Verify credential 42 on testnet (table output)
-./cli/qp verify --credential-id 42
+./cli/trustora verify --credential-id 42
 
 # JSON output, useful for piping to jq
-./cli/qp verify --credential-id 42 --output json
+./cli/trustora verify --credential-id 42 --output json
 
 # Single-line minimal output
-./cli/qp verify --credential-id 42 --output minimal
+./cli/trustora verify --credential-id 42 --output minimal
 
 # Query against mainnet with an explicit contract address
-./cli/qp verify \
+./cli/trustora verify \
   --credential-id 42 \
   --network mainnet \
   --contract CABC...
 
 # Use in a shell conditional
-if ./cli/qp verify --credential-id 42 --output minimal; then
+if ./cli/trustora verify --credential-id 42 --output minimal; then
   echo "Credential is attested"
 else
   echo "Credential is not attested"
@@ -207,7 +207,7 @@ fi
 `table` (default):
 ```
 ╔══════════════════════════════════════╗
-║     QuorumProof Credential Report    ║
+║     Trustora Credential Report    ║
 ╚══════════════════════════════════════╝
 
   Credential ID:       42
@@ -247,7 +247,7 @@ fi
 Analyze a quorum slice to see its attestors, threshold, and coverage.
 
 ```
-./cli/qp analyze --slice-id <id> [options]
+./cli/trustora analyze --slice-id <id> [options]
 ```
 
 **Options:**
@@ -256,7 +256,7 @@ Analyze a quorum slice to see its attestors, threshold, and coverage.
 |------|-------------|---------|
 | `--slice-id <id>` | Slice ID to analyze (**required**) | — |
 | `--network <name>` | Network to query | `testnet` / `$STELLAR_NETWORK` |
-| `--contract <address>` | `quorum_proof` contract address | `$CONTRACT_QUORUM_PROOF` |
+| `--contract <address>` | `trustora` contract address | `$CONTRACT_TRUSTORA` |
 | `--output <format>` | `json` or `table` | `table` |
 | `--source <key>` | Stellar key for simulation | `deployer` |
 | `--help` | Show help | — |
@@ -265,16 +265,16 @@ Analyze a quorum slice to see its attestors, threshold, and coverage.
 
 ```bash
 # Analyze slice 7 on testnet
-./cli/qp analyze --slice-id 7
+./cli/trustora analyze --slice-id 7
 
 # JSON output
-./cli/qp analyze --slice-id 7 --output json
+./cli/trustora analyze --slice-id 7 --output json
 
 # Query mainnet
-./cli/qp analyze --slice-id 7 --network mainnet
+./cli/trustora analyze --slice-id 7 --network mainnet
 
 # Use in a pipeline to check quorum before issuing credentials
-if ./cli/qp analyze --slice-id 7 --output json | jq -e '.quorum_reached'; then
+if ./cli/trustora analyze --slice-id 7 --output json | jq -e '.quorum_reached'; then
   echo "Quorum reached — safe to proceed"
 fi
 ```
@@ -284,7 +284,7 @@ fi
 `table` (default):
 ```
 ╔══════════════════════════════════════════╗
-║      QuorumProof Slice Analysis Report   ║
+║      Trustora Slice Analysis Report   ║
 ╚══════════════════════════════════════════╝
 
   Slice ID:                7
@@ -354,18 +354,18 @@ brew install jq
 ### Piping examples
 
 ```bash
-# Extract the quorum_proof address from a deployment manifest
-jq -r '.contracts.quorum_proof' deployment-testnet.json
+# Extract the trustora address from a deployment manifest
+jq -r '.contracts.trustora' deployment-testnet.json
 
 # Check if credential is attested in a CI step
-./cli/qp verify --credential-id "$CRED_ID" --output json \
+./cli/trustora verify --credential-id "$CRED_ID" --output json \
   | jq -e '.attested == true'
 
 # Get coverage percentage for a slice
-./cli/qp analyze --slice-id 1 --output json | jq '.coverage_pct'
+./cli/trustora analyze --slice-id 1 --output json | jq '.coverage_pct'
 
 # List all attestor addresses
-./cli/qp analyze --slice-id 1 --output json | jq -r '.attestors[]'
+./cli/trustora analyze --slice-id 1 --output json | jq -r '.attestors[]'
 ```
 
 ---
@@ -376,25 +376,25 @@ jq -r '.contracts.quorum_proof' deployment-testnet.json
 
 ```yaml
 - name: Deploy contracts to testnet
-  run: ./cli/qp deploy --network testnet
+  run: ./cli/trustora deploy --network testnet
   env:
     STELLAR_NETWORK: testnet
 
 - name: Verify deployment health
   run: |
-    CRED_ID=$(cat deployment-testnet.json | jq -r '.contracts.quorum_proof')
-    ./cli/qp verify --credential-id 1 --contract "$CRED_ID" --output json
+    CRED_ID=$(cat deployment-testnet.json | jq -r '.contracts.trustora')
+    ./cli/trustora verify --credential-id 1 --contract "$CRED_ID" --output json
 ```
 
 ### Combining deploy + smoke test
 
 ```bash
 # Deploy and capture manifest
-./cli/qp deploy --network testnet --manifest ./my-manifest.json
+./cli/trustora deploy --network testnet --manifest ./my-manifest.json
 
 # Read addresses from the manifest
-CONTRACT_QUORUM_PROOF=$(jq -r '.contracts.quorum_proof' my-manifest.json)
-export CONTRACT_QUORUM_PROOF
+CONTRACT_TRUSTORA=$(jq -r '.contracts.trustora' my-manifest.json)
+export CONTRACT_TRUSTORA
 
 # Run existing smoke tests
 ./scripts/testnet_smoke_test.sh my-manifest.json
@@ -404,7 +404,7 @@ export CONTRACT_QUORUM_PROOF
 
 ```bash
 # Preview what would be deployed without touching the network
-./cli/qp deploy --network mainnet --dry-run
+./cli/trustora deploy --network mainnet --dry-run
 ```
 
 ---
@@ -421,9 +421,9 @@ cargo install --locked stellar-cli
 
 ### `Contract address is required`
 
-Set `CONTRACT_QUORUM_PROOF` in `.env` or pass `--contract <address>` explicitly:
+Set `CONTRACT_TRUSTORA` in `.env` or pass `--contract <address>` explicitly:
 ```bash
-./cli/qp verify --credential-id 42 --contract CABC...
+./cli/trustora verify --credential-id 42 --contract CABC...
 ```
 
 ### `WASM file not found`
@@ -433,9 +433,9 @@ Build the contracts first:
 ./scripts/build.sh
 ```
 
-### `deploy_testnet.sh` vs `qp deploy`
+### `deploy_testnet.sh` vs `trustora deploy`
 
-`scripts/deploy_testnet.sh` is the original CI deployment script hardcoded to testnet. `cli/qp deploy` is the interactive CLI wrapper that supports all networks, `--dry-run`, selective contract deployment, and custom manifest paths. Both write compatible JSON manifests.
+`scripts/deploy_testnet.sh` is the original CI deployment script hardcoded to testnet. `cli/trustora deploy` is the interactive CLI wrapper that supports all networks, `--dry-run`, selective contract deployment, and custom manifest paths. Both write compatible JSON manifests.
 
 ### Network-specific key requirements
 
@@ -449,7 +449,7 @@ The CLI works without `jq` but JSON output will not be pretty-printed. Install `
 ### Permission denied running scripts
 
 ```bash
-chmod +x cli/qp cli/commands/deploy.sh cli/commands/verify.sh cli/commands/analyze.sh
+chmod +x cli/trustora cli/commands/deploy.sh cli/commands/verify.sh cli/commands/analyze.sh
 ```
 
 ### Debugging contract call failures
@@ -457,6 +457,6 @@ chmod +x cli/qp cli/commands/deploy.sh cli/commands/verify.sh cli/commands/analy
 Set `STELLAR_RPC_URL` in `.env` to override the default endpoint, and check that the contract addresses in `.env` match the target network.
 
 For more context on contract entry points, see:
-- [`contracts/quorum_proof/API.md`](../contracts/quorum_proof/API.md)
+- [`contracts/trustora/API.md`](../contracts/trustora/API.md)
 - [`docs/zk-verification-implementation.md`](../docs/zk-verification-implementation.md)
 - [`docs/troubleshooting-guide.md`](../docs/troubleshooting-guide.md)

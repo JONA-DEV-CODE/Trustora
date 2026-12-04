@@ -7,8 +7,8 @@ import {
   getAttestors,
   isExpired,
   isAttested,
-} from '../lib/contracts/quorumProof';
-import type { Credential } from '../lib/contracts/quorumProof';
+} from '../lib/contracts/trustora';
+import type { Credential } from '../lib/contracts/trustora';
 import { decodeMetadataHash, CONTRACT_ID, RPC_URL, NETWORK } from '../stellar';
 import { credTypeLabel, formatTimestamp, formatAddress } from '../lib/credentialUtils';
 import { DEFAULT_SLICE_ID } from './Verify.utils';
@@ -376,7 +376,7 @@ export default function VerifierUI() {
           Powered by{' '}
           <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Soroban</a>
           {' · '}
-          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">QuorumProof</a>
+          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">Trustora</a>
         </div>
       </footer>
     </>

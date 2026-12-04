@@ -7,7 +7,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                        quorum_proof                         │
+│                        trustora                         │
 │  - Issues and manages credentials                           │
 │  - Manages quorum slices and attestations                   │
 │  - Orchestrates cross-contract verification flows           │
@@ -18,20 +18,20 @@
 │       sbt_registry       │  │         zk_verifier           │
 │  - Mints soulbound tokens│  │  - Verifies ZK claims         │
 │  - Enforces non-transfer │  │  - Generates proof requests   │
-│  - Calls quorum_proof to │  │  ⚠️  STUB: admin-gated until  │
+│  - Calls trustora to │  │  ⚠️  STUB: admin-gated until  │
 │    validate credentials  │  │     real ZK is implemented    │
 └──────────────┬───────────┘  └───────────────────────────────┘
                │ calls
                ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                        quorum_proof                         │
-│  (cross-call: sbt_registry → quorum_proof.get_credential)  │
+│                        trustora                         │
+│  (cross-call: sbt_registry → trustora.get_credential)  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ## Contract Responsibilities
 
-### `quorum_proof`
+### `trustora`
 The central contract. Owns all credential and quorum slice state.
 
 - Issues, revokes, and renews credentials
@@ -44,11 +44,11 @@ The central contract. Owns all credential and quorum slice state.
 Manages soulbound tokens (non-transferable NFTs).
 
 - Mints SBTs linked to a `credential_id`
-- On `mint`, cross-calls `quorum_proof.get_credential` to verify the credential exists and is not revoked — **SBTs cannot be minted for non-existent or revoked credentials**
+- On `mint`, cross-calls `trustora.get_credential` to verify the credential exists and is not revoked — **SBTs cannot be minted for non-existent or revoked credentials**
 - Enforces one SBT per `(owner, credential_id)` pair
 - Supports admin-gated ownership transfer (wallet recovery / legal name change)
 
-Depends on: `quorum_proof`
+Depends on: `trustora`
 
 ### `zk_verifier`
 Handles zero-knowledge proof verification for conditional credential claims.
@@ -63,18 +63,18 @@ Depends on: nothing (stateless verifier)
 
 | Caller          | Callee          | Method                  | Purpose                                      |
 |-----------------|-----------------|-------------------------|----------------------------------------------|
-| `sbt_registry`  | `quorum_proof`  | `get_credential`        | Validate credential exists and is not revoked before minting SBT |
-| `quorum_proof`  | `zk_verifier`   | `verify_claim`          | Verify a ZK proof for a specific claim type  |
-| `quorum_proof`  | `sbt_registry`  | `get_tokens_by_owner`, `get_token` | Check subject holds an SBT for the credential |
+| `sbt_registry`  | `trustora`  | `get_credential`        | Validate credential exists and is not revoked before minting SBT |
+| `trustora`  | `zk_verifier`   | `verify_claim`          | Verify a ZK proof for a specific claim type  |
+| `trustora`  | `sbt_registry`  | `get_tokens_by_owner`, `get_token` | Check subject holds an SBT for the credential |
 
 ## Deployment Order
 
 Contracts must be deployed and initialized in this order due to the dependency graph:
 
-1. **`quorum_proof`** — no external contract dependencies at deploy time
+1. **`trustora`** — no external contract dependencies at deploy time
    ```bash
-   stellar contract deploy --wasm quorum_proof.wasm
-   stellar contract invoke quorum_proof -- initialize --admin <ADMIN_ADDRESS>
+   stellar contract deploy --wasm trustora.wasm
+   stellar contract invoke trustora -- initialize --admin <ADMIN_ADDRESS>
    ```
 
 2. **`zk_verifier`** — no external contract dependencies at deploy time
@@ -83,12 +83,12 @@ Contracts must be deployed and initialized in this order due to the dependency g
    stellar contract invoke zk_verifier -- initialize --admin <ADMIN_ADDRESS>
    ```
 
-3. **`sbt_registry`** — requires `quorum_proof` address at initialization
+3. **`sbt_registry`** — requires `trustora` address at initialization
    ```bash
    stellar contract deploy --wasm sbt_registry.wasm
    stellar contract invoke sbt_registry -- initialize \
      --admin <ADMIN_ADDRESS> \
-     --quorum-proof-id <QUORUM_PROOF_CONTRACT_ID>
+     --quorum-proof-id <TRUSTORA_CONTRACT_ID>
    ```
 
-`sbt_registry` must be initialized last because it stores the `quorum_proof` contract address to use for cross-contract credential validation on every `mint` call.
+`sbt_registry` must be initialized last because it stores the `trustora` contract address to use for cross-contract credential validation on every `mint` call.

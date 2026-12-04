@@ -1,18 +1,18 @@
 #!/bin/bash
-# cli/commands/verify.sh — Credential verification CLI for QuorumProof.
+# cli/commands/verify.sh — Credential verification CLI for Trustora.
 #
-# Queries the quorum_proof contract to retrieve a credential and check its
+# Queries the trustora contract to retrieve a credential and check its
 # attestation status. Uses `stellar contract invoke` under the hood.
 #
 # Usage:
-#   ./cli/qp verify [options]
+#   ./cli/trustora verify [options]
 #   ./cli/commands/verify.sh [options]
 #
 # Options:
 #   --credential-id <id>        Credential ID to look up (required)
 #   --network <network>         Stellar network to query (default: testnet)
-#   --contract <address>        quorum_proof contract address
-#                               (default: $CONTRACT_QUORUM_PROOF from .env)
+#   --contract <address>        trustora contract address
+#                               (default: $CONTRACT_TRUSTORA from .env)
 #   --output <json|table|minimal>  Output format (default: table)
 #   --source <key>              Stellar key for simulation (default: deployer)
 #   --help, -h                  Show this help message
@@ -43,17 +43,17 @@ error() { echo -e "${RED}[verify] ERROR:${RESET} $*" >&2; }
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 print_help() {
-  echo -e "${BOLD}qp verify${RESET} — Verify a QuorumProof credential by ID"
+  echo -e "${BOLD}trustora verify${RESET} — Verify a Trustora credential by ID"
   echo ""
   echo -e "${BOLD}USAGE${RESET}"
-  echo "  ./cli/qp verify --credential-id <id> [options]"
+  echo "  ./cli/trustora verify --credential-id <id> [options]"
   echo ""
   echo -e "${BOLD}OPTIONS${RESET}"
   echo "  --credential-id <id>    Credential ID to look up (required)"
   echo "  --network <network>     Network to query: testnet|mainnet|futurenet|standalone"
   echo "                          (default: testnet, or \$STELLAR_NETWORK)"
-  echo "  --contract <address>    quorum_proof contract address"
-  echo "                          (default: \$CONTRACT_QUORUM_PROOF)"
+  echo "  --contract <address>    trustora contract address"
+  echo "                          (default: \$CONTRACT_TRUSTORA)"
   echo "  --output <format>       Output format: json|table|minimal"
   echo "                          (default: table)"
   echo "  --source <key>          Stellar key for simulation (default: deployer)"
@@ -61,16 +61,16 @@ print_help() {
   echo ""
   echo -e "${BOLD}EXAMPLES${RESET}"
   echo "  # Verify credential 42 on testnet"
-  echo "  ./cli/qp verify --credential-id 42"
+  echo "  ./cli/trustora verify --credential-id 42"
   echo ""
   echo "  # JSON output for scripting"
-  echo "  ./cli/qp verify --credential-id 42 --output json"
+  echo "  ./cli/trustora verify --credential-id 42 --output json"
   echo ""
   echo "  # Minimal single-line status"
-  echo "  ./cli/qp verify --credential-id 42 --output minimal"
+  echo "  ./cli/trustora verify --credential-id 42 --output minimal"
   echo ""
   echo "  # Specify network and contract explicitly"
-  echo "  ./cli/qp verify --credential-id 42 --network mainnet --contract C..."
+  echo "  ./cli/trustora verify --credential-id 42 --network mainnet --contract C..."
   echo ""
   echo -e "${BOLD}OUTPUT FORMATS${RESET}"
   echo "  table    Human-readable table with all credential fields (default)"
@@ -86,7 +86,7 @@ print_help() {
 # ── Argument defaults ─────────────────────────────────────────────────────────
 CREDENTIAL_ID=""
 NETWORK="${STELLAR_NETWORK:-testnet}"
-CONTRACT_ADDRESS="${CONTRACT_QUORUM_PROOF:-}"
+CONTRACT_ADDRESS="${CONTRACT_TRUSTORA:-}"
 OUTPUT_FORMAT="table"
 SOURCE_KEY="deployer"
 
@@ -119,7 +119,7 @@ while [ $# -gt 0 ]; do
       ;;
     *)
       error "Unknown option: '$1'"
-      echo "Run './cli/qp verify --help' for usage."
+      echo "Run './cli/trustora verify --help' for usage."
       exit 2
       ;;
   esac
@@ -158,7 +158,7 @@ case "$OUTPUT_FORMAT" in
 esac
 
 if [ -z "$CONTRACT_ADDRESS" ]; then
-  error "Contract address is required. Set \$CONTRACT_QUORUM_PROOF in .env or pass --contract <address>"
+  error "Contract address is required. Set \$CONTRACT_TRUSTORA in .env or pass --contract <address>"
   exit 1
 fi
 
@@ -234,7 +234,7 @@ EOF
   table)
     echo ""
     echo -e "${BOLD}╔══════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}║     QuorumProof Credential Report    ║${RESET}"
+    echo -e "${BOLD}║     Trustora Credential Report    ║${RESET}"
     echo -e "${BOLD}╚══════════════════════════════════════╝${RESET}"
     echo ""
     printf "  %-20s %s\n" "Credential ID:"   "$CREDENTIAL_ID"

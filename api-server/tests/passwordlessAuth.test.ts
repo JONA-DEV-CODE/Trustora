@@ -354,7 +354,7 @@ describe('WebAuthn registration routes', () => {
       .send({ user_id: 'user1' });
     expect(res.status).toBe(200);
     expect(res.body.challenge).toBeDefined();
-    expect(res.body.rp.name).toBe('QuorumProof');
+    expect(res.body.rp.name).toBe('Trustora');
   });
 
   it('POST /api/auth/passwordless/webauthn/register/start returns 400 without user_id', async () => {

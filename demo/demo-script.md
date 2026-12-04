@@ -1,4 +1,4 @@
-# QuorumProof Demo Script
+# Trustora Demo Script
 
 This walkthrough demonstrates the core on-chain flow on a local `standalone` Stellar network:
 
@@ -66,11 +66,11 @@ export NETWORK_PASSPHRASE="Standalone Network ; February 2017"
 
 The repo includes deployment helpers in `scripts/` for the `testnet` flow, but for a local standalone demo the simplest path is to deploy the wasm artifacts directly.
 
-Build the contracts first, then deploy the `quorum_proof` and `zk_verifier` WASM files using the Soroban CLI:
+Build the contracts first, then deploy the `trustora` and `zk_verifier` WASM files using the Soroban CLI:
 
 ```bash
 soroban contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \
+  --wasm target/wasm32-unknown-unknown/release/trustora.wasm \
   --network standalone
 ```
 
@@ -86,11 +86,11 @@ The exact command for `--source-account` or admin auth varies by your local Stel
 
 ## 6) Initialize the contracts
 
-Initialize the `quorum_proof` contract with an admin address:
+Initialize the `trustora` contract with an admin address:
 
 ```bash
 soroban contract invoke \
-  --id "$QUORUM_PROOF_CONTRACT_ID" \
+  --id "$TRUSTORA_CONTRACT_ID" \
   --network standalone \
   -- initialize \
   --admin "$ADMIN_ADDRESS"
@@ -112,7 +112,7 @@ Define a small trust set for a credential holder:
 
 ```bash
 soroban contract invoke \
-  --id "$QUORUM_PROOF_CONTRACT_ID" \
+  --id "$TRUSTORA_CONTRACT_ID" \
   --network standalone \
   --source-account "$ADMIN_ADDRESS" \
   -- create_slice \
@@ -130,7 +130,7 @@ Issue a credential for the subject address:
 
 ```bash
 soroban contract invoke \
-  --id "$QUORUM_PROOF_CONTRACT_ID" \
+  --id "$TRUSTORA_CONTRACT_ID" \
   --network standalone \
   --source-account "$ADMIN_ADDRESS" \
   -- issue_credential \
@@ -148,7 +148,7 @@ Use the slice created in step 7 to attest that credential:
 
 ```bash
 soroban contract invoke \
-  --id "$QUORUM_PROOF_CONTRACT_ID" \
+  --id "$TRUSTORA_CONTRACT_ID" \
   --network standalone \
   --source-account "$ADMIN_ADDRESS" \
   -- attest \
@@ -160,7 +160,7 @@ soroban contract invoke \
 The exact parameter names depend on the contract method signature in the current build; verify the generated contract interface with:
 
 ```bash
-soroban contract inspect --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm
+soroban contract inspect --wasm target/wasm32-unknown-unknown/release/trustora.wasm
 ```
 
 ## 10) Verify the claim
@@ -173,7 +173,7 @@ soroban contract invoke \
   --network standalone \
   -- verify_claim \
   --admin "$ADMIN_ADDRESS" \
-  --quorum-proof-id "$QUORUM_PROOF_CONTRACT_ID" \
+  --quorum-proof-id "$TRUSTORA_CONTRACT_ID" \
   --credential-id "$CREDENTIAL_ID" \
   --claim-type 0 \
   --proof "00010203"

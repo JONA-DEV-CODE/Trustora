@@ -1,13 +1,13 @@
 # Canary Deployments
 
 **Issue #1654** — Deployments are all-or-nothing. This document describes the
-QuorumProof canary deployment architecture for the Kubernetes API server, how
+Trustora canary deployment architecture for the Kubernetes API server, how
 traffic is shifted incrementally, how promotion/rollback decisions are made, and
 what triggers an automatic rollback.
 
 ## Overview
 
-QuorumProof supports **two independent canary deployment strategies**:
+Trustora supports **two independent canary deployment strategies**:
 
 | Layer | Mechanism | Script | Docs |
 |-------|-----------|--------|------|
@@ -22,21 +22,21 @@ to the new version, measure error rate + latency, then either promote or roll ba
 ## Kubernetes Canary Architecture
 
 Traffic splitting uses **weighted replica counts** — no Ingress annotation or
-service mesh required. The main `quorumproof-api-server` Service selects all pods
-with `app: quorumproof-api-server` regardless of the `track` label, so kube-proxy
+service mesh required. The main `trustora-api-server` Service selects all pods
+with `app: trustora-api-server` regardless of the `track` label, so kube-proxy
 distributes requests across stable and canary pods proportionally.
 
 ```
                         ┌─────────────────────────────────────┐
-                        │  Service: quorumproof-api-server    │
-                        │  selector: app=quorumproof-api-server │
+                        │  Service: trustora-api-server    │
+                        │  selector: app=trustora-api-server │
                         └──────────────┬──────────────────────┘
                                        │ round-robin
               ┌────────────────────────┴─────────────────────┐
               │ (9 pods)                                      │ (1 pod)
     ┌─────────▼──────────┐                        ┌──────────▼──────────┐
     │  Deployment:       │                        │  Deployment:        │
-    │  quorumproof-api-  │                        │  quorumproof-api-   │
+    │  trustora-api-  │                        │  trustora-api-   │
     │  server (stable)   │                        │  server-canary      │
     │  image: v1.1.0     │                        │  image: v1.2.0      │
     │  replicas: 9       │                        │  replicas: 1 (10%)  │
@@ -58,7 +58,7 @@ distributes requests across stable and canary pods proportionally.
 ```bash
 # 1. Deploy canary at 10% traffic
 ./scripts/canary_k8s.sh deploy \
-  --image quorumproof/api-server:v1.2.0 \
+  --image trustora/api-server:v1.2.0 \
   --pct 10
 
 # 2. Monitor for 5 minutes (auto-rollback on breach)
@@ -84,11 +84,11 @@ distributes requests across stable and canary pods proportionally.
 ### Step 1: Deploy canary
 
 ```bash
-./scripts/canary_k8s.sh deploy --image quorumproof/api-server:v1.2.0 --pct 10
+./scripts/canary_k8s.sh deploy --image trustora/api-server:v1.2.0 --pct 10
 ```
 
 This:
-1. Applies `k8s/canary/` manifests (creates `quorumproof-api-server-canary` Deployment)
+1. Applies `k8s/canary/` manifests (creates `trustora-api-server-canary` Deployment)
 2. Sets the canary image via `kubectl set image`
 3. Scales the canary to achieve the requested traffic percentage
 4. Waits for pods to pass readiness probes
@@ -98,8 +98,8 @@ This:
 Before exposing to general traffic, validate via the canary-direct Service:
 
 ```bash
-kubectl port-forward -n quorumproof \
-  $(kubectl get pod -n quorumproof -l track=canary -o name | head -1) \
+kubectl port-forward -n trustora \
+  $(kubectl get pod -n trustora -l track=canary -o name | head -1) \
   8080:3001
 
 curl http://localhost:8080/health/ready
@@ -153,7 +153,7 @@ Manual rollback at any time:
 Emergency rollback without the script:
 
 ```bash
-kubectl delete deployment quorumproof-api-server-canary -n quorumproof
+kubectl delete deployment trustora-api-server-canary -n trustora
 # Stable continues serving 100% of traffic immediately
 ```
 
@@ -169,21 +169,21 @@ Useful PromQL queries:
 
 ```promql
 # Error rate: canary vs stable
-rate(quorumproof_api_errors_total{track="canary"}[1m])
-rate(quorumproof_api_errors_total{track="stable"}[1m])
+rate(trustora_api_errors_total{track="canary"}[1m])
+rate(trustora_api_errors_total{track="stable"}[1m])
 
 # p95 latency comparison
 histogram_quantile(0.95,
-  rate(quorumproof_contract_invocation_duration_seconds_bucket{track="canary"}[1m]))
+  rate(trustora_contract_invocation_duration_seconds_bucket{track="canary"}[1m]))
 
 # Pod restarts for canary
 sum(kube_pod_container_status_restarts_total{
-  namespace="quorumproof",
-  pod=~"quorumproof-api-server-canary-.*"
+  namespace="trustora",
+  pod=~"trustora-api-server-canary-.*"
 })
 
 # Traffic split (request rate by track)
-sum by (track) (rate(quorumproof_http_requests_total[1m]))
+sum by (track) (rate(trustora_http_requests_total[1m]))
 ```
 
 ---
@@ -200,11 +200,11 @@ a separate one:
 - name: Deploy Kubernetes canary
   run: |
     chmod +x scripts/canary_k8s.sh
-    NAMESPACE=quorumproof \
+    NAMESPACE=trustora \
     PROMETHEUS_URL=${{ vars.PROMETHEUS_URL }} \
     NOTIFY_WEBHOOK=${{ secrets.NOTIFY_WEBHOOK }} \
     ./scripts/canary_k8s.sh deploy \
-      --image "quorumproof/api-server:${{ github.sha }}" \
+      --image "trustora/api-server:${{ github.sha }}" \
       --pct 10
 
 - name: Monitor canary

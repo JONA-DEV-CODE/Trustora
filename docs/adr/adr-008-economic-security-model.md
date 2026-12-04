@@ -12,7 +12,7 @@ Accepted
 
 ## Context
 
-ADR-001 establishes that QuorumProof is designed to be "resistant to collusion and fraud" through federated Byzantine agreement (FBA). However, the current weighted voting implementation in `docs/weighted-voting.md` documents but does not enforce the critical risk: "if maximum_weight >= required_weight, one attestor can decide consensus alone."
+ADR-001 establishes that Trustora is designed to be "resistant to collusion and fraud" through federated Byzantine agreement (FBA). However, the current weighted voting implementation in `docs/weighted-voting.md` documents but does not enforce the critical risk: "if maximum_weight >= required_weight, one attestor can decide consensus alone."
 
 There is currently no mechanism to:
 1. Quantify the economic cost for an adversary to attack a slice
@@ -24,7 +24,7 @@ This creates a gap between the stated design goal ("resistance to collusion and 
 
 ## Problem Statement
 
-How should QuorumProof measure and enforce resistance to collusion and fraud in weighted voting slices when:
+How should Trustora measure and enforce resistance to collusion and fraud in weighted voting slices when:
 1. Slice creators may unknowingly create single points of failure
 2. Attestors have no economic consequence for equivocating
 3. Adversaries can corrupt attestors at lower cost than defending against attacks

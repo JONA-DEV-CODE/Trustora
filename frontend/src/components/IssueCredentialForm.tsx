@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent, ChangeEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { issueCredential } from '../lib/contracts/quorumProof';
+import { issueCredential } from '../lib/contracts/trustora';
 import { useToast } from '../context/ToastContextValue';
 
 // Credential types matching the on-chain enum (1-indexed)

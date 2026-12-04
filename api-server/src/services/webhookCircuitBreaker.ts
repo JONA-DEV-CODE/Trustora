@@ -2,7 +2,7 @@
  * Per-endpoint circuit breaker for webhook delivery.
  *
  * This is a direct port of the operational pattern established in
- * contracts/quorum_proof/src/circuit_breaker.rs: a persisted config, a
+ * contracts/trustora/src/circuit_breaker.rs: a persisted config, a
  * persisted "activation" record describing the current trip (state, reason,
  * timestamps), a TTL-driven `checkAndRecover` that flips the breaker back
  * open for business once its reset timeout has elapsed, and a

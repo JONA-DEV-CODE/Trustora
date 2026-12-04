@@ -37,7 +37,7 @@ jobs:
 
       - name: Build contracts
         run: |
-          cargo build --release --target wasm32-unknown-unknown -p quorum_proof
+          cargo build --release --target wasm32-unknown-unknown -p trustora
           cargo build --release --target wasm32-unknown-unknown -p sbt_registry
           cargo build --release --target wasm32-unknown-unknown -p zk_verifier
 
@@ -61,7 +61,7 @@ jobs:
 
       - name: Build contracts
         run: |
-          cargo build --release --target wasm32-unknown-unknown -p quorum_proof
+          cargo build --release --target wasm32-unknown-unknown -p trustora
           cargo build --release --target wasm32-unknown-unknown -p sbt_registry
           cargo build --release --target wasm32-unknown-unknown -p zk_verifier
 
@@ -86,7 +86,7 @@ jobs:
 
       - name: Build contracts
         run: |
-          cargo build --release --target wasm32-unknown-unknown -p quorum_proof
+          cargo build --release --target wasm32-unknown-unknown -p trustora
           cargo build --release --target wasm32-unknown-unknown -p sbt_registry
           cargo build --release --target wasm32-unknown-unknown -p zk_verifier
 

@@ -1,5 +1,5 @@
 export * from './types'
-export * as quorumProof from './quorumProof'
+export * as trustora from './trustora'
 export * as sbtRegistry from './sbtRegistry'
 export * as zkVerifier from './zkVerifier'
 export { useContractClient } from './useContractClient'

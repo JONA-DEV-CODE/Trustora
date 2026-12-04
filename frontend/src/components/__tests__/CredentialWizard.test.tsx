@@ -7,7 +7,7 @@ import { ToastProvider } from '../../context/ToastContext';
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
-vi.mock('../../lib/contracts/quorumProof', () => ({
+vi.mock('../../lib/contracts/trustora', () => ({
   issueCredential: vi.fn(),
   createSlice: vi.fn(),
 }));
@@ -282,7 +282,7 @@ describe('CredentialWizard — Submission', () => {
   beforeEach(() => sessionStorage.clear());
 
   it('calls issueCredential and createSlice on submit', async () => {
-    const { issueCredential, createSlice } = await import('../../lib/contracts/quorumProof');
+    const { issueCredential, createSlice } = await import('../../lib/contracts/trustora');
     (issueCredential as ReturnType<typeof vi.fn>).mockResolvedValue(BigInt(42));
     (createSlice as ReturnType<typeof vi.fn>).mockResolvedValue(BigInt(1));
 
@@ -302,7 +302,7 @@ describe('CredentialWizard — Submission', () => {
   });
 
   it('shows submission error on failure', async () => {
-    const { issueCredential } = await import('../../lib/contracts/quorumProof');
+    const { issueCredential } = await import('../../lib/contracts/trustora');
     (issueCredential as ReturnType<typeof vi.fn>).mockRejectedValue(new Error('Contract error'));
 
     renderWizard();
@@ -368,7 +368,7 @@ describe('CredentialWizard — Accessibility', () => {
   });
 
   it('submit button is disabled while submitting', async () => {
-    const { issueCredential } = await import('../../lib/contracts/quorumProof');
+    const { issueCredential } = await import('../../lib/contracts/trustora');
     let resolve!: (v: bigint) => void;
     (issueCredential as ReturnType<typeof vi.fn>).mockImplementation(
       () => new Promise<bigint>((r) => { resolve = r; })

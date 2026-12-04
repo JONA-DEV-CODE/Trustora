@@ -8,7 +8,7 @@ Accepted — implemented in `api-server/src/services/cryptoShredding.ts`,
 
 ## Problem
 
-[ADR-002](adr/adr-002-sbt-non-transferability.md) establishes that QuorumProof
+[ADR-002](adr/adr-002-sbt-non-transferability.md) establishes that Trustora
 credentials live on an immutable ledger by design: the SBT contract has no
 `transfer()` and, more fundamentally, Soroban/Stellar ledger history cannot be
 rewritten. GDPR Article 17 ("right to erasure") nonetheless requires that a
@@ -32,8 +32,8 @@ longer exists anywhere.
 
 ## On-chain vs. off-chain split
 
-This split already exists structurally in the QuorumProof contract: credentials
-carry a `metadata_hash: Bytes` field (`contracts/quorum_proof/src/lib.rs`),
+This split already exists structurally in the Trustora contract: credentials
+carry a `metadata_hash: Bytes` field (`contracts/trustora/src/lib.rs`),
 not the metadata itself. What was missing was the off-chain half — anything
 that actually stored personal data, encrypted or not, and a real mechanism to
 render it inaccessible. That is what this document and its implementation

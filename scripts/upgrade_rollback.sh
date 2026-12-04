@@ -38,7 +38,7 @@ notify() {
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -s -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "{\"text\":\"[QuorumProof] $msg\"}" || true
+      -d "{\"text\":\"[Trustora] $msg\"}" || true
   fi
 }
 

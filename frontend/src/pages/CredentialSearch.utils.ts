@@ -1,4 +1,4 @@
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 
 export type CredentialStatus = 'all' | 'active' | 'revoked' | 'expired';
 

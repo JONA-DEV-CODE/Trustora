@@ -69,7 +69,7 @@ variable "object_lock_days" {
 variable "break_glass_principal_arns" {
   description = "IAM principal ARN patterns allowed to delete archived objects (e.g. for GDPR erasure)."
   type        = list(string)
-  default     = ["arn:aws:iam::*:role/quorumproof-break-glass"]
+  default     = ["arn:aws:iam::*:role/trustora-break-glass"]
 
   validation {
     condition     = length(var.break_glass_principal_arns) > 0

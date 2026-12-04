@@ -1,10 +1,10 @@
 # Scheduled Contract Upgrades
 
-`QuorumProofContract::upgrade` has always required an admin to submit the
+`TrustoraContract::upgrade` has always required an admin to submit the
 upgrade transaction at the exact moment it should happen — there was no way to
 plan a maintenance window in advance and let the upgrade land unattended.
 This document covers the scheduling layer added on top of it in
-`contracts/quorum_proof/src/upgrade_schedule.rs`.
+`contracts/trustora/src/upgrade_schedule.rs`.
 
 For breaking-change classification and the general upgrade mechanism, see
 [contract-upgrade-guide.md](./contract-upgrade-guide.md) and
@@ -46,7 +46,7 @@ to run as a cron job or long-lived process:
 
 ```bash
 export STELLAR_RPC_URL=https://soroban-testnet.stellar.org
-export CONTRACT_QUORUM_PROOF=C...
+export CONTRACT_TRUSTORA=C...
 export STELLAR_SECRET_KEY=S...        # any funded key; no admin rights needed
 export POLL_INTERVAL_SECONDS=60
 python3 scripts/upgrade_scheduler.py
@@ -65,7 +65,7 @@ Each poll:
 
 ```bash
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source admin \
   --network testnet \
   -- schedule_upgrade \

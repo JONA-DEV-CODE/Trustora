@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRealtimeUpdates } from '../hooks/useRealtimeUpdates';
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 import { credTypeLabel, formatTimestamp, formatAddress } from '../lib/credentialUtils';
 import { CredentialSearchFilter, type SearchFilters } from './CredentialSearchFilter';
 

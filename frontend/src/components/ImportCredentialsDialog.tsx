@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 import { parseImportFile } from '../lib/importUtils';
 
 interface ImportCredentialsDialogProps {

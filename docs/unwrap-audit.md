@@ -1,10 +1,10 @@
-# `.unwrap()` Audit — `quorum_proof` (issue #1391)
+# `.unwrap()` Audit — `trustora` (issue #1391)
 
 A bare `.unwrap()` aborts the transaction with an opaque host trap rather than
 one of the contract's `ContractError` variants. Off-chain clients and indexers
 cannot map a host trap back to a cause, and tests cannot assert on it
 precisely. This document records the audit of the `.unwrap()` call sites in
-`contracts/quorum_proof/src/lib.rs` and the rule applied to new code.
+`contracts/trustora/src/lib.rs` and the rule applied to new code.
 
 ## Classification
 

@@ -1,16 +1,16 @@
 #!/bin/bash
-# cli/commands/deploy.sh — Contract deployment CLI for QuorumProof.
+# cli/commands/deploy.sh — Contract deployment CLI for Trustora.
 #
 # Wraps the stellar CLI to deploy one or all contracts to the specified network
 # and writes a JSON deployment manifest on success.
 #
 # Usage:
-#   ./cli/qp deploy [options]
+#   ./cli/trustora deploy [options]
 #   ./cli/commands/deploy.sh [options]
 #
 # Options:
 #   --network <testnet|mainnet|futurenet|standalone>  Target network (default: testnet)
-#   --contract <quorum_proof|sbt_registry|zk_verifier|all>  Contract to deploy (default: all)
+#   --contract <trustora|sbt_registry|zk_verifier|all>  Contract to deploy (default: all)
 #   --wasm-dir <path>        Directory containing compiled .wasm files
 #                            (default: target/wasm32-unknown-unknown/release)
 #   --dry-run                Print deployment commands without executing them
@@ -46,15 +46,15 @@ step()  { echo -e "${BOLD}[deploy]${RESET} $*"; }
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 print_help() {
-  echo -e "${BOLD}qp deploy${RESET} — Deploy QuorumProof contracts to a Stellar network"
+  echo -e "${BOLD}trustora deploy${RESET} — Deploy Trustora contracts to a Stellar network"
   echo ""
   echo -e "${BOLD}USAGE${RESET}"
-  echo "  ./cli/qp deploy [options]"
+  echo "  ./cli/trustora deploy [options]"
   echo ""
   echo -e "${BOLD}OPTIONS${RESET}"
   echo "  --network <network>   Target network: testnet|mainnet|futurenet|standalone"
   echo "                        (default: testnet, or \$STELLAR_NETWORK)"
-  echo "  --contract <name>     Contract to deploy: quorum_proof|sbt_registry|zk_verifier|all"
+  echo "  --contract <name>     Contract to deploy: trustora|sbt_registry|zk_verifier|all"
   echo "                        (default: all)"
   echo "  --wasm-dir <path>     Directory with compiled .wasm files"
   echo "                        (default: target/wasm32-unknown-unknown/release)"
@@ -67,16 +67,16 @@ print_help() {
   echo ""
   echo -e "${BOLD}EXAMPLES${RESET}"
   echo "  # Deploy all contracts to testnet"
-  echo "  ./cli/qp deploy --network testnet"
+  echo "  ./cli/trustora deploy --network testnet"
   echo ""
   echo "  # Deploy only the zk_verifier to mainnet"
-  echo "  ./cli/qp deploy --network mainnet --contract zk_verifier"
+  echo "  ./cli/trustora deploy --network mainnet --contract zk_verifier"
   echo ""
   echo "  # Dry-run to preview deployment commands"
-  echo "  ./cli/qp deploy --network testnet --dry-run"
+  echo "  ./cli/trustora deploy --network testnet --dry-run"
   echo ""
   echo "  # Use a custom WASM directory and manifest path"
-  echo "  ./cli/qp deploy --wasm-dir ./target/release --manifest ./my-manifest.json"
+  echo "  ./cli/trustora deploy --wasm-dir ./target/release --manifest ./my-manifest.json"
   echo ""
   echo -e "${BOLD}OUTPUT${RESET}"
   echo "  On success a JSON manifest is written to <manifest>:"
@@ -128,7 +128,7 @@ while [ $# -gt 0 ]; do
       ;;
     *)
       error "Unknown option: '$1'"
-      echo "Run './cli/qp deploy --help' for usage."
+      echo "Run './cli/trustora deploy --help' for usage."
       exit 2
       ;;
   esac
@@ -145,10 +145,10 @@ case "$NETWORK" in
 esac
 
 case "$CONTRACT" in
-  quorum_proof|sbt_registry|zk_verifier|all) ;;
+  trustora|sbt_registry|zk_verifier|all) ;;
   *)
     error "Invalid contract: '$CONTRACT'"
-    error "Valid contracts: quorum_proof, sbt_registry, zk_verifier, all"
+    error "Valid contracts: trustora, sbt_registry, zk_verifier, all"
     exit 2
     ;;
 esac
@@ -210,7 +210,7 @@ run_cmd() {
 
 # Deploy a single contract and return its address (stdout)
 deploy_contract() {
-  local name="$1"       # e.g. quorum_proof
+  local name="$1"       # e.g. trustora
   local wasm_file="$WASM_DIR/${name}.wasm"
 
   if [ ! -f "$wasm_file" ] && [ "$DRY_RUN" = false ]; then
@@ -278,13 +278,13 @@ if [ -f "$MANIFEST_PATH" ] && [ "$DRY_RUN" = false ]; then
 fi
 
 # Deploy the requested contracts
-ADDR_QUORUM_PROOF="${CONTRACT_QUORUM_PROOF:-null}"
+ADDR_TRUSTORA="${CONTRACT_TRUSTORA:-null}"
 ADDR_SBT_REGISTRY="${CONTRACT_SBT_REGISTRY:-null}"
 ADDR_ZK_VERIFIER="${CONTRACT_ZK_VERIFIER:-null}"
 
-if [ "$CONTRACT" = "all" ] || [ "$CONTRACT" = "quorum_proof" ]; then
-  ADDR_QUORUM_PROOF=$(deploy_contract quorum_proof)
-  info "quorum_proof deployed: $ADDR_QUORUM_PROOF"
+if [ "$CONTRACT" = "all" ] || [ "$CONTRACT" = "trustora" ]; then
+  ADDR_TRUSTORA=$(deploy_contract trustora)
+  info "trustora deployed: $ADDR_TRUSTORA"
 fi
 
 if [ "$CONTRACT" = "all" ] || [ "$CONTRACT" = "sbt_registry" ]; then
@@ -307,7 +307,7 @@ MANIFEST_JSON=$(cat <<EOF
   "deployer": "$DEPLOYER_ADDRESS",
   "wasm_dir": "$WASM_DIR",
   "contracts": {
-    "quorum_proof": "$ADDR_QUORUM_PROOF",
+    "trustora": "$ADDR_TRUSTORA",
     "sbt_registry": "$ADDR_SBT_REGISTRY",
     "zk_verifier": "$ADDR_ZK_VERIFIER"
   }

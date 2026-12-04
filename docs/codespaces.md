@@ -1,6 +1,6 @@
 # GitHub Codespaces
 
-QuorumProof ships a [dev container](../.devcontainer/devcontainer.json) so you can develop
+Trustora ships a [dev container](../.devcontainer/devcontainer.json) so you can develop
 in GitHub Codespaces or any VS Code / JetBrains dev-container environment without installing
 Rust, Node, or Docker locally. This is the fastest way to get a working environment for
 review or a first contribution.
@@ -43,7 +43,7 @@ cd dashboard && npm run dev
 Contract builds and tests use the same commands as CI:
 
 ```bash
-cargo build --release --target wasm32-unknown-unknown -p quorum_proof
+cargo build --release --target wasm32-unknown-unknown -p trustora
 cargo test --lib --workspace
 ```
 

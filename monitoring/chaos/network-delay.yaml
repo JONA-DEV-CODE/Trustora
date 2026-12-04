@@ -12,15 +12,15 @@ apiVersion: chaos-mesh.org/v1alpha1
 kind: NetworkChaos
 metadata:
   name: api-server-network-delay
-  namespace: quorumproof
+  namespace: trustora
 spec:
   action: delay
   mode: all
   selector:
     namespaces:
-      - quorumproof
+      - trustora
     labelSelectors:
-      app: quorumproof-api-server
+      app: trustora-api-server
   delay:
     latency: '500ms'
     jitter: '200ms'

@@ -6,14 +6,14 @@ route:
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 12h
-  receiver: quorumproof-ops
+  receiver: trustora-ops
   routes:
     # Issue #1661 — Cost alerts go to the platform team channel first so
     # engineers can review before escalating. CostBudgetCritical also pages
     # on-call via PagerDuty (matched by the severity:critical route below).
     - match:
         team: platform
-      receiver: quorumproof-platform
+      receiver: trustora-platform
       group_wait: 60s
       repeat_interval: 4h
       continue: true   # also evaluated by subsequent routes (severity:critical)
@@ -25,29 +25,29 @@ route:
     # this split.
     - match:
         severity: critical
-      receiver: quorumproof-critical
+      receiver: trustora-critical
       group_wait: 10s
       repeat_interval: 1h
 
 receivers:
-  - name: quorumproof-ops
+  - name: trustora-ops
     # Configure your notification channel here.
     # Example: Slack webhook
     slack_configs:
       - api_url: "${SLACK_ALERT_WEBHOOK_URL}"
-        channel: "#quorumproof-alerts"
+        channel: "#trustora-alerts"
         title: "{{ .GroupLabels.alertname }}"
         text: "{{ range .Alerts }}{{ .Annotations.description }}{{ end }}"
         send_resolved: true
 
   # Issue #1661 — Platform team receiver for cost alerts.
-  # Routes to a dedicated #quorumproof-cost channel so billing anomalies
+  # Routes to a dedicated #trustora-cost channel so billing anomalies
   # are separated from operational noise. CostBudgetCritical also triggers
-  # the quorumproof-critical receiver via `continue: true` on the route above.
-  - name: quorumproof-platform
+  # the trustora-critical receiver via `continue: true` on the route above.
+  - name: trustora-platform
     slack_configs:
       - api_url: "${SLACK_ALERT_WEBHOOK_URL}"
-        channel: "#quorumproof-cost"
+        channel: "#trustora-cost"
         title: ":moneybag: {{ .GroupLabels.alertname }}"
         text: |
           {{ range .Alerts }}
@@ -57,10 +57,10 @@ receivers:
           {{ end }}
         send_resolved: true
 
-  - name: quorumproof-critical
+  - name: trustora-critical
     slack_configs:
       - api_url: "${SLACK_ALERT_WEBHOOK_URL}"
-        channel: "#quorumproof-critical"
+        channel: "#trustora-critical"
         title: ":rotating_light: {{ .GroupLabels.alertname }}"
         text: "{{ range .Alerts }}{{ .Annotations.description }}{{ end }}"
         send_resolved: true

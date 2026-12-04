@@ -213,20 +213,20 @@ export class GasCostTracker {
       value.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/"/g, '\\"');
 
     const lines: string[] = [
-      '# HELP quorumproof_cost_operation_stroops Per-operation cumulative gas cost in stroops.',
-      '# TYPE quorumproof_cost_operation_stroops gauge',
-      '# HELP quorumproof_cost_operation_stroops_total Per-operation cumulative gas cost counter in stroops.',
-      '# TYPE quorumproof_cost_operation_stroops_total counter',
-      '# HELP quorumproof_cost_daily_budget_stroops Configured rolling-daily gas budget in stroops.',
-      '# TYPE quorumproof_cost_daily_budget_stroops gauge',
-      `quorumproof_cost_daily_budget_stroops ${configuredBudget.toString()}`,
+      '# HELP trustora_cost_operation_stroops Per-operation cumulative gas cost in stroops.',
+      '# TYPE trustora_cost_operation_stroops gauge',
+      '# HELP trustora_cost_operation_stroops_total Per-operation cumulative gas cost counter in stroops.',
+      '# TYPE trustora_cost_operation_stroops_total counter',
+      '# HELP trustora_cost_daily_budget_stroops Configured rolling-daily gas budget in stroops.',
+      '# TYPE trustora_cost_daily_budget_stroops gauge',
+      `trustora_cost_daily_budget_stroops ${configuredBudget.toString()}`,
     ];
 
     for (const op of report.byOperation) {
       const operation = escapeLabel(op.operation);
       lines.push(
-        `quorumproof_cost_operation_stroops{operation="${operation}"} ${op.totalStroops}`,
-        `quorumproof_cost_operation_stroops_total{operation="${operation}"} ${op.totalStroops}`
+        `trustora_cost_operation_stroops{operation="${operation}"} ${op.totalStroops}`,
+        `trustora_cost_operation_stroops_total{operation="${operation}"} ${op.totalStroops}`
       );
     }
 

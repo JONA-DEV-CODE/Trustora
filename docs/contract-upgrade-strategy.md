@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof uses Soroban's built-in contract upgrade mechanism to enable seamless updates without losing state. This document outlines the procedures, migration strategies, and testing protocols for upgrading the QuorumProof contract.
+Trustora uses Soroban's built-in contract upgrade mechanism to enable seamless updates without losing state. This document outlines the procedures, migration strategies, and testing protocols for upgrading the Trustora contract.
 
 > **Monitoring**: The **[Backup, DR & Migration dashboard](../monitoring/grafana/dashboards/backup-and-migration.json)**
 > (`monitoring/grafana/dashboards/backup-and-migration.json`) provides a real-time view of migration
@@ -74,20 +74,20 @@ Before initiating an upgrade:
 #### 1. Build New WASM
 
 ```bash
-cd contracts/quorum_proof
+cd contracts/trustora
 cargo build --release --target wasm32-unknown-unknown
 ```
 
 The compiled WASM is located at:
 ```
-target/wasm32-unknown-unknown/release/quorum_proof.wasm
+target/wasm32-unknown-unknown/release/trustora.wasm
 ```
 
 #### 2. Compute WASM Hash
 
 ```bash
 # Using soroban-cli
-soroban contract install --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \
+soroban contract install --wasm target/wasm32-unknown-unknown/release/trustora.wasm \
   --network testnet
 
 # Output will include the WASM hash (32-byte hex string)
@@ -138,7 +138,7 @@ soroban contract invoke \
 
 ### Storage Compatibility
 
-QuorumProof uses the `DataKey` enum to manage all storage. When upgrading:
+Trustora uses the `DataKey` enum to manage all storage. When upgrading:
 
 - **Existing DataKeys**: Remain accessible and unchanged
 - **New DataKeys**: Can be added without affecting existing data
@@ -305,7 +305,7 @@ using the same budget model Soroban enforces on mainnet.
 
 ### On-chain progress cursor
 
-`contracts/quorum_proof/src/migration.rs` implements a small, reusable state machine
+`contracts/trustora/src/migration.rs` implements a small, reusable state machine
 that any chunked migration can drive:
 
 ```rust
@@ -323,7 +323,7 @@ pub struct MigrationJob {
 }
 ```
 
-Three contract entrypoints (in `contracts/quorum_proof/src/lib.rs`) drive a job
+Three contract entrypoints (in `contracts/trustora/src/lib.rs`) drive a job
 forward one bounded chunk at a time:
 
 | Function | Purpose |
@@ -358,7 +358,7 @@ trust blindly.
 ### Idempotency guarantees
 
 Idempotency holds at three levels, and each is covered by a dedicated test in
-`contracts/quorum_proof/src/migration_tests.rs`:
+`contracts/trustora/src/migration_tests.rs`:
 
 1. **Cursor position is derived from storage, never from the caller.**
    `migrate_next_chunk` reads `job.cursor` from contract storage to decide where to
@@ -433,11 +433,11 @@ the outcome.
 `get_migration_job` is polled by `monitoring/exporter/exporter.py` the same way
 whether or not a migration is running. It exposes:
 
-- `quorumproof_migration_status{migration_id}` — 0 (in progress) / 1 (completed)
-- `quorumproof_migration_progress_ratio{migration_id}` — cursor / total_items
-- `quorumproof_migration_cursor{migration_id}` / `..._total_items{migration_id}`
-- `quorumproof_migration_migrated_total{migration_id}` / `..._skipped_total{migration_id}`
-- `quorumproof_migration_last_progress_timestamp{migration_id}` — for a stalled-migration alert
+- `trustora_migration_status{migration_id}` — 0 (in progress) / 1 (completed)
+- `trustora_migration_progress_ratio{migration_id}` — cursor / total_items
+- `trustora_migration_cursor{migration_id}` / `..._total_items{migration_id}`
+- `trustora_migration_migrated_total{migration_id}` / `..._skipped_total{migration_id}`
+- `trustora_migration_last_progress_timestamp{migration_id}` — for a stalled-migration alert
 
 The Grafana `Contract Health` dashboard has a "Migration Progress" panel, and
 `prometheus/alerts.yml` has a `MigrationStalled` rule that fires if a job's cursor
@@ -445,7 +445,7 @@ stops advancing for longer than a configurable window while still `InProgress`.
 
 ### Testing
 
-See `contracts/quorum_proof/src/migration_tests.rs` for the full suite:
+See `contracts/trustora/src/migration_tests.rs` for the full suite:
 multi-step completion over a 500-credential synthetic dataset (10+ chunked
 invocations), the single-shot-exceeds-budget proof above, all three idempotency
 guarantees, and the read/write availability test. See
@@ -459,7 +459,7 @@ proof.
 Run all tests before upgrade:
 
 ```bash
-cd contracts/quorum_proof
+cd contracts/trustora
 cargo test
 ```
 
@@ -478,7 +478,7 @@ Simulate the upgrade process:
 
 ```bash
 # 1. Deploy current version
-soroban contract deploy --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \
+soroban contract deploy --wasm target/wasm32-unknown-unknown/release/trustora.wasm \
   --network testnet
 
 # 2. Create test data
@@ -489,7 +489,7 @@ soroban contract invoke --id <CONTRACT_ID> --network testnet \
 cargo build --release --target wasm32-unknown-unknown
 
 # 4. Install new WASM and get hash
-soroban contract install --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \
+soroban contract install --wasm target/wasm32-unknown-unknown/release/trustora.wasm \
   --network testnet
 
 # 5. Perform upgrade
@@ -572,13 +572,13 @@ When writing a new `migrate_state` branch:
 | ID | Invariant | Scope |
 |---|---|---|
 | I1 | No orphaned SBT-to-credential references | Cross-contract |
-| I2 | Slice weight caches match live attestor-weight sums | quorum_proof |
-| I3 | No ID collisions (credential/slice/SBT) post-migration | quorum_proof + sbt_registry |
-| I4 | Revocation/expiry state fully preserved | quorum_proof |
-| I5 | Cross-contract credential cache consistent | quorum_proof ↔ sbt_registry |
-| I6 | Admin identity preserved | quorum_proof |
-| I7 | Paused state preserved | quorum_proof |
-| I8 | StateVersion monotonically non-decreasing | quorum_proof |
+| I2 | Slice weight caches match live attestor-weight sums | trustora |
+| I3 | No ID collisions (credential/slice/SBT) post-migration | trustora + sbt_registry |
+| I4 | Revocation/expiry state fully preserved | trustora |
+| I5 | Cross-contract credential cache consistent | trustora ↔ sbt_registry |
+| I6 | Admin identity preserved | trustora |
+| I7 | Paused state preserved | trustora |
+| I8 | StateVersion monotonically non-decreasing | trustora |
 
 ## Mainnet Upgrade Checklist
 
@@ -616,7 +616,7 @@ Before upgrading on mainnet:
 
 - [Soroban Contract Upgrade Documentation](https://developers.stellar.org/docs/learn/storing-data)
 - [Stellar Deployer Interface](https://developers.stellar.org/docs/learn/storing-data#deployer)
-- [QuorumProof Architecture](./architecture.md)
+- [Trustora Architecture](./architecture.md)
 - [Error Codes Reference](./error-codes.md)
 - [Migration Invariants](./migration-invariants.md) — Formal invariant set (I1–I8)
 - [Migration Verification Harness](../contracts/integration_tests/src/migration_verification.rs) — Snapshot-diff test harness

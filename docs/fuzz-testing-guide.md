@@ -1,6 +1,6 @@
 # Fuzz Testing Guide for Credential Issuance
 
-This document describes the fuzz testing strategy for QuorumProof credential issuance logic and provides instructions for running fuzz tests.
+This document describes the fuzz testing strategy for Trustora credential issuance logic and provides instructions for running fuzz tests.
 
 ## Overview
 
@@ -126,7 +126,7 @@ cargo install soroban-cli
 ### Setup
 
 ```bash
-cd /workspaces/QuorumProof/contracts/quorum_proof
+cd /workspaces/Trustora/contracts/trustora
 
 # Install libfuzzer (if not already installed)
 cargo install cargo-fuzz
@@ -335,7 +335,7 @@ jobs:
           toolchain: stable
       - name: Run fuzz tests (1 hour)
         run: |
-          cd contracts/quorum_proof
+          cd contracts/trustora
           timeout 3600 cargo test test_fuzz_credential_issuance -- --nocapture
       - name: Upload results
         if: always()

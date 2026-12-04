@@ -1,6 +1,6 @@
 # Issue #1488 — Chaos Mesh: exporter pod kill mid-scrape
 #
-# Kills the quorumproof-exporter pod while it is actively scraping the
+# Kills the trustora-exporter pod while it is actively scraping the
 # Soroban RPC endpoint.  Verifies that:
 #
 #   1. Prometheus handles the resulting scrape gap cleanly (no stale-marker
@@ -23,15 +23,15 @@ apiVersion: chaos-mesh.org/v1alpha1
 kind: PodChaos
 metadata:
   name: exporter-pod-kill
-  namespace: quorumproof
+  namespace: trustora
 spec:
   action: pod-kill
   mode: one
   selector:
     namespaces:
-      - quorumproof
+      - trustora
     labelSelectors:
-      app: quorumproof-exporter
+      app: trustora-exporter
   gracePeriod: 0
   duration: '1m'
   scheduler:

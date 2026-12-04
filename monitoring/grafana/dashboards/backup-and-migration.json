@@ -12,7 +12,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "time() - quorumproof_backup_last_success_timestamp",
+          "expr": "time() - trustora_backup_last_success_timestamp",
           "legendFormat": "age"
         }
       ],
@@ -42,7 +42,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_backup_last_success_timestamp",
+          "expr": "trustora_backup_last_success_timestamp",
           "legendFormat": "timestamp"
         }
       ],
@@ -63,7 +63,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_backup_verification_status",
+          "expr": "trustora_backup_verification_status",
           "legendFormat": "verification"
         }
       ],
@@ -99,7 +99,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "quorumproof_backup_verification_status",
+          "expr": "trustora_backup_verification_status",
           "legendFormat": "verification status"
         }
       ],
@@ -128,7 +128,7 @@
       "type": "gauge",
       "targets": [
         {
-          "expr": "quorumproof_migration_progress_ratio",
+          "expr": "trustora_migration_progress_ratio",
           "legendFormat": "job {{migration_id}}"
         }
       ],
@@ -150,11 +150,11 @@
     {
       "id": 6,
       "title": "Migration Cursor Age",
-      "description": "Time since the migration cursor last advanced (time() - quorumproof_migration_last_progress_timestamp). If this exceeds 1800s (30m) for a job in InProgress status, MigrationStalled will fire. Check scripts/migration_orchestrator.py.",
+      "description": "Time since the migration cursor last advanced (time() - trustora_migration_last_progress_timestamp). If this exceeds 1800s (30m) for a job in InProgress status, MigrationStalled will fire. Check scripts/migration_orchestrator.py.",
       "type": "stat",
       "targets": [
         {
-          "expr": "time() - quorumproof_migration_last_progress_timestamp",
+          "expr": "time() - trustora_migration_last_progress_timestamp",
           "legendFormat": "job {{migration_id}} cursor age"
         }
       ],
@@ -183,7 +183,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_migration_status",
+          "expr": "trustora_migration_status",
           "legendFormat": "job {{migration_id}}"
         }
       ],
@@ -213,11 +213,11 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "quorumproof_migration_cursor",
+          "expr": "trustora_migration_cursor",
           "legendFormat": "cursor ({{migration_id}})"
         },
         {
-          "expr": "quorumproof_migration_total_items",
+          "expr": "trustora_migration_total_items",
           "legendFormat": "total items ({{migration_id}})"
         }
       ],
@@ -235,7 +235,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_state_version",
+          "expr": "trustora_state_version",
           "legendFormat": "version"
         }
       ],
@@ -258,11 +258,11 @@
     {
       "id": 10,
       "title": "State Version Cardinality (should be 1)",
-      "description": "Number of distinct quorumproof_state_version values currently being reported. Should always be 1. Any value >1 fires StateVersionMismatch immediately.",
+      "description": "Number of distinct trustora_state_version values currently being reported. Should always be 1. Any value >1 fires StateVersionMismatch immediately.",
       "type": "stat",
       "targets": [
         {
-          "expr": "count(count by (state_version) (quorumproof_state_version))",
+          "expr": "count(count by (state_version) (trustora_state_version))",
           "legendFormat": "distinct versions"
         }
       ],
@@ -291,7 +291,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "quorumproof_state_version",
+          "expr": "trustora_state_version",
           "legendFormat": "state version"
         }
       ],

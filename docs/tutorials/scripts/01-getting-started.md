@@ -1,4 +1,4 @@
-# Tutorial 1 — Getting Started: Build, Deploy, and Run QuorumProof
+# Tutorial 1 — Getting Started: Build, Deploy, and Run Trustora
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | **Captions** | [01-getting-started.en.vtt](../captions/01-getting-started.en.vtt) |
 
 **Learning goals** — by the end the viewer can:
-1. Explain the three QuorumProof contracts in one sentence each.
+1. Explain the three Trustora contracts in one sentence each.
 2. Build the contracts and run the test suite.
 3. Deploy to Stellar testnet with the provided script.
 4. Start the API server and hit its health endpoint.
@@ -17,24 +17,24 @@
 
 ### Scene 1 — Introduction (00:00–00:45)
 
-**On screen:** Repository README, scrolling to the "What is QuorumProof?" section.
+**On screen:** Repository README, scrolling to the "What is Trustora?" section.
 
 **Narration**
-> Welcome to QuorumProof. In this video we'll go from a fresh clone to a running local stack in about eight minutes. QuorumProof verifies engineering credentials using quorum slices: a university, a licensing body, and past employers co-sign a soulbound token on Stellar. Let's get it running.
+> Welcome to Trustora. In this video we'll go from a fresh clone to a running local stack in about eight minutes. Trustora verifies engineering credentials using quorum slices: a university, a licensing body, and past employers co-sign a soulbound token on Stellar. Let's get it running.
 
 ### Scene 2 — The three contracts (00:45–01:45)
 
 **On screen:** `ls contracts/`, then briefly open `docs/architecture.md`.
 
 **Narration**
-> The project has three core Soroban contracts. quorum_proof holds credentials, quorum slices, and attestations. sbt_registry mints the non-transferable soulbound tokens. zk_verifier checks zero-knowledge proofs so holders can prove a claim without revealing the whole credential. The architecture doc explains how they fit together.
+> The project has three core Soroban contracts. trustora holds credentials, quorum slices, and attestations. sbt_registry mints the non-transferable soulbound tokens. zk_verifier checks zero-knowledge proofs so holders can prove a claim without revealing the whole credential. The architecture doc explains how they fit together.
 
 ### Scene 3 — Build and test (01:45–03:30)
 
 **On screen:**
 ```bash
 git clone https://github.com/QuorumProof/QuorumProof.git
-cd QuorumProof
+cd Trustora
 rustup target add wasm32-unknown-unknown
 ./scripts/build.sh
 cargo test
@@ -90,7 +90,7 @@ curl http://localhost:3000/health
 
 ## Recap
 
-- Three contracts: `quorum_proof`, `sbt_registry`, `zk_verifier`.
+- Three contracts: `trustora`, `sbt_registry`, `zk_verifier`.
 - `./scripts/build.sh` then `cargo test` before any change.
 - `./scripts/deploy_testnet.sh` deploys and prints contract IDs.
 - `GET /health` confirms the API server is wired up.

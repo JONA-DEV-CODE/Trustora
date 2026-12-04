@@ -1,4 +1,4 @@
-# API Documentation Auto-Generation — QuorumProof API Server
+# API Documentation Auto-Generation — Trustora API Server
 
 Issue #1309. Hand-maintained API docs go stale the moment a route changes.
 This replaces them with an OpenAPI 3.1 document generated from typed

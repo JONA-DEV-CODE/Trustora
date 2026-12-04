@@ -528,11 +528,11 @@ pub struct AdminTransferredEventData {
     pub new_admin: Address,
 }
 
-/// Emitted when a cross-contract address (quorum_proof) is repointed.
+/// Emitted when a cross-contract address (trustora) is repointed.
 #[contracttype]
 #[derive(Clone)]
 pub struct ContractAddressUpdatedEventData {
-    /// Label identifying which contract was updated (e.g. "quorum_proof").
+    /// Label identifying which contract was updated (e.g. "trustora").
     pub contract_name: soroban_sdk::String,
     /// The previous contract address.
     pub old_address: Address,
@@ -621,7 +621,7 @@ impl SbtRegistryContract {
     /// with the given `credential_id`. Each `(owner, credential_id)` pair may only
     /// have one SBT — attempting to mint a duplicate panics.
     ///
-    /// Cross-contract verifies via `quorum_proof` that the credential exists and is
+    /// Cross-contract verifies via `trustora` that the credential exists and is
     /// not revoked before minting.
     ///
     /// # Parameters
@@ -632,7 +632,7 @@ impl SbtRegistryContract {
     /// # Panics
     /// Panics with `ContractError::SoulboundNonTransferable` if an SBT already exists
     /// for this `(owner, credential_id)` pair.
-    /// Panics if the credential does not exist or is revoked in `quorum_proof`.
+    /// Panics if the credential does not exist or is revoked in `trustora`.
     pub fn mint(env: Env, owner: Address, credential_id: u64, metadata_uri: Bytes) -> u64 {
         owner.require_auth();
 
@@ -660,7 +660,7 @@ impl SbtRegistryContract {
 
         // Cross-contract: verify credential exists and is not revoked.
         // Design rationale: docs/adr/adr-010-three-contract-architecture.md
-        // Uses env.invoke_contract to avoid a circular crate dependency with quorum_proof.
+        // Uses env.invoke_contract to avoid a circular crate dependency with trustora.
         let qp_id: Address = env
             .storage()
             .instance()
@@ -1095,7 +1095,7 @@ impl SbtRegistryContract {
         token.credential_id
     }
 
-    /// Initialize the contract with an admin and the quorum_proof contract address.
+    /// Initialize the contract with an admin and the trustora contract address.
     pub fn initialize(env: Env, admin: Address, quorum_proof_id: Address) {
         assert!(
             !env.storage().instance().has(&DataKey::Admin),
@@ -1163,7 +1163,7 @@ impl SbtRegistryContract {
     /// # Security trade-off
     ///
     /// A higher TTL reduces RPC/gas costs but widens the window in which a
-    /// credential that was revoked in `quorum_proof` can still be used to
+    /// credential that was revoked in `trustora` can still be used to
     /// mint a new SBT in `sbt_registry`. See `docs/threat-model.md §3.10`
     /// for the accepted-risk analysis.
     ///
@@ -1194,14 +1194,14 @@ impl SbtRegistryContract {
             .unwrap_or(CREDENTIAL_CACHE_TTL_LEDGERS)
     }
 
-    /// Repoint the quorum_proof contract address, emitting a `ContractAddressUpdated` event.
+    /// Repoint the trustora contract address, emitting a `ContractAddressUpdated` event.
     ///
-    /// When the quorum_proof contract is redeployed, this allows updating the stored
+    /// When the trustora contract is redeployed, this allows updating the stored
     /// address so cross-contract credential verification calls route to the new contract.
     ///
     /// # Parameters
     /// - `admin`: The current admin address (must authorize).
-    /// - `new_address`: The new quorum_proof contract address.
+    /// - `new_address`: The new trustora contract address.
     ///
     /// # Panics
     /// - If the contract is not initialized.
@@ -1237,7 +1237,7 @@ impl SbtRegistryContract {
         env.events().publish(topics, event_data);
     }
 
-    /// Get the currently stored quorum_proof address.
+    /// Get the currently stored trustora address.
     pub fn get_quorum_proof_id(env: Env) -> Address {
         env.storage()
             .instance()
@@ -1330,7 +1330,7 @@ impl SbtRegistryContract {
     }
 
     /// Recover an SBT to a new owner during credential recovery.
-    /// Callable by the stored quorum_proof contract or the admin.
+    /// Callable by the stored trustora contract or the admin.
     pub fn recover_sbt(env: Env, caller: Address, token_id: u64, new_owner: Address) {
         caller.require_auth();
         let qp_id: Address = env
@@ -2431,7 +2431,7 @@ impl SbtRegistryContract {
             }
         }
 
-        // Fetch the QuorumProof contract address once.
+        // Fetch the Trustora contract address once.
         let qp_id: Address = env
             .storage()
             .instance()
@@ -2450,7 +2450,7 @@ impl SbtRegistryContract {
                 panic_with_error!(&env, ContractError::HolderBlacklisted);
             }
 
-            // Requirement 1.3 / 1.4: verify credential is not revoked via QuorumProof.
+            // Requirement 1.3 / 1.4: verify credential is not revoked via Trustora.
             // is_revoked panics with CredentialNotFound if the credential doesn't exist.
             let revoked: bool = env.invoke_contract(
                 &qp_id,
@@ -3055,7 +3055,7 @@ impl SbtRegistryContract {
     /// Verifier-only: the `accessor` must authorize this call via `require_auth`, so a
     /// verifier can only record their own access events and cannot forge entries on
     /// another verifier's behalf. The credential is checked for existence and
-    /// revocation (via the linked `quorum_proof` contract) before any entry is written.
+    /// revocation (via the linked `trustora` contract) before any entry is written.
     ///
     /// Each call appends a [`CredentialAccessEntry`] to the credential's access log,
     /// which the holder can later read via [`get_credential_access_log`]. A
@@ -3066,13 +3066,13 @@ impl SbtRegistryContract {
     /// - `accessor`: The verifier address recording the access; must authorize the call.
     ///
     /// # Panics
-    /// Panics if the credential does not exist or is revoked in `quorum_proof`.
+    /// Panics if the credential does not exist or is revoked in `trustora`.
     pub fn track_credential_access(env: Env, credential_id: u64, accessor: Address) {
         // Verifier-only: the accessor must sign this call.
         accessor.require_auth();
 
         // Verify the credential exists and is not revoked before logging access.
-        // Uses env.invoke_contract to avoid a circular crate dependency with quorum_proof.
+        // Uses env.invoke_contract to avoid a circular crate dependency with trustora.
         let qp_id: Address = env
             .storage()
             .instance()
@@ -4358,17 +4358,17 @@ impl SbtRegistryContract {
     }
 }
 
-// A minimal mock of the `quorum_proof` contract, used only by this crate's
+// A minimal mock of the `trustora` contract, used only by this crate's
 // own test suite (see `mod tests` below). `sbt_registry` deliberately does
-// NOT take a normal (or dev) dependency on the real `quorum_proof` crate —
+// NOT take a normal (or dev) dependency on the real `trustora` crate —
 // production code reaches it only via `env.invoke_contract` with the
 // `is_revoked` symbol (see the comment above `mint`), specifically to avoid
 // a circular crate dependency. This stub reproduces just the surface the
 // tests need (`initialize` / `issue_credential` / `revoke_credential` /
 // `is_revoked`) so the test suite can deploy a stand-in contract without
-// adding `quorum_proof` as a real Cargo dependency of this crate.
+// adding `trustora` as a real Cargo dependency of this crate.
 #[cfg(test)]
-mod mock_quorum_proof {
+mod mock_trustora {
     use soroban_sdk::{contract, contractimpl, contracttype, Address, Bytes, Env, String};
 
     #[contracttype]
@@ -4378,10 +4378,10 @@ mod mock_quorum_proof {
     }
 
     #[contract]
-    pub struct QuorumProofContract;
+    pub struct TrustoraContract;
 
     #[contractimpl]
-    impl QuorumProofContract {
+    impl TrustoraContract {
         pub fn initialize(_env: Env, _admin: Address) {}
 
         #[allow(clippy::too_many_arguments)]
@@ -4421,7 +4421,7 @@ mod mock_quorum_proof {
         }
 
         pub fn is_revoked(env: Env, credential_id: u64) -> bool {
-            // Matches the real quorum_proof::is_revoked: panics for a
+            // Matches the real trustora::is_revoked: panics for a
             // credential_id that was never issued, rather than defaulting
             // to "not revoked".
             env.storage()
@@ -4435,7 +4435,7 @@ mod mock_quorum_proof {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::mock_quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use super::mock_trustora::{TrustoraContract, TrustoraContractClient};
     use soroban_sdk::testutils::{Address as _, Events as _, Ledger as _};
     use soroban_sdk::{BytesN, FromVal, TryFromVal};
     use std::string::ToString;
@@ -4450,12 +4450,12 @@ mod tests {
     }
 
     #[test]
-    fn test_deploy_initialize_sets_admin_and_quorum_proof_id() {
+    fn test_deploy_initialize_sets_admin_and_trustora_id() {
         let env = Env::default();
         env.mock_all_auths();
-        // Deploy a quorum_proof contract to use as the linked contract address.
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp_client = QuorumProofContractClient::new(&env, &qp_id);
+        // Deploy a trustora contract to use as the linked contract address.
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp_client = TrustoraContractClient::new(&env, &qp_id);
         let admin = Address::generate(&env);
         qp_client.initialize(&admin);
 
@@ -4468,7 +4468,7 @@ mod tests {
     }
 
     /// Issue #1722: a second `initialize` must not overwrite the admin or the
-    /// quorum_proof binding, even when called by an attacker-controlled address.
+    /// trustora binding, even when called by an attacker-controlled address.
     #[test]
     fn test_initialize_twice_is_rejected_and_keeps_admin_and_binding() {
         let env = Env::default();
@@ -4477,7 +4477,7 @@ mod tests {
         let sbt_id = sbt_client.address.clone();
 
         let attacker = Address::generate(&env);
-        let attacker_qp = env.register_contract(None, QuorumProofContract);
+        let attacker_qp = env.register_contract(None, TrustoraContract);
 
         let result = sbt_client.try_initialize(&attacker, &attacker_qp);
         assert!(result.is_err(), "second initialize must be rejected");
@@ -4499,12 +4499,12 @@ mod tests {
     ) -> (
         SbtRegistryContractClient,
         Address,
-        QuorumProofContractClient,
+        TrustoraContractClient,
         Address,
     ) {
         env.mock_all_auths();
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp_client = QuorumProofContractClient::new(env, &qp_id);
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp_client = TrustoraContractClient::new(env, &qp_id);
         let admin = Address::generate(env);
         qp_client.initialize(&admin);
 
@@ -5610,7 +5610,7 @@ mod tests {
 
     /// Verify that a mint SUCCEEDS when the revocation cache was populated with
     /// `revoked = false` and the TTL has NOT yet elapsed — even after the
-    /// credential has been revoked in quorum_proof.
+    /// credential has been revoked in trustora.
     ///
     /// This is the documented accepted risk: the cache prevents the cross-contract
     /// `is_revoked` call, so a recently-revoked credential can still be used to
@@ -5638,7 +5638,7 @@ mod tests {
         let cred_id = qp_client.issue_credential(&issuer, &owner1, &1u32, &meta, &None, &0u64);
         client.mint(&owner1, &cred_id, &uri);
 
-        // Revoke the credential in quorum_proof.
+        // Revoke the credential in trustora.
         qp_client.revoke_credential(&issuer, &cred_id, &None);
 
         // owner2 attempts to mint the same credential before the cache expires.
@@ -5985,7 +5985,7 @@ mod tests {
         client.pause(&admin);
         assert!(client.is_paused());
 
-        // Create a credential in quorum_proof (mocked)
+        // Create a credential in trustora (mocked)
         let meta = soroban_sdk::Bytes::from_slice(&env, b"ipfs://meta");
         let cred_id = 1u64;
 
@@ -7341,7 +7341,7 @@ mod tests {
     fn mint_one(
         env: &Env,
         client: &SbtRegistryContractClient,
-        qp_client: &QuorumProofContractClient,
+        qp_client: &TrustoraContractClient,
     ) -> u64 {
         let issuer = Address::generate(env);
         let owner = Address::generate(env);
@@ -7417,7 +7417,7 @@ mod tests {
 #[cfg(test)]
 mod tests_governance_1511 {
     use super::*;
-    use super::mock_quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use super::mock_trustora::{TrustoraContract, TrustoraContractClient};
     use soroban_sdk::testutils::{Address as _, Events as _};
     use soroban_sdk::{Address, Env};
 
@@ -7426,12 +7426,12 @@ mod tests_governance_1511 {
     ) -> (
         SbtRegistryContractClient,
         Address,
-        QuorumProofContractClient,
+        TrustoraContractClient,
         Address,
     ) {
         env.mock_all_auths();
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp_client = QuorumProofContractClient::new(env, &qp_id);
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp_client = TrustoraContractClient::new(env, &qp_id);
         let admin = Address::generate(env);
         qp_client.initialize(&admin);
 
@@ -7490,13 +7490,13 @@ mod tests_governance_1511 {
     // ── update_quorum_proof_id ─────────────────────────────────────────────────
 
     #[test]
-    fn test_update_quorum_proof_id_stores_new_address() {
+    fn test_update_trustora_id_stores_new_address() {
         let env = Env::default();
         env.mock_all_auths();
         let (client, admin, _qp_client, _old_qp_id) = setup_with_qp(&env);
 
-        let new_qp_id = env.register_contract(None, QuorumProofContract);
-        QuorumProofContractClient::new(&env, &new_qp_id).initialize(&admin);
+        let new_qp_id = env.register_contract(None, TrustoraContract);
+        TrustoraContractClient::new(&env, &new_qp_id).initialize(&admin);
 
         client.update_quorum_proof_id(&admin, &new_qp_id);
 
@@ -7504,13 +7504,13 @@ mod tests_governance_1511 {
     }
 
     #[test]
-    fn test_update_quorum_proof_id_emits_event() {
+    fn test_update_trustora_id_emits_event() {
         let env = Env::default();
         env.mock_all_auths();
         let (client, admin, _qp_client, _old_qp_id) = setup_with_qp(&env);
 
-        let new_qp_id = env.register_contract(None, QuorumProofContract);
-        QuorumProofContractClient::new(&env, &new_qp_id).initialize(&admin);
+        let new_qp_id = env.register_contract(None, TrustoraContract);
+        TrustoraContractClient::new(&env, &new_qp_id).initialize(&admin);
 
         client.update_quorum_proof_id(&admin, &new_qp_id);
 
@@ -7523,25 +7523,25 @@ mod tests_governance_1511 {
     }
 
     #[test]
-    fn test_update_quorum_proof_id_can_repoint() {
+    fn test_update_trustora_id_can_repoint() {
         let env = Env::default();
         env.mock_all_auths();
         let (client, admin, _qp_client, _old_qp_id) = setup_with_qp(&env);
 
-        let qp_v2 = env.register_contract(None, QuorumProofContract);
-        QuorumProofContractClient::new(&env, &qp_v2).initialize(&admin);
+        let qp_v2 = env.register_contract(None, TrustoraContract);
+        TrustoraContractClient::new(&env, &qp_v2).initialize(&admin);
         client.update_quorum_proof_id(&admin, &qp_v2);
         assert_eq!(client.get_quorum_proof_id(), qp_v2);
 
-        let qp_v3 = env.register_contract(None, QuorumProofContract);
-        QuorumProofContractClient::new(&env, &qp_v3).initialize(&admin);
+        let qp_v3 = env.register_contract(None, TrustoraContract);
+        TrustoraContractClient::new(&env, &qp_v3).initialize(&admin);
         client.update_quorum_proof_id(&admin, &qp_v3);
         assert_eq!(client.get_quorum_proof_id(), qp_v3);
     }
 
     #[test]
     #[should_panic(expected = "unauthorized")]
-    fn test_update_quorum_proof_id_rejects_non_admin() {
+    fn test_update_trustora_id_rejects_non_admin() {
         let env = Env::default();
         env.mock_all_auths();
         let (client, _admin, _qp_client, _qp_id) = setup_with_qp(&env);
@@ -7554,7 +7554,7 @@ mod tests_governance_1511 {
     // ── get_quorum_proof_id returns the initial value ──────────────────────────
 
     #[test]
-    fn test_get_quorum_proof_id_returns_initialized_value() {
+    fn test_get_trustora_id_returns_initialized_value() {
         let env = Env::default();
         env.mock_all_auths();
         let (_client, _admin, _qp_client, qp_id) = setup_with_qp(&env);

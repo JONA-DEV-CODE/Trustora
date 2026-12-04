@@ -2,9 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import CredentialDetail from '../CredentialDetail';
-import * as quorumProof from '../../lib/contracts/quorumProof';
+import * as trustora from '../../lib/contracts/trustora';
 
-vi.mock('../../lib/contracts/quorumProof');
+vi.mock('../../lib/contracts/trustora');
 vi.mock('../../components/Navbar', () => ({
   Navbar: () => <div data-testid="navbar">Navbar</div>,
 }));
@@ -25,9 +25,9 @@ describe('CredentialDetail', () => {
   });
 
   it('should display credential details', async () => {
-    vi.mocked(quorumProof.getCredential).mockResolvedValue(mockCredential);
-    vi.mocked(quorumProof.isExpired).mockResolvedValue(false);
-    vi.mocked(quorumProof.getAttestors).mockResolvedValue(['GATT1', 'GATT2']);
+    vi.mocked(trustora.getCredential).mockResolvedValue(mockCredential);
+    vi.mocked(trustora.isExpired).mockResolvedValue(false);
+    vi.mocked(trustora.getAttestors).mockResolvedValue(['GATT1', 'GATT2']);
 
     render(
       <MemoryRouter initialEntries={['/credential/1']}>
@@ -45,7 +45,7 @@ describe('CredentialDetail', () => {
   });
 
   it('should display error when credential fails to load', async () => {
-    vi.mocked(quorumProof.getCredential).mockRejectedValue(
+    vi.mocked(trustora.getCredential).mockRejectedValue(
       new Error('Credential not found')
     );
 
@@ -64,9 +64,9 @@ describe('CredentialDetail', () => {
   });
 
   it('should display attestors list', async () => {
-    vi.mocked(quorumProof.getCredential).mockResolvedValue(mockCredential);
-    vi.mocked(quorumProof.isExpired).mockResolvedValue(false);
-    vi.mocked(quorumProof.getAttestors).mockResolvedValue(['GATT1', 'GATT2']);
+    vi.mocked(trustora.getCredential).mockResolvedValue(mockCredential);
+    vi.mocked(trustora.isExpired).mockResolvedValue(false);
+    vi.mocked(trustora.getAttestors).mockResolvedValue(['GATT1', 'GATT2']);
 
     render(
       <MemoryRouter initialEntries={['/credential/1']}>
@@ -83,9 +83,9 @@ describe('CredentialDetail', () => {
 
   it('should show revoked status', async () => {
     const revokedCred = { ...mockCredential, revoked: true };
-    vi.mocked(quorumProof.getCredential).mockResolvedValue(revokedCred);
-    vi.mocked(quorumProof.isExpired).mockResolvedValue(false);
-    vi.mocked(quorumProof.getAttestors).mockResolvedValue([]);
+    vi.mocked(trustora.getCredential).mockResolvedValue(revokedCred);
+    vi.mocked(trustora.isExpired).mockResolvedValue(false);
+    vi.mocked(trustora.getAttestors).mockResolvedValue([]);
 
     render(
       <MemoryRouter initialEntries={['/credential/1']}>

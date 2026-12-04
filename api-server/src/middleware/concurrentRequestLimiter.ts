@@ -328,29 +328,29 @@ export function createConcurrentRequestLimiter(
 
   function getMetricsPrometheus(): string {
     const lines: string[] = [
-      '# HELP quorumproof_concurrent_requests Current number of requests being processed.',
-      '# TYPE quorumproof_concurrent_requests gauge',
-      '# HELP quorumproof_concurrent_queue_depth Current number of requests waiting in queue.',
-      '# TYPE quorumproof_concurrent_queue_depth gauge',
-      '# HELP quorumproof_concurrent_requests_total Total requests that entered processing.',
-      '# TYPE quorumproof_concurrent_requests_total counter',
-      '# HELP quorumproof_concurrent_queued_total Total requests that were queued.',
-      '# TYPE quorumproof_concurrent_queued_total counter',
-      '# HELP quorumproof_concurrent_timeout_total Total requests that timed out in queue.',
-      '# TYPE quorumproof_concurrent_timeout_total counter',
-      '# HELP quorumproof_concurrent_rejected_total Total requests rejected (queue full).',
-      '# TYPE quorumproof_concurrent_rejected_total counter',
+      '# HELP trustora_concurrent_requests Current number of requests being processed.',
+      '# TYPE trustora_concurrent_requests gauge',
+      '# HELP trustora_concurrent_queue_depth Current number of requests waiting in queue.',
+      '# TYPE trustora_concurrent_queue_depth gauge',
+      '# HELP trustora_concurrent_requests_total Total requests that entered processing.',
+      '# TYPE trustora_concurrent_requests_total counter',
+      '# HELP trustora_concurrent_queued_total Total requests that were queued.',
+      '# TYPE trustora_concurrent_queued_total counter',
+      '# HELP trustora_concurrent_timeout_total Total requests that timed out in queue.',
+      '# TYPE trustora_concurrent_timeout_total counter',
+      '# HELP trustora_concurrent_rejected_total Total requests rejected (queue full).',
+      '# TYPE trustora_concurrent_rejected_total counter',
     ];
 
     const { groups } = getMetrics();
     for (const g of groups) {
       const lbl = `group="${g.group}"`;
-      lines.push(`quorumproof_concurrent_requests{${lbl}} ${g.currentConcurrent}`);
-      lines.push(`quorumproof_concurrent_queue_depth{${lbl}} ${g.currentQueueDepth}`);
-      lines.push(`quorumproof_concurrent_requests_total{${lbl}} ${g.totalAcquired}`);
-      lines.push(`quorumproof_concurrent_queued_total{${lbl}} ${g.totalQueued}`);
-      lines.push(`quorumproof_concurrent_timeout_total{${lbl}} ${g.totalTimedOut}`);
-      lines.push(`quorumproof_concurrent_rejected_total{${lbl}} ${g.totalRejected}`);
+      lines.push(`trustora_concurrent_requests{${lbl}} ${g.currentConcurrent}`);
+      lines.push(`trustora_concurrent_queue_depth{${lbl}} ${g.currentQueueDepth}`);
+      lines.push(`trustora_concurrent_requests_total{${lbl}} ${g.totalAcquired}`);
+      lines.push(`trustora_concurrent_queued_total{${lbl}} ${g.totalQueued}`);
+      lines.push(`trustora_concurrent_timeout_total{${lbl}} ${g.totalTimedOut}`);
+      lines.push(`trustora_concurrent_rejected_total{${lbl}} ${g.totalRejected}`);
     }
     return lines.join('\n') + '\n';
   }
@@ -371,7 +371,7 @@ let _default: ConcurrentRequestLimiter | null = null;
  * Return the default concurrent request limiter configured from environment
  * variables and the built-in per-endpoint limits.
  *
- * Endpoint limits (tuned for QuorumProof workloads):
+ * Endpoint limits (tuned for Trustora workloads):
  *   /api/verify     — ZK proof verification is CPU-heavy → tight limit
  *   /api/credentials — mix of reads/writes → medium limit
  *   /api/analytics  — read-heavy but can be bursty → medium limit

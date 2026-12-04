@@ -146,7 +146,7 @@
     {
       "label": "Run CLI Help",
       "type": "shell",
-      "command": "./cli/qp --help",
+      "command": "bash ./cli/trustora --help",
       "group": "none",
       "options": {
         "cwd": "${workspaceFolder}"

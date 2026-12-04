@@ -1,11 +1,11 @@
 # k8s/network-policy/api-server-policy.yaml — Issue #1655: Network Policy for Pod Security.
 #
-# Explicit ingress + egress rules for the QuorumProof API server pods.
+# Explicit ingress + egress rules for the Trustora API server pods.
 #
 # Ingress:
 #   - Port 3001 from ingress-nginx pods (production HTTP traffic)
 #   - Port 3001 from Prometheus scraper pods (metrics collection)
-#   - Port 3001 from quorumproof-api-server pods in the same namespace
+#   - Port 3001 from trustora-api-server pods in the same namespace
 #     (readiness/liveness probes from the kubelet use the node IP, not a pod
 #     IP, so a node-level CIDR rule handles that — see kube-system allow below)
 #
@@ -28,15 +28,15 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: api-server-ingress
-  namespace: quorumproof
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/managed-by: network-policy
     app.kubernetes.io/component: api
 spec:
   podSelector:
     matchLabels:
-      app: quorumproof-api-server
+      app: trustora-api-server
   policyTypes:
     - Ingress
   ingress:
@@ -79,15 +79,15 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: api-server-egress
-  namespace: quorumproof
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/managed-by: network-policy
     app.kubernetes.io/component: api
 spec:
   podSelector:
     matchLabels:
-      app: quorumproof-api-server
+      app: trustora-api-server
   policyTypes:
     - Egress
   egress:
@@ -109,7 +109,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: quorumproof-postgres
+              app: trustora-postgres
       ports:
         - port: 5432
           protocol: TCP
@@ -118,7 +118,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              app: quorumproof-redis
+              app: trustora-redis
       ports:
         - port: 6379
           protocol: TCP

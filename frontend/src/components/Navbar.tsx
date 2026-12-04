@@ -33,7 +33,7 @@ export function Navbar() {
       <div className="container navbar__inner">
         <Link to="/dashboard" className="navbar__logo">
           <div className="navbar__logo-icon">⬡</div>
-          QuorumProof
+          Trustora
         </Link>
 
         <div className="navbar__links">

@@ -93,7 +93,7 @@ get_toml_value() {
 }
 
 # ── Discover snapshot files ───────────────────────────────────────────────────
-echo -e "${BOLD}QuorumProof Multi-Environment Comparison${RESET}"
+echo -e "${BOLD}Trustora Multi-Environment Comparison${RESET}"
 echo ""
 
 if [ ! -d "$ENVIRONMENTS_DIR" ]; then
@@ -106,7 +106,7 @@ if [ ! -d "$ENVIRONMENTS_DIR" ]; then
 # environments/
 
 This directory holds per-named-network environment snapshots for the
-QuorumProof parity checker.
+Trustora parity checker.
 
 ## Creating a snapshot
 
@@ -210,7 +210,7 @@ for SNAP_FILE in "${SNAPSHOT_FILES[@]}"; do
     COMMON_PAIRS=(
         "STELLAR_NETWORK:VITE_STELLAR_NETWORK"
         "STELLAR_RPC_URL:VITE_STELLAR_RPC_URL"
-        "CONTRACT_QUORUM_PROOF:VITE_CONTRACT_QUORUM_PROOF"
+        "CONTRACT_TRUSTORA:VITE_CONTRACT_TRUSTORA"
         "CONTRACT_SBT_REGISTRY:VITE_CONTRACT_SBT_REGISTRY"
         "CONTRACT_ZK_VERIFIER:VITE_CONTRACT_ZK_VERIFIER"
     )
@@ -300,7 +300,7 @@ for SNAP_FILE in "${SNAPSHOT_FILES[@]}"; do
 EOF
         else
             {
-                echo "QuorumProof Environment Comparison Summary"
+                echo "Trustora Environment Comparison Summary"
                 echo "Generated: $TIMESTAMP"
                 echo "Snapshot: $SNAP_NAME ($SNAP_FILE)"
                 echo "Network: ${SNAP_NETWORK:-<not set>}"

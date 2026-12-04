@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/backup.sh — Automated backup of QuorumProof contract state with encryption.
+# scripts/backup.sh — Automated backup of Trustora contract state with encryption.
 #
 # Usage:
 #   ./scripts/backup.sh [--network testnet|mainnet] [--encrypt] [--upload s3://bucket]
@@ -18,10 +18,10 @@ if [[ -f "$ROOT_DIR/.env" ]]; then
 fi
 
 NETWORK="${STELLAR_NETWORK:-testnet}"
-CONTRACT_ID="${CONTRACT_QUORUM_PROOF:?CONTRACT_QUORUM_PROOF must be set}"
+CONTRACT_ID="${CONTRACT_TRUSTORA:?CONTRACT_TRUSTORA must be set}"
 TIMESTAMP="$(date +%Y-%m-%d_%H-%M-%S)"
 BACKUP_DIR="$ROOT_DIR/backups/daily"
-BACKUP_FILE="$BACKUP_DIR/quorumproof-$TIMESTAMP.json"
+BACKUP_FILE="$BACKUP_DIR/trustora-$TIMESTAMP.json"
 ENCRYPTED_FILE="$BACKUP_FILE.enc"
 ENCRYPT=false
 UPLOAD_BUCKET=""
@@ -50,7 +50,7 @@ done
 
 mkdir -p "$BACKUP_DIR"
 
-echo "==> Starting backup of QuorumProof contract $CONTRACT_ID on $NETWORK"
+echo "==> Starting backup of Trustora contract $CONTRACT_ID on $NETWORK"
 echo "    Timestamp: $TIMESTAMP"
 
 invoke() {
@@ -125,7 +125,7 @@ fi
 if [[ -n "$UPLOAD_BUCKET" ]]; then
   echo "==> Uploading to S3..."
   
-  S3_KEY="quorumproof/$NETWORK/$(basename "$BACKUP_FILE")"
+  S3_KEY="trustora/$NETWORK/$(basename "$BACKUP_FILE")"
   aws s3 cp "$BACKUP_FILE" "s3://$UPLOAD_BUCKET/$S3_KEY" \
     --sse AES256 \
     --metadata "network=$NETWORK,contract=$CONTRACT_ID,timestamp=$TIMESTAMP"

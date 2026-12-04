@@ -1,6 +1,6 @@
 # Code Coverage Reporting
 
-QuorumProof uses automated code coverage reporting to maintain code quality and ensure comprehensive test coverage.
+Trustora uses automated code coverage reporting to maintain code quality and ensure comprehensive test coverage.
 
 ## Overview
 

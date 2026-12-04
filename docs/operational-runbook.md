@@ -1,6 +1,6 @@
-# QuorumProof Operational Runbook
+# Trustora Operational Runbook
 
-Standard operating procedures for daily operations, incident response, and escalation paths for QuorumProof platform operators.
+Standard operating procedures for daily operations, incident response, and escalation paths for Trustora platform operators.
 
 ---
 
@@ -58,7 +58,7 @@ Standard operating procedures for daily operations, incident response, and escal
 # Check contract responsiveness
 stellar contract invoke \
   --network testnet \
-  --contract $CONTRACT_QUORUM_PROOF \
+  --contract $CONTRACT_TRUSTORA \
   -- get_credential_count
 
 # Check RPC latency
@@ -72,7 +72,7 @@ ipfs swarm peers | wc -l
 # Check contract pause status
 stellar contract invoke \
   --network testnet \
-  --contract $CONTRACT_QUORUM_PROOF \
+  --contract $CONTRACT_TRUSTORA \
   -- is_paused
 ```
 
@@ -102,9 +102,9 @@ stellar contract invoke \
 ```bash
 #!/bin/bash
 DATE=$(date +%Y-%m-%d)
-CRED_COUNT=$(stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_credential_count)
-SLICE_COUNT=$(stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_slice_count)
-REVOKED_COUNT=$(stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_revoked_count)
+CRED_COUNT=$(stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_credential_count)
+SLICE_COUNT=$(stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_slice_count)
+REVOKED_COUNT=$(stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_revoked_count)
 
 echo "$DATE,credentials=$CRED_COUNT,slices=$SLICE_COUNT,revoked=$REVOKED_COUNT" >> audit.log
 ```
@@ -128,10 +128,10 @@ echo "$DATE,credentials=$CRED_COUNT,slices=$SLICE_COUNT,revoked=$REVOKED_COUNT" 
 **Script**:
 ```bash
 #!/bin/bash
-DISPUTES=$(stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_pending_disputes)
+DISPUTES=$(stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_pending_disputes)
 
 for DISPUTE_ID in $DISPUTES; do
-  DISPUTE=$(stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_dispute $DISPUTE_ID)
+  DISPUTE=$(stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_dispute $DISPUTE_ID)
   FILED_AT=$(echo $DISPUTE | jq .filed_at)
   EVIDENCE_HASH=$(echo $DISPUTE | jq .evidence_hash)
   
@@ -641,34 +641,34 @@ See Section 7: Contact Information
 
 ```bash
 # Get credential count
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_credential_count
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_credential_count
 
 # Get credential details
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_credential 1
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_credential 1
 
 # Check if paused
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- is_paused
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- is_paused
 
 # Get pending disputes
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_pending_disputes
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_pending_disputes
 
 # Get slice details
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_slice 1
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_slice 1
 ```
 
 ### A.2 Admin Operations
 
 ```bash
 # Pause contract
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF \
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA \
   --source-account $ADMIN_KEY -- pause
 
 # Unpause contract
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF \
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA \
   --source-account $ADMIN_KEY -- unpause
 
 # Revoke credential
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF \
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA \
   --source-account $ISSUER_KEY -- revoke_credential $CREDENTIAL_ID
 ```
 
@@ -684,7 +684,7 @@ curl -X POST https://soroban-testnet.stellar.org \
 ipfs swarm peers
 
 # Monitor contract events
-stellar contract invoke --network testnet --contract $CONTRACT_QUORUM_PROOF -- get_events
+stellar contract invoke --network testnet --contract $CONTRACT_TRUSTORA -- get_events
 
 # Check transaction status
 stellar transaction info $TX_HASH
@@ -705,13 +705,13 @@ stellar transaction info $TX_HASH
 
 ### Alert: SustainedWsMessageDrops
 
-**Meaning:** The `quorumproof_ws_messages_dropped_total` counter is growing faster than 0.1 drops/s sustained for 2+ minutes. This means one or more WebSocket clients are consuming messages slower than the server is producing them, causing the per-connection send queue (`api-server/src/ws/connectionQueue.ts`) to overflow and drop the oldest queued messages. A push-based alert is also dispatched via `alertChannels.ts` when the in-process drop window counter reaches `WS_DROP_ALERT_THRESHOLD` (default: 10) within a `WS_DROP_ALERT_WINDOW_SECONDS` (default: 60s) window.
+**Meaning:** The `trustora_ws_messages_dropped_total` counter is growing faster than 0.1 drops/s sustained for 2+ minutes. This means one or more WebSocket clients are consuming messages slower than the server is producing them, causing the per-connection send queue (`api-server/src/ws/connectionQueue.ts`) to overflow and drop the oldest queued messages. A push-based alert is also dispatched via `alertChannels.ts` when the in-process drop window counter reaches `WS_DROP_ALERT_THRESHOLD` (default: 10) within a `WS_DROP_ALERT_WINDOW_SECONDS` (default: 60s) window.
 
 **Impact:** Affected clients will miss real-time events. They should reconcile on reconnect via REST (see `useRealtimeUpdates.ts` which performs a full fetch on reconnect).
 
 **Recommended operator response:**
 
-1. Identify the affected instance: check `quorumproof_ws_connections{instance=...}` and `quorumproof_ws_messages_dropped_total{instance=...}` to pinpoint which replica is dropping.
+1. Identify the affected instance: check `trustora_ws_connections{instance=...}` and `trustora_ws_messages_dropped_total{instance=...}` to pinpoint which replica is dropping.
 2. Inspect client connectivity: are specific clients on slow networks, in tight receive loops, or experiencing high CPU load on their side?
 3. If drops are concentrated on one client, consider terminating that WebSocket connection (the client will reconnect and reconcile via REST).
 4. If drops are systemic across many connections, check server CPU and memory — an overloaded server may be unable to drain queues fast enough.
@@ -738,11 +738,11 @@ stellar transaction info $TX_HASH
 
 ### Alert: APIDown
 
-**Meaning:** The `quorumproof-exporter` Prometheus target has been unreachable for more than 1 minute (`up == 0`).
+**Meaning:** The `trustora-exporter` Prometheus target has been unreachable for more than 1 minute (`up == 0`).
 
 **Recommended operator response:**
 
-1. Check whether the exporter process is running: `systemctl status quorumproof-exporter` or equivalent container health check.
+1. Check whether the exporter process is running: `systemctl status trustora-exporter` or equivalent container health check.
 2. Check exporter logs for startup errors or panics.
 3. Verify network connectivity between Prometheus and the exporter host/pod.
 4. Restart the exporter if it has crashed.
@@ -754,13 +754,13 @@ stellar transaction info $TX_HASH
 
 ### Alert: ContractPaused
 
-**Meaning:** `quorumproof_contract_paused == 1` — an admin has paused the contract. All mutating operations are blocked.
+**Meaning:** `trustora_contract_paused == 1` — an admin has paused the contract. All mutating operations are blocked.
 
 **Recommended operator response:**
 
 1. Confirm the pause was intentional (check admin action logs and Slack/PagerDuty for a corresponding maintenance notice).
 2. If unintentional, identify who triggered the pause: query the ledger for recent `pause()` invocations.
-3. Once the reason is understood and resolved, unpause: `stellar contract invoke --network <net> --contract $CONTRACT_QUORUM_PROOF --source-account $ADMIN_KEY -- unpause`
+3. Once the reason is understood and resolved, unpause: `stellar contract invoke --network <net> --contract $CONTRACT_TRUSTORA --source-account $ADMIN_KEY -- unpause`
 4. If the pause was triggered by an automated security rule, do not unpause until the triggering condition is investigated.
 
 ---
@@ -773,7 +773,7 @@ stellar transaction info $TX_HASH
 
 **Recommended operator response:**
 
-1. Check for errors in `quorumproof_attestation_*` metrics to identify the failure mode (timeout, auth failure, quorum threshold not met).
+1. Check for errors in `trustora_attestation_*` metrics to identify the failure mode (timeout, auth failure, quorum threshold not met).
 2. Verify that attestor nodes in the affected slices are reachable and have valid keys.
 3. Check whether a recent slice configuration change reduced the effective attestor pool below the threshold.
 4. Review the quorum slice model docs: `docs/quorum-slice-guide.md`.
@@ -819,9 +819,9 @@ stellar transaction info $TX_HASH
 **Recommended operator response:**
 
 1. Check `scripts/automated_backup.sh` logs and the backup job scheduler (cron / CI schedule).
-2. Verify that `quorumproof_backup_last_success_timestamp` is being updated by the exporter after a successful backup run.
+2. Verify that `trustora_backup_last_success_timestamp` is being updated by the exporter after a successful backup run.
 3. Trigger a manual backup: `./scripts/backup.sh`
-4. After the backup completes, confirm `quorumproof_backup_last_success_timestamp` advances and the alert resolves.
+4. After the backup completes, confirm `trustora_backup_last_success_timestamp` advances and the alert resolves.
 5. See `docs/backup-system.md` for the full backup architecture.
 
 ---
@@ -830,7 +830,7 @@ stellar transaction info $TX_HASH
 
 ### Alert: BackupVerificationFailed
 
-**Meaning:** `quorumproof_backup_verification_status == 0` — the most recent backup failed its integrity check. Restore from this backup may not be possible.
+**Meaning:** `trustora_backup_verification_status == 0` — the most recent backup failed its integrity check. Restore from this backup may not be possible.
 
 **Recommended operator response:**
 
@@ -847,12 +847,12 @@ stellar transaction info $TX_HASH
 
 ### Alert: QuerySLABreach
 
-**Meaning:** One or more operations are producing SLA violations (latency above the per-operation threshold defined in `quorumproof_query_sla_threshold_seconds`).
+**Meaning:** One or more operations are producing SLA violations (latency above the per-operation threshold defined in `trustora_query_sla_threshold_seconds`).
 
 **Recommended operator response:**
 
 1. Identify the affected `operation` label from the alert.
-2. Check `quorumproof_contract_invocation_duration_seconds` histogram for that operation.
+2. Check `trustora_contract_invocation_duration_seconds` histogram for that operation.
 3. Look for recent changes that could have increased latency: new contract logic, increased data volume, degraded RPC.
 4. Apply tuning guidance from `docs/performance-tuning-guide.md` section 4.
 5. If latency is RPC-driven, check `RpcCircuitBreakerOpen` alert and `docs/performance-tuning-guide.md` section 4.2.
@@ -863,13 +863,13 @@ stellar transaction info $TX_HASH
 
 ### Alert: PerformanceRegressionDetected
 
-**Meaning:** `quorumproof_performance_regression_detected == 1` — p95 latency for an operation is ≥20% above the recorded baseline for 5+ minutes.
+**Meaning:** `trustora_performance_regression_detected == 1` — p95 latency for an operation is ≥20% above the recorded baseline for 5+ minutes.
 
 **Recommended operator response:**
 
 1. Identify the affected `operation` from the alert labels.
 2. Check recent deployments: did a contract or API server change land near the regression start time?
-3. Compare current p95 against the baseline stored in `quorumproof_query_sla_threshold_seconds`.
+3. Compare current p95 against the baseline stored in `trustora_query_sla_threshold_seconds`.
 4. If regression is caused by a new deploy, roll back: `scripts/upgrade_rollback.sh`.
 5. See `docs/perf-regression.md` for the regression detection methodology and baseline update procedure.
 
@@ -899,7 +899,7 @@ stellar transaction info $TX_HASH
 
 **Recommended operator response:**
 
-1. Check `quorumproof_credentials_active_total` and `quorumproof_storage_entries_estimate` to confirm abnormal growth.
+1. Check `trustora_credentials_active_total` and `trustora_storage_entries_estimate` to confirm abnormal growth.
 2. Identify the source: which issuer or API key is responsible for the volume spike?
 3. Review `docs/operator-health-metrics.md` for the `get_state_metrics` snapshot interpretation.
 4. If the growth is caused by a runaway integration, rate-limit or block the caller.
@@ -926,11 +926,11 @@ stellar transaction info $TX_HASH
 
 ### Alert: StateVersionMismatch
 
-**Meaning:** More than one distinct `quorumproof_state_version` value is being reported — an upgrade may have partially rolled out, or a stale exporter is scraping an old deployment.
+**Meaning:** More than one distinct `trustora_state_version` value is being reported — an upgrade may have partially rolled out, or a stale exporter is scraping an old deployment.
 
 **Recommended operator response:**
 
-1. Check which instances are reporting each state version: filter `quorumproof_state_version` by `instance` label.
+1. Check which instances are reporting each state version: filter `trustora_state_version` by `instance` label.
 2. Verify that all contract instances (if running multiple replicas) are on the same contract hash.
 3. If a stale exporter is present, remove it from the scrape config or redeploy it pointing at the current contract.
 4. If a partial upgrade is in progress, follow `docs/contract-upgrade-strategy.md` to complete or roll it back cleanly.
@@ -941,7 +941,7 @@ stellar transaction info $TX_HASH
 
 ### Alert: MigrationStalled
 
-**Meaning:** A migration job (`quorumproof_migration_status == 0` / InProgress) has not advanced its cursor in 30+ minutes.
+**Meaning:** A migration job (`trustora_migration_status == 0` / InProgress) has not advanced its cursor in 30+ minutes.
 
 **Recommended operator response:**
 
@@ -1071,7 +1071,7 @@ stellar transaction info $TX_HASH
 
 **Recommended operator response:**
 
-1. Check the RPC circuit breaker state (`quorumproof_rpc_circuit_breaker_state`).
+1. Check the RPC circuit breaker state (`trustora_rpc_circuit_breaker_state`).
 2. Check the concurrency queue depth — the API server may be queueing requests behind a saturated RPC pool.
 3. Reduce concurrency: lower `RPC_MAX_CONCURRENT_REQUESTS` temporarily to shed tail latency.
 4. See `docs/performance-tuning-guide.md` section 4.2.
@@ -1082,7 +1082,7 @@ stellar transaction info $TX_HASH
 
 ### Alert: RpcCircuitBreakerOpen
 
-**Meaning:** `quorumproof_rpc_circuit_breaker_state == 2` — the Soroban RPC circuit breaker has tripped. Verification requests are being served from cache or failing fast.
+**Meaning:** `trustora_rpc_circuit_breaker_state == 2` — the Soroban RPC circuit breaker has tripped. Verification requests are being served from cache or failing fast.
 
 **Recommended operator response:**
 
@@ -1118,7 +1118,7 @@ stellar transaction info $TX_HASH
 
 **Recommended operator response:**
 
-1. Identify affected connections via `quorumproof_ws_messages_dropped_total{instance=...}`.
+1. Identify affected connections via `trustora_ws_messages_dropped_total{instance=...}`.
 2. Check for slow or stalled consumers — clients on poor network connections or in tight processing loops.
 3. Consider terminating connections with consistently large queues so clients reconnect and reconcile via REST.
 4. Increase `WS_SEND_QUEUE_MAX_MESSAGES` if the workload is bursty and clients can catch up after spikes.
@@ -1137,7 +1137,7 @@ stellar transaction info $TX_HASH
 1. Identify top-spending operations: `GET /api/costs/optimizations`.
 2. Review whether recent usage growth is expected or anomalous.
 3. Apply tuning steps from `docs/cost-alert-thresholds.md` §Reducing Cost before the critical threshold is reached.
-4. Consider increasing `quorumproof_cost_daily_budget_stroops` if legitimate usage has grown.
+4. Consider increasing `trustora_cost_daily_budget_stroops` if legitimate usage has grown.
 
 ---
 

@@ -3,13 +3,13 @@ Kind: captions
 Language: en
 
 NOTE
-Tutorial 1 — Getting Started: Build, Deploy, and Run QuorumProof.
+Tutorial 1 — Getting Started: Build, Deploy, and Run Trustora.
 Planning timestamps generated from the script's scene budgets.
 Re-time against the final edit before publishing (see docs/video-tutorials.md).
 
 1
 00:00:00.500 --> 00:00:03.938
-Welcome to QuorumProof.
+Welcome to Trustora.
 
 2
 00:00:04.038 --> 00:00:10.938
@@ -22,7 +22,7 @@ eight minutes.
 
 4
 00:00:13.192 --> 00:00:20.092
-QuorumProof verifies engineering credentials
+Trustora verifies engineering credentials
 using quorum slices: a university,
 
 5
@@ -41,7 +41,7 @@ contracts.
 
 8
 00:00:52.500 --> 00:00:59.400
-quorum_proof holds credentials, quorum
+trustora holds credentials, quorum
 slices, and attestations.
 
 9

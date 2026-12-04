@@ -1,18 +1,18 @@
 # Government Licensing Body Integration
 
-This document describes the protocol for government licensing bodies — engineering councils, medical boards, bar associations, and similar registries — to integrate with QuorumProof as verified issuers.
+This document describes the protocol for government licensing bodies — engineering councils, medical boards, bar associations, and similar registries — to integrate with Trustora as verified issuers.
 
 ---
 
 ## Overview
 
-A licensing body that integrates with QuorumProof can:
+A licensing body that integrates with Trustora can:
 
 1. Register its Stellar address as an issuer of type `LicensingBody`.
 2. Verify a candidate against its **official registry** before issuing an on-chain credential.
 3. Attach a registry reference (permit number, licence ID) to the credential metadata so verifiers can cross-check.
 
-The on-chain credential is only issued after the off-chain registry check succeeds. Third-party verifiers trust two things: the QuorumProof attestation quorum (Step 4 below), **and** the backing official record. That second half of the trust claim is backed by a **registry attestation proof** — see [ADR-005](./adr/adr-005-registry-attestation-proof.md) for the full design rationale. A plain, unproven HTTPS fetch is no longer sufficient: without a proof, nothing stops a dishonest or compromised issuer backend from issuing a credential the real registry would never support.
+The on-chain credential is only issued after the off-chain registry check succeeds. Third-party verifiers trust two things: the Trustora attestation quorum (Step 4 below), **and** the backing official record. That second half of the trust claim is backed by a **registry attestation proof** — see [ADR-005](./adr/adr-005-registry-attestation-proof.md) for the full design rationale. A plain, unproven HTTPS fetch is no longer sufficient: without a proof, nothing stops a dishonest or compromised issuer backend from issuing a credential the real registry would never support.
 
 > **Terminology note:** this document uses "attestation" for two distinct things. A **registry fetch attestation** (Step 2) is an oracle's signed record of one HTTPS fetch against a licensing registry. An **on-chain credential attestation** (Step 4) is a government quorum member co-signing the issued credential itself. They are unrelated cryptographic artifacts serving different parts of the trust chain — don't conflate them.
 
@@ -33,7 +33,7 @@ Candidate ──► Licensing Body Portal ──► Off-chain Registry Check
                                               │ Quorum (RAQ), bound to a
                                               │ content-addressed metadata doc
                                               ▼ pass + fresh + tier check
-                              QuorumProof Issuer Wallet
+                              Trustora Issuer Wallet
                                     │ issue_credential(metadata_hash = doc content hash)
                                     ▼
                            Soroban Ledger (immutable)
@@ -50,12 +50,12 @@ Candidate ──► Licensing Body Portal ──► Off-chain Registry Check
 
 ## Step 1 — Register as a Licensing Issuer
 
-The licensing body admin calls `register_issuer` on the `quorum_proof` contract, setting `issuer_type` to `LicensingBody` (type code `3`).
+The licensing body admin calls `register_issuer` on the `trustora` contract, setting `issuer_type` to `LicensingBody` (type code `3`).
 
 **Soroban CLI**
 ```bash
 soroban contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --network mainnet \
   --source-account admin_key.json \
   -- register_issuer \
@@ -154,7 +154,7 @@ import {
 
 const ORACLE_REGISTRY: OracleIdentity[] = [
   { oracleId: 'gov-registrar', publicKeyPem: GOV_ORACLE_PUBKEY_PEM },
-  { oracleId: 'quorumproof-witness', publicKeyPem: QP_ORACLE_PUBKEY_PEM },
+  { oracleId: 'trustora-witness', publicKeyPem: QP_ORACLE_PUBKEY_PEM },
   { oracleId: 'third-party-auditor', publicKeyPem: AUDIT_ORACLE_PUBKEY_PEM },
 ];
 const QUORUM_THRESHOLD = 2; // 2-of-3
@@ -192,7 +192,7 @@ const proof = buildSingleAttesterProof(
 
 ### Binding the Proof to the Credential
 
-The proof is bound to the credential by embedding it in the same content-addressed document `metadata_hash` already points to (the `quorum_proof` contract's own doc comment describes `metadata_hash` as an "IPFS or content-addressed hash of credential metadata" — this uses that existing extension point rather than changing the contract):
+The proof is bound to the credential by embedding it in the same content-addressed document `metadata_hash` already points to (the `trustora` contract's own doc comment describes `metadata_hash` as an "IPFS or content-addressed hash of credential metadata" — this uses that existing extension point rather than changing the contract):
 
 ```typescript
 import {
@@ -257,7 +257,7 @@ Credentials issued by licensing bodies should be attested by at least two indepe
 ```bash
 # 1 — Create a quorum slice for the licensing body (one-time setup)
 soroban contract invoke \
-  --id $CONTRACT_QUORUM_PROOF --network mainnet \
+  --id $CONTRACT_TRUSTORA --network mainnet \
   --source-account licensing_admin.json \
   -- create_quorum_slice \
   --issuer $LICENSING_BODY_STELLAR_ADDRESS \
@@ -266,7 +266,7 @@ soroban contract invoke \
 
 # 2 — Each registrar attests after verifying the permit independently
 soroban contract invoke \
-  --id $CONTRACT_QUORUM_PROOF --network mainnet \
+  --id $CONTRACT_TRUSTORA --network mainnet \
   --source-account registrar_1.json \
   -- attest_credential \
   --attestor $REGISTRAR_1 \
@@ -362,7 +362,7 @@ Use the following reserved type codes for government-issued credentials:
 | 9 | Financial Services Provider Licence |
 | 10 | Pharmacy Practice Certificate |
 
-Additional codes can be requested from the QuorumProof admin.
+Additional codes can be requested from the Trustora admin.
 
 ---
 
@@ -372,7 +372,7 @@ When a permit is revoked or suspended by the licensing body:
 
 ```bash
 soroban contract invoke \
-  --id $CONTRACT_QUORUM_PROOF --network mainnet \
+  --id $CONTRACT_TRUSTORA --network mainnet \
   --source-account licensing_admin.json \
   -- revoke_credential \
   --issuer $LICENSING_BODY_STELLAR_ADDRESS \

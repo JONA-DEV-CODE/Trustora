@@ -3,7 +3,7 @@
 
 #[cfg(test)]
 mod contract_upgrade_testing {
-    use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use trustora::{TrustoraContract, TrustoraContractClient};
     use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
     use soroban_sdk::{
         testutils::Address as _,
@@ -11,7 +11,7 @@ mod contract_upgrade_testing {
     };
 
     struct UpgradeTestSetup<'a> {
-        qp: QuorumProofContractClient<'a>,
+        qp: TrustoraContractClient<'a>,
         sbt: SbtRegistryContractClient<'a>,
         admin: soroban_sdk::Address,
         env: &'a Env,
@@ -21,8 +21,8 @@ mod contract_upgrade_testing {
         env.mock_all_auths();
         let admin = soroban_sdk::Address::generate(env);
 
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp = QuorumProofContractClient::new(env, &qp_id);
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp = TrustoraContractClient::new(env, &qp_id);
         qp.initialize(&admin);
 
         let sbt_id = env.register_contract(None, SbtRegistryContract);
@@ -68,8 +68,8 @@ mod contract_upgrade_testing {
 
         // Simulate upgrade by creating new contract instance with same data
         // In real scenario, this would be done via contract upgrade mechanism
-        let qp_new_id = env.register_contract(None, QuorumProofContract);
-        let qp_new = QuorumProofContractClient::new(&env, &qp_new_id);
+        let qp_new_id = env.register_contract(None, TrustoraContract);
+        let qp_new = TrustoraContractClient::new(&env, &qp_new_id);
         qp_new.initialize(&setup.admin);
 
         // Issue new credential with new contract to verify it works
@@ -117,8 +117,8 @@ mod contract_upgrade_testing {
         }
 
         // Simulate upgrade: Deploy new version
-        let qp_upgraded_id = env.register_contract(None, QuorumProofContract);
-        let qp_upgraded = QuorumProofContractClient::new(&env, &qp_upgraded_id);
+        let qp_upgraded_id = env.register_contract(None, TrustoraContract);
+        let qp_upgraded = TrustoraContractClient::new(&env, &qp_upgraded_id);
         qp_upgraded.initialize(&setup.admin);
 
         // Post-upgrade: Verify new contract is operational
@@ -156,8 +156,8 @@ mod contract_upgrade_testing {
         let original_cred = setup.qp.get_credential(&cred_id);
 
         // Simulate failed upgrade by deploying new contract
-        let qp_failed_id = env.register_contract(None, QuorumProofContract);
-        let qp_failed = QuorumProofContractClient::new(&env, &qp_failed_id);
+        let qp_failed_id = env.register_contract(None, TrustoraContract);
+        let qp_failed = TrustoraContractClient::new(&env, &qp_failed_id);
         qp_failed.initialize(&setup.admin);
 
         // Attempt operation on failed upgrade (should fail)
@@ -236,8 +236,8 @@ mod contract_upgrade_testing {
         );
 
         // Step 2: First upgrade
-        let qp_v2_id = env.register_contract(None, QuorumProofContract);
-        let qp_v2 = QuorumProofContractClient::new(&env, &qp_v2_id);
+        let qp_v2_id = env.register_contract(None, TrustoraContract);
+        let qp_v2 = TrustoraContractClient::new(&env, &qp_v2_id);
         qp_v2.initialize(&setup.admin);
 
         // Step 3: Create state in v2
@@ -251,8 +251,8 @@ mod contract_upgrade_testing {
         );
 
         // Step 4: Second upgrade
-        let qp_v3_id = env.register_contract(None, QuorumProofContract);
-        let qp_v3 = QuorumProofContractClient::new(&env, &qp_v3_id);
+        let qp_v3_id = env.register_contract(None, TrustoraContract);
+        let qp_v3 = TrustoraContractClient::new(&env, &qp_v3_id);
         qp_v3.initialize(&setup.admin);
 
         // Step 5: Verify v3 is operational

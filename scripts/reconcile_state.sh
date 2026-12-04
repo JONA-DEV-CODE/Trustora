@@ -59,7 +59,7 @@ alert() {
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -s -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "{\"text\":\"[QuorumProof Reconcile] $msg\"}" || true
+      -d "{\"text\":\"[Trustora Reconcile] $msg\"}" || true
   fi
 }
 unverifiable() {
@@ -71,7 +71,7 @@ unverifiable() {
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -s -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "{\"text\":\"[QuorumProof Reconcile] UNVERIFIED: $msg\"}" || true
+      -d "{\"text\":\"[Trustora Reconcile] UNVERIFIED: $msg\"}" || true
   fi
 }
 
@@ -180,7 +180,7 @@ if (( INCONSISTENCIES > 0 )); then
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -s -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "$(jq -n --arg text "[QuorumProof Reconcile] MANUAL RECOVERY REQUIRED: $INCONSISTENCIES inconsistency(ies) between $CONTRACT_A ($NETWORK_A) and $CONTRACT_B ($NETWORK_B). Report: $REPORT_FILE" '{text: $text}')" || true
+      -d "$(jq -n --arg text "[Trustora Reconcile] MANUAL RECOVERY REQUIRED: $INCONSISTENCIES inconsistency(ies) between $CONTRACT_A ($NETWORK_A) and $CONTRACT_B ($NETWORK_B). Report: $REPORT_FILE" '{text: $text}')" || true
   fi
   exit 1
 fi

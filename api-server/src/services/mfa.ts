@@ -236,7 +236,7 @@ export class MfaService {
    * Generates a new TOTP secret and backup codes.
    * The setup is NOT active until the user calls verifySetup().
    */
-  async setupMfa(userId: string, issuerLabel = 'QuorumProof'): Promise<MfaSetupResult> {
+  async setupMfa(userId: string, issuerLabel = 'Trustora'): Promise<MfaSetupResult> {
     const secretBytes = crypto.randomBytes(20);
     const secret = base32Encode(secretBytes);
     const { plain, hashed } = generateBackupCodes();

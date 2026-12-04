@@ -4,7 +4,7 @@
  * Uses react-i18next / i18next.
  * Supported locales live in ./locales/<lang>.json.
  * The user's chosen language is persisted to localStorage under the key
- * "quorumproof-lang" so their preference survives page reloads.
+ * "trustora-lang" so their preference survives page reloads.
  *
  * Adding a new locale:
  *   1. Create frontend/src/i18n/locales/<lang>.json (copy en.json as template)
@@ -20,7 +20,7 @@ import en from './locales/en.json'
 import es from './locales/es.json'
 import fr from './locales/fr.json'
 
-const STORAGE_KEY = 'quorumproof-lang'
+const STORAGE_KEY = 'trustora-lang'
 
 /** Detect the best starting locale from storage → browser preference → fallback */
 function detectLanguage(): string {

@@ -1,6 +1,6 @@
 # Performance Tuning Guide
 
-> Issue #1646. How to find, tune, measure, and watch QuorumProof performance.
+> Issue #1646. How to find, tune, measure, and watch Trustora performance.
 > Related: [capacity-planning.md](./capacity-planning.md) (sizing and load-test
 > reference numbers), [perf-regression.md](./perf-regression.md) (contract
 > budget regression gates), [cost-optimization-guide.md](./cost-optimization-guide.md)
@@ -24,7 +24,7 @@ round-trip this dwarfs Express routing and JSON work (<5 ms). The load test
 shows verification throughput tracks RPC latency almost linearly — see
 [capacity-planning.md](./capacity-planning.md#performance-benchmarks-reference-numbers).
 
-Symptoms: p95 latency rises with no CPU increase; `quorumproof_rpc_circuit_breaker_failures_total`
+Symptoms: p95 latency rises with no CPU increase; `trustora_rpc_circuit_breaker_failures_total`
 climbs; `/api/verify` queue grows.
 
 Levers: caching (§2.4), batching (`POST /api/credentials/verify-batch`, max 50),
@@ -37,7 +37,7 @@ wall-clock. The expensive paths, from `benches/tests/benchmarks.rs`:
 
 | Operation | Why it's expensive |
 |---|---|
-| `verify_engineer` | Cross-contract QuorumProof → SbtRegistry → ZkVerifier. |
+| `verify_engineer` | Cross-contract Trustora → SbtRegistry → ZkVerifier. |
 | `verify_plonk_proof`, `verify_aggregate_proof` | Pairing / curve arithmetic. |
 | `batch_issue_credentials`, `verify_attestations_batch` | Linear in batch size; can hit the per-transaction limit. |
 | Slice intersection (`benches/tests/intersection_benchmarks.rs`) | Grows with attestor count per slice. |
@@ -60,13 +60,13 @@ Symptoms: latency cliff (not slope) under load; 503s with queue-full messages.
 ### 1.4 Database connection pool
 
 Postgres-backed routes share the pool in `api-server/src/db.ts`. An undersized
-pool shows up as `quorumproof_db_pool_waiting > 0`; an oversized one exhausts
+pool shows up as `trustora_db_pool_waiting > 0`; an oversized one exhausts
 Postgres `max_connections` once you scale replicas.
 
 ### 1.5 WebSocket fan-out
 
 Each broadcast is serialised per subscriber. Slow consumers fill their send
-queue and messages are dropped (`quorumproof_ws_messages_dropped_total`).
+queue and messages are dropped (`trustora_ws_messages_dropped_total`).
 Cross-instance fan-out adds a Redis pub/sub hop when `REDIS_URL` is set.
 
 ### 1.6 Middleware overhead
@@ -124,7 +124,7 @@ Multi-region: point each region at its nearest RPC
 
 | Cache | Location | Notes |
 |---|---|---|
-| Proof verification memoisation | `services/metadataHashCache.ts` | Bounded LRU keyed by proof inputs. Increase `maxSize` if the hit rate is low and memory allows. Invalidation rules: [verification-cache-invalidation.md](./verification-cache-invalidation.md). |
+| Proof verification memoisation | `services/proofMemoization.ts` | Bounded cache keyed by proof inputs. Set capacity with `PROOF_MEMO_MAX_ENTRIES`. Invalidation rules: [verification-cache-invalidation.md](./verification-cache-invalidation.md). |
 | HTTP caching | `middleware/cacheControl.ts` | Sets `Cache-Control` on read routes; put a CDN in front of public verification endpoints. |
 | Request dedup | `middleware/requestDeduplication.ts` | Collapses identical concurrent requests — most effective on hot credential ids. |
 
@@ -135,11 +135,6 @@ Multi-region: point each region at its nearest RPC
 | `DATABASE_POOL_MAX` | `10` | Total across replicas must stay below Postgres `max_connections` minus admin headroom: `replicas × DATABASE_POOL_MAX ≤ max_connections − 10`. |
 | `DATABASE_POOL_IDLE_TIMEOUT_MS` | `30000` | |
 | `DATABASE_POOL_CONNECT_TIMEOUT_MS` | `5000` | |
-
-Upstream connection pool (`services/connectionPool.ts`):
-`POOL_MAX_SIZE=20`, `POOL_MIN_SIZE=2`, `POOL_MAX_WAIT_MS=5000`,
-`POOL_IDLE_TIMEOUT_MS=30000`. Raise `POOL_MIN_SIZE` to avoid cold-connection
-latency after idle periods.
 
 ### 2.6 WebSockets
 
@@ -270,11 +265,11 @@ run-to-run variance (typically ±5%) without raising error rate.
 
 | Layer | Metric | Source | Dashboard |
 |---|---|---|---|
-| API latency | `quorumproof_api_request_duration_seconds` (p50/p95/p99) | `/metrics/api` | `api-latency.json` |
-| API errors | `quorumproof_api_errors_total` | exporter | `api-latency.json` |
-| RPC health | `quorumproof_rpc_circuit_breaker_{state,calls_total,failures_total,trips_total}` | `/metrics/rpc` | — |
-| DB pool | `quorumproof_db_pool_{active,idle,waiting,utilization_pct}` | `/metrics/db` | — |
-| WebSockets | `quorumproof_ws_{connections,messages_sent_total,messages_dropped_total}` | `/metrics/ws` | — |
+| API latency | `trustora_api_request_duration_seconds` (p50/p95/p99) | `/metrics/api` | `api-latency.json` |
+| API errors | `trustora_api_errors_total` | exporter | `api-latency.json` |
+| RPC health | `trustora_rpc_circuit_breaker_{state,calls_total,failures_total,trips_total}` | `/metrics/rpc` | — |
+| DB pool | `trustora_db_pool_{active,idle,waiting,utilization_pct}` | `/metrics/db` | — |
+| WebSockets | `trustora_ws_{connections,messages_sent_total,messages_dropped_total}` | `/metrics/ws` | — |
 | Contracts | budget per op | `benches/history/` | Benchmarks workflow artifacts |
 | Credential volume | issuance/verification rates | exporter | `credential-volume.json` |
 
@@ -283,7 +278,7 @@ own counters.
 
 ### 4.2 Alerts
 
-The `quorumproof-performance` group in `monitoring/prometheus/alerts.yml`:
+The `trustora-performance` group in `monitoring/prometheus/alerts.yml`:
 
 | Alert | Condition | First response |
 |---|---|---|
@@ -327,4 +322,3 @@ The `quorumproof-performance` group in `monitoring/prometheus/alerts.yml`:
 | `db_pool_waiting > 0` | DB pool | `DATABASE_POOL_MAX` |
 | WS drops | Slow consumers | `WS_SEND_QUEUE_MAX_*` |
 | `ExceededLimit` on-chain | Contract budget | Smaller batches / slices |
-| Latency spike after idle | Cold connections | `POOL_MIN_SIZE` |

@@ -3,7 +3,7 @@
   Issue #1317 — Formal Verification: Credential Issuance Model
   
   This TLA+ specification models the credential issuance subsystem of
-  QuorumProof. It captures the core state machine for issuing, revoking,
+  Trustora. It captures the core state machine for issuing, revoking,
   and querying credentials and verifies the following safety invariants:
   
   INVARIANTS (machine-checkable with TLC):
@@ -27,7 +27,7 @@
                                eventually be issued.
   
   REFERENCES:
-  - contracts/quorum_proof/src/lib.rs  — Rust implementation
+  - contracts/trustora/src/lib.rs  — Rust implementation
   - docs/adr/adr-001-fba-trust-model.md
   - docs/error-codes.md
 *)

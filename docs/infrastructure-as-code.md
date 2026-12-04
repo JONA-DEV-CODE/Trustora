@@ -1,6 +1,6 @@
 # Infrastructure as Code (Issue #1652)
 
-All QuorumProof cloud infrastructure is defined in Terraform under
+All Trustora cloud infrastructure is defined in Terraform under
 [`infra/terraform/`](../infra/terraform/README.md) and changed only through
 pull requests. Manual console changes are treated as drift and reported
 automatically.
@@ -32,14 +32,14 @@ providers, so the same module is instantiated once per region.
 
 ```bash
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
-aws s3api create-bucket --bucket "quorumproof-terraform-state-$ACCOUNT" --region us-east-1
-aws s3api put-bucket-versioning --bucket "quorumproof-terraform-state-$ACCOUNT" \
+aws s3api create-bucket --bucket "trustora-terraform-state-$ACCOUNT" --region us-east-1
+aws s3api put-bucket-versioning --bucket "trustora-terraform-state-$ACCOUNT" \
   --versioning-configuration Status=Enabled
-aws s3api put-bucket-encryption --bucket "quorumproof-terraform-state-$ACCOUNT" \
+aws s3api put-bucket-encryption --bucket "trustora-terraform-state-$ACCOUNT" \
   --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"aws:kms"}}]}'
-aws s3api put-public-access-block --bucket "quorumproof-terraform-state-$ACCOUNT" \
+aws s3api put-public-access-block --bucket "trustora-terraform-state-$ACCOUNT" \
   --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true
-aws dynamodb create-table --table-name quorumproof-terraform-locks \
+aws dynamodb create-table --table-name trustora-terraform-locks \
   --attribute-definitions AttributeName=LockID,AttributeType=S \
   --key-schema AttributeName=LockID,KeyType=HASH --billing-mode PAY_PER_REQUEST
 ```

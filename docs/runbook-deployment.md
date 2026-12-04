@@ -1,6 +1,6 @@
 # Runbook: Deployment
 
-> Issue #1645. This is the standard procedure for releasing QuorumProof: the
+> Issue #1645. This is the standard procedure for releasing Trustora: the
 > API server image, and the contracts when they change. Use it for every
 > production release. For a first-ever mainnet contract deployment, use
 > [mainnet-deployment-runbook.md](./mainnet-deployment-runbook.md), which has
@@ -37,7 +37,7 @@ roll back:
 
 ```bash
 ./scripts/blue_green_deploy.sh status          # active slot + image
-stellar contract info wasm-hash --network "$STELLAR_NETWORK" --id "$CONTRACT_QUORUM_PROOF"
+stellar contract info wasm-hash --network "$STELLAR_NETWORK" --id "$CONTRACT_TRUSTORA"
 ./scripts/snapshot.sh --network "$STELLAR_NETWORK" --output "snapshots/pre-release-$(date -u +%Y%m%dT%H%MZ).json"
 ```
 
@@ -71,7 +71,7 @@ fails, `testnet_rollback.sh` restores the previous manifest.
 
 ## 3. Contract upgrade (only if contracts changed)
 
-Upgrade in dependency order: `quorum_proof`, then `zk_verifier`, then
+Upgrade in dependency order: `trustora`, then `zk_verifier`, then
 `sbt_registry`. For each contract:
 
 1. [ ] Build the release WASM and record its hash:
@@ -104,7 +104,7 @@ For scheduled or time-locked upgrades, see
 1. [ ] Deploy the new image to the idle slot. The script health-checks it
        through the preview Service before it switches traffic:
        ```bash
-       ./scripts/blue_green_deploy.sh deploy <registry>/quorumproof-api-server:<tag>
+       ./scripts/blue_green_deploy.sh deploy <registry>/trustora-api-server:<tag>
        ```
        Or run the `blue-green-deploy.yml` workflow with the image tag.
 2. [ ] If the preview health checks fail, the script leaves traffic where it

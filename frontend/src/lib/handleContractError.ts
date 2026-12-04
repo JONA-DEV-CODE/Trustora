@@ -1,5 +1,5 @@
 /**
- * Mirror of `ContractError` enum in contracts/quorum_proof/src/lib.rs (#1445).
+ * Mirror of `ContractError` enum in contracts/trustora/src/lib.rs (#1445).
  */
 export enum ContractError {
   CredentialNotFound = 1,

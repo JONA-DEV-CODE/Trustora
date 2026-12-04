@@ -8,7 +8,7 @@ two independent alerting paths so that activity is never silent.
 ## Dashboard
 
 **[monitoring/grafana/dashboards/critical-events.json](../monitoring/grafana/dashboards/critical-events.json)**
-is the **pre-incident view**: it charts `quorumproof_critical_events_total` by category
+is the **pre-incident view**: it charts `trustora_critical_events_total` by category
 over time, shows the 15-minute revocation window that drives `RevocationSpike`, and
 plots the alert-dispatch failure rate that drives `CriticalEventAlertingDegraded`.
 
@@ -35,7 +35,7 @@ api-server/src/services/criticalEventListener.ts   (polls every 15s, cursor-trac
         ├─→ real-time push ──→ alertChannels.ts ──→ Slack webhook / PagerDuty Events API
         │                      (seconds-scale, per-event)
         │
-        └─→ Prometheus counters (quorumproof_critical_events_total{category=...})
+        └─→ Prometheus counters (trustora_critical_events_total{category=...})
                    │
                    ▼
             monitoring/prometheus/alerts.yml (rule evaluation, e.g. spike detection)
@@ -69,7 +69,7 @@ without a code change:
 
 | Env var | Purpose |
 |---|---|
-| `CONTRACT_QUORUM_PROOF` | Required for the listener to start (same var `soroban.ts` uses). |
+| `CONTRACT_TRUSTORA` | Required for the listener to start (same var `soroban.ts` uses). |
 | `STELLAR_RPC_URL` | RPC endpoint to poll (defaults to testnet). |
 | `EVENT_LISTENER_POLL_MS` | Poll interval, default 15000. |
 | `CRITICAL_EVENT_MONITORING` | Set to `disabled` to opt out even when a contract id is configured. |
@@ -148,7 +148,7 @@ Every route Prometheus is meant to cover, kept here so a future new
 | Route | Scrape job | Consumed by |
 |---|---|---|
 | `GET /metrics/events` (this doc) | `api-server-critical-events` | `RevocationSpike`, `DisputeRaised`, `ContractUpgradeDetected`, `CriticalEventAlertingDegraded` |
-| `quorumproof-exporter` `:9101/metrics` | `quorumproof-exporter` | `HighErrorRate`, `APIDown`, `ContractPaused`, `LowAttestationRate`, `RateLimitSpike`, and most other rules in `alerts.yml` |
+| `trustora-exporter` `:9101/metrics` | `trustora-exporter` | `HighErrorRate`, `APIDown`, `ContractPaused`, `LowAttestationRate`, `RateLimitSpike`, and most other rules in `alerts.yml` |
 | Prometheus self-scrape `:9090` | `prometheus` | Prometheus's own operational metrics |
 
 `GET /metrics/ws` (`docs/websocket-scaling.md`) and `GET /metrics/rpc`

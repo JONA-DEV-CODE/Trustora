@@ -63,9 +63,9 @@ and are out of scope for archival.
   so the overrides can match.
 * The **`log-archiver`** service (`monitoring/docker-compose.yml`) runs
   `scripts/log_archive.sh --loop 3600`, which hourly:
-  1. rotates `/var/log/quorumproof/*.log` (copy-truncate at 100 MB or daily) and gzips,
+  1. rotates `/var/log/trustora/*.log` (copy-truncate at 100 MB or daily) and gzips,
   2. archives rotated files to `s3://$LOG_ARCHIVE_BUCKET/logs/<host>/YYYY/MM/DD/`
-     (`GLACIER_IR`) — or to the `quorumproof-log-archive` volume when no bucket
+     (`GLACIER_IR`) — or to the `trustora-log-archive` volume when no bucket
      is configured — recording a SHA-256 manifest,
   3. deletes local rotated files older than 7 days **only if archived**,
   4. expires local-volume archives older than 7 years, honouring `LEGAL_HOLD`.

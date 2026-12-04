@@ -22,7 +22,7 @@ search for a phrase from the question to jump straight to its answer.
 
 ## General
 
-### What is QuorumProof?
+### What is Trustora?
 A credential verification platform built on Stellar Soroban smart contracts.
 Engineers assemble a [quorum slice](./glossary.md#quorum-slice) of trusted
 institutions (university, licensing body, employers); those institutions
@@ -38,12 +38,12 @@ registry can be compromised or become a bottleneck. See
 [ADR-001](./adr/adr-001-fba-trust-model.md).
 
 ### Which contracts make up the system?
-Three: `quorum_proof` (credentials, slices, attestations), `sbt_registry`
+Three: `trustora` (credentials, slices, attestations), `sbt_registry`
 (soulbound tokens) and `zk_verifier` (zero-knowledge claim verification).
 See [architecture.md](./architecture.md) and
 [ADR-010](./adr/adr-010-three-contract-architecture.md).
 
-### Is QuorumProof production-ready?
+### Is Trustora production-ready?
 The core credential, slice and attestation flows are implemented. Some
 cryptographic features are intentionally fail-closed stubs — for example
 `verify_bulletproof_range` always returns `false`, and on-chain metadata
@@ -149,8 +149,8 @@ GraphQL subscriptions. See [websocket-scaling.md](./websocket-scaling.md).
 ## Deployment & operations
 
 ### In what order are the contracts deployed?
-`quorum_proof` first, then `zk_verifier`, then `sbt_registry`, which needs
-the `quorum_proof` address at initialization. See [deployment-guide.md](./deployment-guide.md) and
+`trustora` first, then `zk_verifier`, then `sbt_registry`, which needs
+the `trustora` address at initialization. See [deployment-guide.md](./deployment-guide.md) and
 [architecture.md](./architecture.md#deployment-order).
 
 ### How do I pause the system during an incident?

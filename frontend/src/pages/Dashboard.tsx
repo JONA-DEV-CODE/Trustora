@@ -318,7 +318,7 @@ export default function Dashboard() {
             target="_blank"
             rel="noopener"
           >
-            QuorumProof
+            Trustora
           </a>
         </div>
       </footer>

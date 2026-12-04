@@ -1,7 +1,7 @@
 # Contract Upgrade Validation Checklist
 
 > **Issue #1316** — This checklist is the human-process companion to the
-> automated tests in `contracts/quorum_proof/src/upgrade_safety_tests.rs`.
+> automated tests in `contracts/trustora/src/upgrade_safety_tests.rs`.
 > Every item below must be verified before merging a contract upgrade PR and
 > before executing an upgrade on testnet or mainnet.
 
@@ -41,7 +41,7 @@
 
 ## 2. Pre-Upgrade — Environment Checks
 
-- [ ] **Run full test suite green** — `cargo test -p quorum_proof` must pass
+- [ ] **Run full test suite green** — `cargo test -p trustora` must pass
   with 0 failures, including the `upgrade_safety_tests` module.
 
 - [ ] **Run integration tests** — `cargo test -p integration_tests` must pass,
@@ -59,7 +59,7 @@
 - [ ] **Verify WASM builds for `wasm32-unknown-unknown`** — The deployed
   binary is the WASM target, not the native test binary. Confirm:
   ```bash
-  cargo build --target wasm32-unknown-unknown --release -p quorum_proof
+  cargo build --target wasm32-unknown-unknown --release -p trustora
   ```
   completes without errors.
 

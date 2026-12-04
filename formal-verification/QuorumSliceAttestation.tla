@@ -3,7 +3,7 @@
   Issue #1317 — Formal Verification: Quorum Slice Attestation Model
   
   This TLA+ specification models the quorum-slice attestation subsystem of
-  QuorumProof, implementing the Federated Byzantine Agreement (FBA) trust
+  Trustora, implementing the Federated Byzantine Agreement (FBA) trust
   model described in the Stellar whitepaper and docs/adr/adr-001-fba-trust-model.md.
   
   A credential becomes "attested" when sufficient attestors in a quorum slice
@@ -32,7 +32,7 @@
                             reaches Attested state.
   
   REFERENCES:
-  - contracts/quorum_proof/src/lib.rs
+  - contracts/trustora/src/lib.rs
   - docs/adr/adr-001-fba-trust-model.md
   - docs/trust-slices.md
 *)

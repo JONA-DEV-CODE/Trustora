@@ -580,7 +580,7 @@ function suggestMigrationPath(slice: Slice): string {
 Your slice needs updates for:
 ${changes.map(c => `  - ${c.description}`).join('\n')}
 
-Run this script: npx quorumproof migrate-slice --id ${slice.id}
+Run this script: npx trustora migrate-slice --id ${slice.id}
   `
 }
 ```
@@ -684,7 +684,7 @@ async function assessRollback() {
 **3. Restore from Backup**:
 ```bash
 # If data corruption detected
-pg_restore -d quorumproof /backups/pre-migration.sql
+pg_restore -d trustora /backups/pre-migration.sql
 ```
 
 **4. Communicate**:
@@ -694,7 +694,7 @@ rolling back to v1.0.0. This does not affect existing data.
 
 Status: ROLLING BACK
 ETA: 30 minutes
-Updates: #quorumproof-incidents
+Updates: #trustora-incidents
 ```
 
 ### Rollback Timeline

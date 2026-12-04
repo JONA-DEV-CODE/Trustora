@@ -1,7 +1,7 @@
 # Contract Initialization
 
-Each QuorumProof contract is initialized once, after deployment, to record its
-admin. `sbt_registry` also records the `quorum_proof` address it is bound to.
+Each Trustora contract is initialized once, after deployment, to record its
+admin. `sbt_registry` also records the `trustora` address it is bound to.
 This document describes what each `initialize` entry point guarantees (issues
 #1722 and #1723).
 
@@ -13,7 +13,7 @@ leaves stored state untouched.
 
 | Contract | `initialize` signature | Guard against re-init | Requires admin auth |
 |---|---|---|---|
-| `quorum_proof` | `initialize(admin)` | Yes | Yes (#1723) |
+| `trustora` | `initialize(admin)` | Yes | Yes (#1723) |
 | `sbt_registry` | `initialize(admin, quorum_proof_id)` | Yes (#1722) | Yes |
 | `zk_verifier` | `initialize(admin)` | Yes | **No** (see below) |
 
@@ -26,22 +26,22 @@ replacement could call it again, overwrite `DataKey::Admin`, and rebind
 admin is stored before it does anything else.
 
 Guarantee: after the first successful call, the admin and the
-`quorum_proof` binding can only change through the governance entry points
+`trustora` binding can only change through the governance entry points
 (`update_admin`, `update_quorum_proof_id`), which require the current admin's
 authorization.
 
 Test coverage: `test_initialize_twice_is_rejected_and_keeps_admin_and_binding`
 in `contracts/sbt_registry/src/lib.rs`.
 
-### `quorum_proof` (issue #1723)
+### `trustora` (issue #1723)
 
-`quorum_proof::initialize` now calls `admin.require_auth()`. Before this, the
+`trustora::initialize` now calls `admin.require_auth()`. Before this, the
 admin address could be set to any value by any caller, because the admin never
 had to sign. The admin must now authorize the call, so the stored admin is
 always an address that controls its key.
 
 Test coverage: `test_initialize_rejects_unsigned_admin` in
-`contracts/quorum_proof/src/lib.rs`.
+`contracts/trustora/src/lib.rs`.
 
 ### `zk_verifier`
 
@@ -56,10 +56,10 @@ Sign each `initialize` call with the admin key, not the deployer key. The
 admin key must match the `--admin` argument. The exact commands are in
 [deployment-guide.md](./deployment-guide.md#41-initialize-contracts).
 
-Initialize in this order, because `sbt_registry` needs the `quorum_proof`
+Initialize in this order, because `sbt_registry` needs the `trustora`
 address:
 
-1. `quorum_proof.initialize(admin)`
+1. `trustora.initialize(admin)`
 2. `sbt_registry.initialize(admin, quorum_proof_id)`
 3. `zk_verifier.initialize(admin)`
 

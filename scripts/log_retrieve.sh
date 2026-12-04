@@ -25,7 +25,7 @@
 # Environment:
 #   LOG_ARCHIVE_BUCKET   S3 archive bucket (omit to read LOG_ARCHIVE_DIR)
 #   LOG_ARCHIVE_PREFIX   [logs]
-#   LOG_ARCHIVE_DIR      [/var/lib/quorumproof/log-archive]
+#   LOG_ARCHIVE_DIR      [/var/lib/trustora/log-archive]
 #
 # Exit codes: 0 all objects downloaded, 3 some objects still being restored
 # (re-run later with the same arguments), 1/2 errors.
@@ -36,7 +36,7 @@ FROM=""; TO=""; SOURCE="file"; HOST=""; OUTPUT="./restored-logs"; GREP=""
 TIER="Standard"; RESTORE_DAYS=7; REASON=""
 LOG_ARCHIVE_BUCKET="${LOG_ARCHIVE_BUCKET:-}"
 LOG_ARCHIVE_PREFIX="${LOG_ARCHIVE_PREFIX:-logs}"
-LOG_ARCHIVE_DIR="${LOG_ARCHIVE_DIR:-/var/lib/quorumproof/log-archive}"
+LOG_ARCHIVE_DIR="${LOG_ARCHIVE_DIR:-/var/lib/trustora/log-archive}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in

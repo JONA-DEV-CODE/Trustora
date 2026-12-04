@@ -1,6 +1,6 @@
-# API Versioning — QuorumProof API Server
+# API Versioning — Trustora API Server
 
-This document describes the versioning strategy for the QuorumProof API server,
+This document describes the versioning strategy for the Trustora API server,
 the deprecation schedule for v1, and the migration path to v2.
 
 ## Contents

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { exportToJSON, exportToCSV, downloadFile, buildQrUrl, exportToPDF } from '../lib/exportUtils';
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 
 const mockCredential: Credential = {
   id: BigInt(1),

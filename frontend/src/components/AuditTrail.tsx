@@ -1,4 +1,4 @@
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 import { buildAuditEvents, EVENT_CONFIG } from './AuditTrail.utils';
 
 // ── Component ─────────────────────────────────────────────────────────────────

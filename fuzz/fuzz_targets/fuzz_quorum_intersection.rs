@@ -2,7 +2,7 @@
 
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
-use quorum_proof::{QuorumIntersectionCertificate, QuorumProofContract, QuorumProofContractClient};
+use trustora::{QuorumIntersectionCertificate, TrustoraContract, TrustoraContractClient};
 use soroban_sdk::{testutils::Address as _, Address, Bytes, Env, Vec};
 
 /// Fuzz `check_quorum_intersection` against adversarial slice configurations:
@@ -35,8 +35,8 @@ fuzz_target!(|input: FuzzInput| {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register_contract(None, QuorumProofContract);
-    let client = QuorumProofContractClient::new(&env, &contract_id);
+    let contract_id = env.register_contract(None, TrustoraContract);
+    let client = TrustoraContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
     client.initialize(&admin);
     let creator = Address::generate(&env);

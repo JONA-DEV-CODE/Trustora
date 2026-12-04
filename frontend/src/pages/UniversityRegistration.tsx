@@ -237,7 +237,7 @@ export default function UniversityRegistration() {
                     }}
                   >
                     {`soroban contract invoke \\
-  --id $CONTRACT_QUORUM_PROOF --network testnet \\
+  --id $CONTRACT_TRUSTORA --network testnet \\
   --source-account admin_key.json \\
   -- register_issuer \\
   --admin $ADMIN_ADDRESS \\
@@ -535,7 +535,7 @@ export default function UniversityRegistration() {
           Powered by{' '}
           <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Soroban</a>
           {' · '}
-          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">QuorumProof</a>
+          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">Trustora</a>
         </div>
       </footer>
     </>

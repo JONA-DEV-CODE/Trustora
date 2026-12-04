@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide is for institutions that co-sign SBTs on the QuorumProof platform — universities, professional societies, employers, licensing bodies. It covers how to securely generate, custody, and rotate the Stellar key that represents your attestation authority, and what happens to already-issued credentials when your key changes or is compromised.
+This guide is for institutions that co-sign SBTs on the Trustora platform — universities, professional societies, employers, licensing bodies. It covers how to securely generate, custody, and rotate the Stellar key that represents your attestation authority, and what happens to already-issued credentials when your key changes or is compromised.
 
 ---
 
@@ -17,7 +17,7 @@ Generate your attestor key in a high-security environment, never on a general-pu
 soroban config identity generate --name attestor-key
 
 # The key pair is stored locally in ~/.config/soroban/identity/attestor-key.toml
-# Extract only the public key for registration with QuorumProof
+# Extract only the public key for registration with Trustora
 soroban config identity show attestor-key --verbose
 ```
 
@@ -29,18 +29,18 @@ soroban config identity show attestor-key --verbose
 - **HSM (Hardware Security Module):** Large institutions should consider an HSM for shared key custody across multiple administrators.
 - **Backup:** Create encrypted backups (e.g., AES-256 encrypted USB drives) stored in separate physical locations.
 
-### 1.3 Register the Public Key with QuorumProof
+### 1.3 Register the Public Key with Trustora
 
-Once your key is secure, register the **public key only** with QuorumProof:
+Once your key is secure, register the **public key only** with Trustora:
 
 ```bash
 # Retrieve your public key
 ATTESTOR_PUBLIC_KEY=$(soroban config identity show attestor-key --verbose | grep "Public Key")
 
-# Call QuorumProof's registration endpoint or contract function
-# (example; consult QuorumProof API docs for the exact call)
+# Call Trustora's registration endpoint or contract function
+# (example; consult Trustora API docs for the exact call)
 soroban contract invoke \
-  --id <QUORUM_PROOF_CONTRACT_ID> \
+  --id <TRUSTORA_CONTRACT_ID> \
   register_attestor \
   --attestor-key $ATTESTOR_PUBLIC_KEY \
   --institution-name "Your University" \
@@ -81,10 +81,10 @@ Key rotation is necessary when:
 ### 3.1 Rotation Procedure
 
 1. **Generate a new key** following §1.1 and §1.2.
-2. **Notify QuorumProof** of the key rotation:
+2. **Notify Trustora** of the key rotation:
    ```bash
    soroban contract invoke \
-     --id <QUORUM_PROOF_CONTRACT_ID> \
+     --id <TRUSTORA_CONTRACT_ID> \
      rotate_attestor_key \
      --admin <YOUR_ADMIN_ADDRESS> \
      --old_key_index <INDEX_OF_OLD_KEY> \
@@ -93,7 +93,7 @@ Key rotation is necessary when:
 3. **Verify the rotation succeeded** by confirming the new key is stored on-chain:
    ```bash
    soroban contract invoke \
-     --id <QUORUM_PROOF_CONTRACT_ID> \
+     --id <TRUSTORA_CONTRACT_ID> \
      get_attestor_key \
      --attestor-address <YOUR_ADDRESS>
    ```
@@ -104,11 +104,11 @@ Key rotation is necessary when:
 
 ### 3.2 What Happens to Existing Credentials
 
-**Short answer:** Existing SBTs **remain valid** after a key rotation. The QuorumProof contract retains historical records of all attestor keys, and SBTs are verified against the key that was active at issuance time, not the current key.
+**Short answer:** Existing SBTs **remain valid** after a key rotation. The Trustora contract retains historical records of all attestor keys, and SBTs are verified against the key that was active at issuance time, not the current key.
 
 **Long answer:** 
 - Each issued SBT includes a reference to the attestor key index or timestamp at which it was signed.
-- When a holder presents a credential for verification, QuorumProof looks up the historical key record and validates the signature against that key.
+- When a holder presents a credential for verification, Trustora looks up the historical key record and validates the signature against that key.
 - Rotating your key does **not** invalidate previously issued credentials, but **new** credentials will be signed with the new key.
 - **Implication for trust:** If your old key is compromised, all credentials signed with it are at risk of forgery. See §4 (Revocation Procedures) for how to handle compromise.
 
@@ -120,7 +120,7 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 
 ### 4.1 Compromise Detection
 
-- Unauthorized signatures from your key on QuorumProof or other systems.
+- Unauthorized signatures from your key on Trustora or other systems.
 - A hardware wallet or device was stolen or lost.
 - A developer's laptop with the key was hacked.
 - A staff member with access to the private key left under suspicious circumstances.
@@ -131,7 +131,7 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 1. **Act immediately.** Do not wait for a full root-cause analysis; revoke first, investigate second.
    ```bash
    soroban contract invoke \
-     --id <QUORUM_PROOF_CONTRACT_ID> \
+     --id <TRUSTORA_CONTRACT_ID> \
      revoke_attestor_key \
      --admin <YOUR_ADMIN_ADDRESS> \
      --key_to_revoke <COMPROMISED_PUBLIC_KEY> \
@@ -140,7 +140,7 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 2. **Verify revocation:**
    ```bash
    soroban contract invoke \
-     --id <QUORUM_PROOF_CONTRACT_ID> \
+     --id <TRUSTORA_CONTRACT_ID> \
      get_attestor_key_status \
      --key <COMPROMISED_PUBLIC_KEY>
    ```
@@ -148,7 +148,7 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 
 3. **Stop signing with the old key immediately.** Any new attestations you issue should use a newly rotated key (§3.1).
 
-4. **Notify QuorumProof security.** Send an email to `security@quorumproof.io` with:
+4. **Notify Trustora security.** Send an email to `security@quorumproof.io` with:
    - The exact timestamp of suspected compromise (or "unknown").
    - Any audit logs or evidence suggesting the compromise.
    - Actions you have taken (key rotation, password changes, etc.).
@@ -158,7 +158,7 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 
 **After revocation:**
 - **Credentials signed before revocation remain valid** (they can still be verified using the historical key record).
-- **New signatures from the revoked key are rejected** by QuorumProof.
+- **New signatures from the revoked key are rejected** by Trustora.
 - **Credential holders are notified** (if they are subscribed to a notification service) that an attestor's key was revoked; they may be asked to re-attest or provide additional proof of possession.
 - **Quorum slices including a revoked attestor are weakened:** If a holder's credential required signatures from your attestation authority, and your key is revoked, the slice's trust in that credential drops. Holders may need to obtain a new attestation from a non-revoked authority to restore full quorum strength.
 
@@ -166,13 +166,13 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 
 ## 5. Worked Example: University Registrar
 
-**Scenario:** Major State University operates a credential system issuing verified enrollment and degree certificates via QuorumProof. The registrar must custody a signing key for issuing these SBTs.
+**Scenario:** Major State University operates a credential system issuing verified enrollment and degree certificates via Trustora. The registrar must custody a signing key for issuing these SBTs.
 
 ### Setup
 
 1. **Key generation:** The registrar's IT team generates a key on an air-gapped machine and stores it in a Ledger Nano S.
 2. **Multi-sig threshold:** Two registrars (Alice and Bob) are authorized signers. Both hardware wallets are stored in a safe at the Registrar's Office.
-3. **Public key registration:** The university's public key is registered with QuorumProof as `msu-registrar-key-001`.
+3. **Public key registration:** The university's public key is registered with Trustora as `msu-registrar-key-001`.
 
 ### Issuance
 
@@ -186,7 +186,7 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 ### Routine Rotation (Annual)
 
 1. Each year, the university's IT director re-generates the key (§1.1) and stores it in a new Ledger.
-2. The new public key is registered with QuorumProof via `rotate_attestor_key`.
+2. The new public key is registered with Trustora via `rotate_attestor_key`.
 3. The old Ledger is placed in archive storage (locked cabinet, catalogued, kept for audits).
 4. Alice and Bob are given access to the new Ledger.
 5. **No SBTs issued under the old key are invalidated.** Employers verifying Alice Muller's SBT still see it as valid, signed by `msu-registrar-key-001` at issuance time.
@@ -209,21 +209,21 @@ Use revocation only if a key is **confirmed or strongly suspected** to have been
 **A:** No. Their existing SBTs remain valid. New SBTs you issue will use the new key, but old ones are verified against the historical key record at verification time. The credential holder does not need to do anything.
 
 ### Q: What if I lose my private key entirely (no backup)?
-**A:** You cannot recover it. You must rotate to a new key and update QuorumProof. Credentials issued under the old key remain valid but cannot be re-signed. If you need to re-issue credentials, follow the issuance process with the new key.
+**A:** You cannot recover it. You must rotate to a new key and update Trustora. Credentials issued under the old key remain valid but cannot be re-signed. If you need to re-issue credentials, follow the issuance process with the new key.
 
 ### Q: Can I use the same key across multiple institutions?
-**A:** **Not recommended.** Each institution should have its own key and its own entry in QuorumProof's attestor registry. Sharing a key dilutes accountability and makes revocation harder to reason about.
+**A:** **Not recommended.** Each institution should have its own key and its own entry in Trustora's attestor registry. Sharing a key dilutes accountability and makes revocation harder to reason about.
 
-### Q: How does QuorumProof prevent me from re-using a revoked key?
-**A:** When a holder's client verifies a credential, it checks the attestor key's status at the time of issuance. If the key was revoked *after* issuance, the credential is still valid. If you attempt to issue *new* credentials with a revoked key, QuorumProof's contract will reject the transaction.
+### Q: How does Trustora prevent me from re-using a revoked key?
+**A:** When a holder's client verifies a credential, it checks the attestor key's status at the time of issuance. If the key was revoked *after* issuance, the credential is still valid. If you attempt to issue *new* credentials with a revoked key, Trustora's contract will reject the transaction.
 
 ### Q: Can I delegate signing to a third party (e.g., a law firm)?
-**A:** This depends on your institution's policy and QuorumProof's multi-sig design. If you set up a 2-of-3 multi-sig and give one key to the law firm, they can participate in signing but cannot act unilaterally. Consult your legal and security teams before enabling third-party signing.
+**A:** This depends on your institution's policy and Trustora's multi-sig design. If you set up a 2-of-3 multi-sig and give one key to the law firm, they can participate in signing but cannot act unilaterally. Consult your legal and security teams before enabling third-party signing.
 
 ---
 
 ## Related Resources
 
 - [Disaster Recovery Procedures](./disaster-recovery.md) — what to do if your key is compromised or lost.
-- [Threat Model & Security Analysis](./threat-model.md) — how QuorumProof models the risk of attestor key compromise.
+- [Threat Model & Security Analysis](./threat-model.md) — how Trustora models the risk of attestor key compromise.
 - [Security Best Practices Guide](./security-best-practices.md) — broader security guidance for all credential issuers.

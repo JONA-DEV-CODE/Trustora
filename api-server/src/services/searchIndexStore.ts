@@ -27,7 +27,7 @@ export class SearchIndexStore {
 
   constructor(dataDir?: string) {
     const dir =
-      dataDir ?? process.env.SEARCH_INDEX_DATA_DIR ?? path.join(os.tmpdir(), 'quorumproof-search-index', randomUUID());
+      dataDir ?? process.env.SEARCH_INDEX_DATA_DIR ?? path.join(os.tmpdir(), 'trustora-search-index', randomUUID());
     this.log = new DurableLog<CredentialRecord>(path.join(dir, 'credentials.jsonl'));
     this.rebuildIndex();
   }

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""QuorumProof REST quickstart — Python (standard library only).
+"""Trustora REST quickstart — Python (standard library only).
 
 Implements the scenario in ../SPEC.md. Run:
-    QP_API_URL=http://localhost:3000 python3 quickstart.py
+    TRUSTORA_API_URL=http://localhost:3000 python3 quickstart.py
 """
 
 import json
@@ -11,7 +11,7 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE_URL = os.environ.get("QP_API_URL", "http://localhost:3000").rstrip("/")
+BASE_URL = os.environ.get("TRUSTORA_API_URL", "http://localhost:3000").rstrip("/")
 API_KEY = os.environ.get("QP_API_KEY")
 
 

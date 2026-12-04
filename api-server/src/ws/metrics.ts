@@ -119,8 +119,8 @@ export function resetWsMetrics(): void {
 /**
  * Prometheus text exposition (v0.0.4) of this instance's WS metrics, tagged
  * with an `instance` label so a Prometheus server scraping every replica can
- * aggregate with e.g. `sum(quorumproof_ws_connections)` or
- * `sum(rate(quorumproof_ws_messages_sent_total[5m]))`.
+ * aggregate with e.g. `sum(trustora_ws_connections)` or
+ * `sum(rate(trustora_ws_messages_sent_total[5m]))`.
  */
 export function getWsMetricsPrometheus(): string {
   const m = getWsMetrics();
@@ -138,17 +138,17 @@ export function getWsMetricsPrometheus(): string {
     lines.push(`${name}${label} ${value}`);
   };
 
-  gauge('quorumproof_ws_connections', 'Current open WebSocket connections on this instance', m.connections);
-  gauge('quorumproof_ws_peak_connections', 'Peak open WebSocket connections observed on this instance', m.peakConnections);
-  gauge('quorumproof_ws_subscribers', 'Current active subscribers on this instance', m.subscribers);
-  counter('quorumproof_ws_messages_sent_total', 'Messages sent to clients by this instance', m.messagesSent);
-  counter('quorumproof_ws_messages_received_total', 'Messages received from clients by this instance', m.messagesReceived);
-  counter('quorumproof_ws_errors_total', 'WebSocket errors observed on this instance', m.errors);
-  counter('quorumproof_ws_bytes_sent_total', 'Bytes sent to clients by this instance', m.bytesSent);
-  counter('quorumproof_ws_bytes_received_total', 'Bytes received from clients by this instance', m.bytesReceived);
-  counter('quorumproof_ws_messages_dropped_total', 'Messages dropped due to a full per-connection send queue', m.messagesDropped);
-  counter('quorumproof_ws_cross_instance_messages_received_total', 'Events received from other instances via the pub/sub backbone', m.crossInstanceMessagesReceived);
-  counter('quorumproof_ws_cross_instance_messages_published_total', 'Events published for other instances via the pub/sub backbone', m.crossInstanceMessagesPublished);
+  gauge('trustora_ws_connections', 'Current open WebSocket connections on this instance', m.connections);
+  gauge('trustora_ws_peak_connections', 'Peak open WebSocket connections observed on this instance', m.peakConnections);
+  gauge('trustora_ws_subscribers', 'Current active subscribers on this instance', m.subscribers);
+  counter('trustora_ws_messages_sent_total', 'Messages sent to clients by this instance', m.messagesSent);
+  counter('trustora_ws_messages_received_total', 'Messages received from clients by this instance', m.messagesReceived);
+  counter('trustora_ws_errors_total', 'WebSocket errors observed on this instance', m.errors);
+  counter('trustora_ws_bytes_sent_total', 'Bytes sent to clients by this instance', m.bytesSent);
+  counter('trustora_ws_bytes_received_total', 'Bytes received from clients by this instance', m.bytesReceived);
+  counter('trustora_ws_messages_dropped_total', 'Messages dropped due to a full per-connection send queue', m.messagesDropped);
+  counter('trustora_ws_cross_instance_messages_received_total', 'Events received from other instances via the pub/sub backbone', m.crossInstanceMessagesReceived);
+  counter('trustora_ws_cross_instance_messages_published_total', 'Events published for other instances via the pub/sub backbone', m.crossInstanceMessagesPublished);
 
   return lines.join('\n') + '\n';
 }

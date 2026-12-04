@@ -43,7 +43,7 @@ use bbs_plus_v1::signature::VerifyingKey;
 
 let verifying_key = VerifyingKey::derive(
     verifying_key_point,
-    b"quorumproof:credential:engineering-degree:v1", // context_id — schema domain separator
+    b"trustora:credential:engineering-degree:v1", // context_id — schema domain separator
     5,                                                 // message_count: name, dob, institution, degree, grad_year
 )?;
 ```
@@ -160,7 +160,7 @@ The verifier only ever needs the issuer's `VerifyingKey` and the disclosed messa
 **What BBS+ does *not* protect against:**
 - **Metadata correlation outside the proof** — if the holder always presents from the same network IP, wallet address, or timing pattern, that's a linkability channel BBS+ has no control over.
 - **Issuer collusion at issuance time** — the issuer sees the full message vector when signing; BBS+ protects disclosure to *verifiers*, not from the issuer itself.
-- **Revocation checks leaking information** — naive revocation lookups (e.g. checking a public revocation list by credential ID) can reintroduce linkability. QuorumProof addresses this with the cryptographic accumulator in `contracts/bbs_plus_v1/src/accumulator.rs`, which supports non-membership proofs without revealing which specific credential is being checked.
+- **Revocation checks leaking information** — naive revocation lookups (e.g. checking a public revocation list by credential ID) can reintroduce linkability. Trustora addresses this with the cryptographic accumulator in `contracts/bbs_plus_v1/src/accumulator.rs`, which supports non-membership proofs without revealing which specific credential is being checked.
 
 ## 6. Code Samples in Multiple Languages
 
@@ -169,7 +169,7 @@ The Rust examples above use the actual contract crate. The following show the sa
 ### JavaScript / TypeScript (holder-side presentation derivation)
 
 ```typescript
-import { BbsPresentation, hashToScalar } from "@quorumproof/bbs-plus-sdk";
+import { BbsPresentation, hashToScalar } from "@trustora/bbs-plus-sdk";
 
 const messages = [
   hashToScalar("Jane Engineer"),
@@ -192,7 +192,7 @@ await sendToVerifier({ proofBytes: proof.toBytes(), disclosed: { degree: "BSc Ci
 ### Python (verifier-side check)
 
 ```python
-from quorumproof_bbs import BbsPresentation, VerifyingKey
+from trustora_bbs import BbsPresentation, VerifyingKey
 
 verifying_key = VerifyingKey.from_bytes(issuer_vk_bytes)
 proof = BbsPresentation.from_bytes(proof_bytes)

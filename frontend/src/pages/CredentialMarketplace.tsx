@@ -5,8 +5,8 @@ import {
   getCredentialsBySubject,
   getAttestors,
   isExpired,
-} from '../lib/contracts/quorumProof';
-import type { Credential } from '../lib/contracts/quorumProof';
+} from '../lib/contracts/trustora';
+import type { Credential } from '../lib/contracts/trustora';
 import { credTypeLabel, formatAddress } from '../lib/credentialUtils';
 
 const CREDENTIAL_TYPES: Record<string, string> = {
@@ -253,7 +253,7 @@ export default function CredentialMarketplace() {
             target="_blank"
             rel="noopener"
           >
-            QuorumProof
+            Trustora
           </a>
         </div>
       </footer>

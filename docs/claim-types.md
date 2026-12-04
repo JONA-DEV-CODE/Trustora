@@ -11,7 +11,7 @@ credential type is typically proved against one or more claim types.
 
 Claim types are consumed by `generate_proof_request` /
 `generate_anonymous_proof_request` and `verify_claim` in
-`contracts/zk_verifier`, and mirrored in `contracts/quorum_proof` so the two
+`contracts/zk_verifier`, and mirrored in `contracts/trustora` so the two
 contracts can pass the same value across the contract boundary (see the
 `#[repr(u32)]` note in `contracts/zk_verifier/src/lib.rs` — the two enums
 must stay byte-identical or cross-contract calls fail with a
@@ -24,7 +24,7 @@ the process for proposing a new one.
 ## Canonical Claim Types
 
 `ClaimType` is a fixed, `#[repr(u32)]` enum — **not** an arbitrary string —
-defined identically in `contracts/quorum_proof/src/lib.rs` and
+defined identically in `contracts/trustora/src/lib.rs` and
 `contracts/zk_verifier/src/lib.rs`:
 
 | Variant | Discriminant | Domain-separation index | Status |
@@ -60,7 +60,7 @@ construction.
 All standard claim types share one circuit *shape* — a membership /
 validity proof over a committed credential — differing only in which fields
 of the credential's metadata commitment are constrained. `verify_claim`
-takes `(admin, quorum_proof_contract, credential_id, claim_type, proof)`;
+takes `(admin, trustora_contract, credential_id, claim_type, proof)`;
 `claim_type` selects the constraint set applied to `proof` against the
 on-chain credential commitment. See
 [ZK API Reference](zk-api-reference.md) for the full parameter reference and
@@ -130,7 +130,7 @@ its versioning rules are stricter:
 2. **No removals.** A claim type is never deleted, only marked `Deprecated`
    in this document, to preserve verifiability of proofs generated against
    it in the past.
-3. **Both contracts move together.** Because `quorum_proof` and
+3. **Both contracts move together.** Because `trustora` and
    `zk_verifier` mirror this enum for cross-contract ABI compatibility
    (see the safety comment at the top of the enum in
    `contracts/zk_verifier/src/lib.rs`), a new variant must be added to
@@ -169,7 +169,7 @@ To propose a new standard claim type (e.g. `experience_years`,
    [Security Audit Checklist](security-audit-checklist.md) — a new proof
    circuit is new attack surface (soundness/completeness of the
    constraints, information leakage through public inputs).
-4. **Implement as a new discriminant** in both `quorum_proof::ClaimType`
+4. **Implement as a new discriminant** in both `trustora::ClaimType`
    and `zk_verifier::ClaimType` per the versioning rules above, with tests
    in both contracts and in `contracts/integration_tests`.
 5. **Update this document** with the new type's row in the canonical table

@@ -23,14 +23,14 @@ router.get('/openapi.json', (_req: Request, res: Response) => {
 router.use('/', swaggerUi.serve);
 router.get('/', swaggerUi.setup(undefined, {
   swaggerOptions: { url: 'openapi.json' },
-  customSiteTitle: 'QuorumProof API — Swagger UI',
+  customSiteTitle: 'Trustora API — Swagger UI',
 }));
 
 router.get('/redoc', (_req: Request, res: Response) => {
   res.type('html').send(`<!DOCTYPE html>
 <html>
   <head>
-    <title>QuorumProof API — ReDoc</title>
+    <title>Trustora API — ReDoc</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>body { margin: 0; padding: 0; }</style>

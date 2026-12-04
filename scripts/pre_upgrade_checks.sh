@@ -49,7 +49,7 @@ notify() {
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -s -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "{\"text\":\"[QuorumProof Pre-Upgrade] $msg\"}" || true
+      -d "{\"text\":\"[Trustora Pre-Upgrade] $msg\"}" || true
   fi
 }
 
@@ -132,9 +132,9 @@ log "Check 2/3: Backward compatibility"
 if [[ "$SKIP_COMPAT_CHECK" == "1" ]]; then
   log "  SKIPPED (SKIP_COMPAT_CHECK=1)"
 else
-  # Compare the published API spec (contracts/quorum_proof/API.md checksum) against
+  # Compare the published API spec (contracts/trustora/API.md checksum) against
   # the new WASM's interface metadata to detect breaking changes.
-  API_SPEC="$ROOT_DIR/contracts/quorum_proof/API.md"
+  API_SPEC="$ROOT_DIR/contracts/trustora/API.md"
 
   if [[ ! -f "$API_SPEC" ]]; then
     fail "API specification not found at $API_SPEC"

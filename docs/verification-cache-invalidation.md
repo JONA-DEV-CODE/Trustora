@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof uses on-chain caching for two verification results to reduce gas costs on repeated queries:
+Trustora uses on-chain caching for two verification results to reduce gas costs on repeated queries:
 
 1. **AttestationVerificationCache** — Stores whether a credential meets the threshold for a slice (`is_attested`)
 2. **ThresholdVerificationCache** — Stores whether an aggregated BLS signature meets the quorum threshold (`verify_threshold_attestation`)

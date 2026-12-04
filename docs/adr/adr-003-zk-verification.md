@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-QuorumProof needs to support conditional verification of credentials — allowing verifiers to check specific claims (e.g., "has a Mechanical Engineering degree") without accessing the full credential data (e.g., GPA, transcript details).
+Trustora needs to support conditional verification of credentials — allowing verifiers to check specific claims (e.g., "has a Mechanical Engineering degree") without accessing the full credential data (e.g., GPA, transcript details).
 
 This is essential for privacy-preserving verification where credential holders want to prove specific attributes without revealing unnecessary personal information.
 

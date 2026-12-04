@@ -13,7 +13,7 @@ variable "environment" {
 variable "project" {
   description = "Project name used as a prefix for all secret paths."
   type        = string
-  default     = "quorumproof"
+  default     = "trustora"
 }
 
 variable "aws_region" {

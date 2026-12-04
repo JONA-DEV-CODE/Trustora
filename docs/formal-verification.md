@@ -1,14 +1,14 @@
 # Formal Verification for Critical Functions
 
 > **Issue #1317** — This document describes the formal verification approach
-> applied to QuorumProof's critical functions (credential issuance and
+> applied to Trustora's critical functions (credential issuance and
 > quorum-slice attestation) using TLA+ and executable Rust invariant tests.
 
 ---
 
 ## Overview
 
-QuorumProof's correctness guarantees depend on two core subsystems:
+Trustora's correctness guarantees depend on two core subsystems:
 
 1. **Credential issuance** — the rules under which credentials are created,
    deduplicated, and revoked.
@@ -153,13 +153,13 @@ java -jar tla2tools.jar -config formal-verification/QuorumSliceAttestation.cfg \
 ## Rust Invariant Tests
 
 The companion Rust tests in
-`contracts/quorum_proof/src/formal_verification_invariants.rs` exercise the
+`contracts/trustora/src/formal_verification_invariants.rs` exercise the
 concrete Soroban contract implementation for each TLA+ invariant.
 
 Run them with:
 
 ```bash
-cargo test -p quorum_proof formal_verification_invariants
+cargo test -p trustora formal_verification_invariants
 ```
 
 ### Invariant → Test mapping
@@ -260,7 +260,7 @@ let a single (possibly compromised) attestor unilaterally attest any credential.
 
 4. **Cross-contract calls** — The TLA+ models treat each contract independently.
    A compositional model covering the
-   `quorum_proof → sbt_registry → zk_verifier` call chain is future work.
+   `trustora → sbt_registry → zk_verifier` call chain is future work.
 
 5. **TLC state explosion** — With the small finite sets used for TLC checking
    (`Attestors ← {A1, A2, A3}`, etc.), TLC exhausts the state space in seconds.

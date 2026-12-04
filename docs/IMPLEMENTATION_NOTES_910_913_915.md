@@ -7,7 +7,7 @@ This document covers the implementation of three major features:
 
 ## Overview
 
-All three features have been implemented as modules within the `quorum_proof` contract with comprehensive test coverage.
+All three features have been implemented as modules within the `trustora` contract with comprehensive test coverage.
 
 ---
 
@@ -18,7 +18,7 @@ Provide a mechanism for designated authorities (e.g., regulatory bodies) to disp
 
 ### Architecture
 
-**Core Module**: `contracts/quorum_proof/src/attestation_veto.rs`
+**Core Module**: `contracts/trustora/src/attestation_veto.rs`
 
 **Data Structures**:
 - `VetoRequest` - Represents a single veto request with status and metadata
@@ -36,7 +36,7 @@ pub fn get_veto_audit_log(...) -> Vec<...>        // Audit trail of all vetoes
 
 **Contract Exposure**:
 ```rust
-// In QuorumProofContract::impl
+// In TrustoraContract::impl
 pub fn init_veto_authorities(env, admin, authorities)
 pub fn request_veto(env, veto_authority, ...)
 pub fn get_veto_request(env, veto_id)
@@ -77,13 +77,13 @@ cargo test test_veto_timelock_910
 
 ### Purpose
 Provide transactional semantics for multi-step operations across three contracts:
-- quorum_proof (credential operations)
+- trustora (credential operations)
 - sbt_registry (SBT minting)
 - zk_verifier (proof verification)
 
 ### Architecture
 
-**Core Module**: `contracts/quorum_proof/src/atomic_operations.rs`
+**Core Module**: `contracts/trustora/src/atomic_operations.rs`
 
 **Data Structures**:
 - `AtomicTransaction` - Represents a multi-phase transaction
@@ -121,7 +121,7 @@ pub fn is_atomic_transaction_expired(env, txn_id) -> bool
 
 **Success Path**:
 1. Call `begin_atomic_transaction` (Initialized → Phase1)
-2. Execute quorum_proof operations
+2. Execute trustora operations
 3. Call `record_atomic_phase_result(phase=1, succeeded=true)`
 4. Call `advance_atomic_phase(phase=2)` (Phase2_SbtRegistry)
 5. Execute sbt_registry operations
@@ -177,7 +177,7 @@ Provide a safe, pausable upgrade path for schema changes from V1 to V2.
 
 ### Architecture
 
-**Core Module**: `contracts/quorum_proof/src/migration_v2.rs`
+**Core Module**: `contracts/trustora/src/migration_v2.rs`
 
 **Data Structures**:
 - `SchemaVersion` - Enum: V1, V2
@@ -313,7 +313,7 @@ cargo test test_migration_pause_resume_915
 
 ### Module Dependencies
 ```
-lib.rs (QuorumProofContract)
+lib.rs (TrustoraContract)
   ├── attestation_veto.rs     (Issue #910)
   ├── atomic_operations.rs    (Issue #913)
   ├── migration_v2.rs         (Issue #915)
@@ -323,7 +323,7 @@ lib.rs (QuorumProofContract)
 
 ### Public API
 
-All three features are exposed via `QuorumProofContract` public methods.
+All three features are exposed via `TrustoraContract` public methods.
 
 **Dashboard API** (`api-server/src/routes/dashboard.ts` - Issue #997):
 - GET `/api/me/credentials` - List user's credentials
@@ -363,7 +363,7 @@ All three features include comprehensive test coverage:
 
 ```bash
 # Build all contracts
-cargo build --release --target wasm32-unknown-unknown -p quorum_proof
+cargo build --release --target wasm32-unknown-unknown -p trustora
 cargo build --release --target wasm32-unknown-unknown -p sbt_registry
 cargo build --release --target wasm32-unknown-unknown -p zk_verifier
 

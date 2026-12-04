@@ -1,6 +1,6 @@
 # Security Policy
 
-QuorumProof handles professional credential attestation on Stellar Soroban.
+Trustora handles professional credential attestation on Stellar Soroban.
 Security issues in the contracts, API server, or ZK verification pipeline can
 directly affect the integrity of issued credentials — please report them
 responsibly rather than disclosing them publicly.
@@ -26,7 +26,7 @@ say so explicitly in the subject line so it can be triaged immediately.
 ### What to Include
 
 - A clear description of the vulnerability and its impact.
-- Affected component(s): `contracts/quorum_proof`, `contracts/sbt_registry`,
+- Affected component(s): `contracts/trustora`, `contracts/sbt_registry`,
   `contracts/zk_verifier`, `contracts/bbs_plus_v1`, `api-server`, `frontend`,
   `dashboard`, or infrastructure/CI.
 - Steps to reproduce, or a proof-of-concept (a failing test against the
@@ -83,7 +83,7 @@ not currently run a paid bug bounty program.
 ## Scope
 
 **In scope:**
-- `contracts/quorum_proof`, `contracts/sbt_registry`, `contracts/zk_verifier`,
+- `contracts/trustora`, `contracts/sbt_registry`, `contracts/zk_verifier`,
   `contracts/bbs_plus_v1` — logic errors, authorization bypass, storage
   corruption, integer overflow, denial-of-service via gas exhaustion,
   cryptographic weaknesses in the ZK verification or BBS+ signing paths.
@@ -96,10 +96,10 @@ not currently run a paid bug bounty program.
 
 **Out of scope:**
 - Issues requiring physical access to a user's device.
-- Social engineering against QuorumProof maintainers or third-party
+- Social engineering against Trustora maintainers or third-party
   institutions issuing credentials.
 - Vulnerabilities in third-party dependencies with no demonstrated impact on
-  QuorumProof specifically (report those upstream instead).
+  Trustora specifically (report those upstream instead).
 - Best-practice suggestions with no concrete exploit — open those as a
   normal GitHub issue or discussion instead.
 
@@ -119,7 +119,7 @@ not currently run a paid bug bounty program.
 
 ## Software Bill of Materials (SBOM) — Issue #1481
 
-QuorumProof generates a **CycloneDX 1.4 JSON** SBOM for every release and
+Trustora generates a **CycloneDX 1.4 JSON** SBOM for every release and
 every deployment to testnet so that downstream integrators and security
 reviewers have a machine-readable dependency manifest without having to
 reconstruct one from `Cargo.lock`.
@@ -128,8 +128,8 @@ reconstruct one from `Cargo.lock`.
 
 | Artifact | Tool | Scope |
 |---|---|---|
-| `rust-workspace.cdx.json` | `cargo-cyclonedx` | All Rust workspace crates (quorum_proof, sbt_registry, zk_verifier, and their transitive Cargo dependencies) |
-| `quorum_proof.cdx.json` | `cargo-cyclonedx` | `quorum_proof` crate only |
+| `rust-workspace.cdx.json` | `cargo-cyclonedx` | All Rust workspace crates (trustora, sbt_registry, zk_verifier, and their transitive Cargo dependencies) |
+| `trustora.cdx.json` | `cargo-cyclonedx` | `trustora` crate only |
 | `sbt_registry.cdx.json` | `cargo-cyclonedx` | `sbt_registry` crate only |
 | `zk_verifier.cdx.json` | `cargo-cyclonedx` | `zk_verifier` crate only |
 | `api-server.cdx.json` | `@cyclonedx/cyclonedx-npm` | api-server Node.js dependencies |
@@ -165,7 +165,7 @@ cargo install cargo-cyclonedx --locked
 cargo cyclonedx --format json --spec-version 1.4 --all
 
 # Generate for a single crate
-cargo cyclonedx --format json --spec-version 1.4 --package quorum_proof
+cargo cyclonedx --format json --spec-version 1.4 --package trustora
 
 # api-server (Node.js)
 cd api-server

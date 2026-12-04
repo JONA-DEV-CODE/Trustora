@@ -44,7 +44,7 @@ export function AppLayout({
     <div className="flex flex-col h-screen bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
       <header className="flex items-center justify-between h-14 px-4 border-b border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-800">
         <div className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-          ⬡ QuorumProof
+          ⬡ Trustora
         </div>
 
         <nav className="hidden md:flex space-x-4">

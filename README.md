@@ -1,12 +1,18 @@
-# QuorumProof — Federated Engineering Credential Auditor
+# Trustora — Federated Engineering Credential Auditor
 
 A decentralized professional credential verification platform built on Stellar Soroban smart contracts, using Federated Byzantine Agreement (FBA) trust slices to audit engineering licenses and degrees across borders.
 
-Engineering certifications vary by country, making it difficult for international firms to verify credentials quickly and reliably. QuorumProof replaces fragmented government portals with a trustless, privacy-preserving audit layer — powered by the same consensus model that underlies Stellar itself.
+### Upgrading an existing installation
 
-## 🎯 What is QuorumProof?
+The core contract crate and WASM artifact are now `trustora` and `trustora.wasm`. The CLI entry point is `cli/trustora`. Update your deployment configuration to use `CONTRACT_TRUSTORA` and `VITE_CONTRACT_TRUSTORA`, carrying over the existing Stellar contract addresses. Coordinate the new image names, deployment resource names, backup locations, and `trustora_*` metrics with your live infrastructure before applying the updated manifests.
 
-QuorumProof lets engineers build a **Quorum Slice** — a personal trust network made up of:
+Existing GitHub URLs, hosted domains, and support addresses require a separate cutover. Compatibility identifiers still include the former name in the Soroban ABI and storage keys, cryptographic domain tags, signed consent messages, share-link password salts, webhook headers, and browser storage keys.
+
+Engineering certifications vary by country, making it difficult for international firms to verify credentials quickly and reliably. Trustora replaces fragmented government portals with a trustless, privacy-preserving audit layer — powered by the same consensus model that underlies Stellar itself.
+
+## 🎯 What is Trustora?
+
+Trustora lets engineers build a **Quorum Slice** — a personal trust network made up of:
 
 - 🎓 Their **University** (degree attestation)
 - 🏛️ A **National Engineering Society** (license validation)
@@ -95,7 +101,7 @@ STELLAR_NETWORK=testnet
 STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 
 # Contract addresses (after deployment)
-CONTRACT_QUORUM_PROOF=<your-contract-id>
+CONTRACT_TRUSTORA=<your-contract-id>
 CONTRACT_SBT_REGISTRY=<your-contract-id>
 CONTRACT_ZK_VERIFIER=<your-contract-id>
 # contracts/bbs_plus_v1 (BBS+ selective-disclosure crypto core) is a Rust
@@ -138,7 +144,7 @@ Follow the step-by-step walkthrough in [demo/demo-script.md](demo/demo-script.md
 - [FAQ](docs/faq.md) and [Glossary](docs/glossary.md)
 - [Code Examples in Python, JavaScript, Rust and Go](docs/code-examples.md)
 - [Migration Guides Between Versions](docs/migration-guides.md)
-- [Contract Module Index](contracts/quorum_proof/README.md) — maps each contract source file to its purpose and originating issue
+- [Contract Module Index](contracts/trustora/README.md) — maps each contract source file to its purpose and originating issue
 - [Trust Slice Model](docs/quorum-slice-guide.md)
 - [ZK Verification Design](docs/zk-verification-implementation.md)
 - [Threat Model & Security](docs/threat-model.md)
@@ -204,7 +210,7 @@ cargo test
 
 ### Formal Verification
 
-QuorumProof uses TLA+ formal specifications to mathematically verify critical properties of smart contracts. See [formal-verification/README.md](formal-verification/README.md) for:
+Trustora uses TLA+ formal specifications to mathematically verify critical properties of smart contracts. See [formal-verification/README.md](formal-verification/README.md) for:
 
 - **CredentialIssuance.tla** — Credential lifecycle safety invariants
 - **QuorumSliceAttestation.tla** — FBA attestation and threshold enforcement
@@ -217,7 +223,7 @@ All specifications are model-checked with TLC to ensure properties hold in all r
 
 **The Problem**: A Mechanical Engineer licensed in Brazil applying for a role in Germany faces weeks of manual credential verification across institutions, embassies, and licensing bodies.
 
-**The Solution**: QuorumProof collapses that process to a single on-chain query — verified in seconds, privacy-preserving by design.
+**The Solution**: Trustora collapses that process to a single on-chain query — verified in seconds, privacy-preserving by design.
 
 **Blockchain Benefits**:
 

@@ -10,7 +10,7 @@ Accepted
 
 ## Context
 
-QuorumProof is meant to be trustless in steady state. Early in its life,
+Trustora is meant to be trustless in steady state. Early in its life,
 though, it may ship bugs, and a compromised issuer or attestor key could flood
 the system with bogus credentials or attestations. Once written, on-chain state
 can't be taken back, so the only defences are stopping writes quickly and
@@ -88,7 +88,7 @@ guarantees, which is that existing credentials can always be verified.
 
 ## Related Code
 
-- `contracts/quorum_proof/src/lib.rs`: `pause`, `unpause`, `is_paused`, `require_not_paused`, `require_rate_limit`, `set_rate_limit_config`, `RateLimitConfig`
+- `contracts/trustora/src/lib.rs`: `pause`, `unpause`, `is_paused`, `require_not_paused`, `require_rate_limit`, `set_rate_limit_config`, `RateLimitConfig`
 - `contracts/sbt_registry/src/lib.rs`, `contracts/zk_verifier/src/lib.rs`: `pause`
 - `docs/disaster-recovery.md`: incident runbook
 

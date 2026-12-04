@@ -1,6 +1,6 @@
 # API Contract Testing Guide
 
-This guide explains how QuorumProof uses consumer-driven contract testing to ensure API stability and prevent breaking changes.
+This guide explains how Trustora uses consumer-driven contract testing to ensure API stability and prevent breaking changes.
 
 ## Overview
 

@@ -49,28 +49,28 @@ Mainnet has no friendbot. Funding must come from a real XLM source.
 
 ### 2.1 Contract upload (install + deploy)
 
-Follow [`docs/deployment-guide.md`](./deployment-guide.md) §2–3 to build and deploy `quorum_proof`, `sbt_registry`, and `zk_verifier` in that order. Order matters operationally (not technically — the contracts don't yet reference each other's addresses at install time) because `quorum_proof` is the contract every subsequent smoke test depends on, so deploying it first lets you catch build/deploy issues before spending fees on the other two.
+Follow [`docs/deployment-guide.md`](./deployment-guide.md) §2–3 to build and deploy `trustora`, `sbt_registry`, and `zk_verifier` in that order. Order matters operationally (not technically — the contracts don't yet reference each other's addresses at install time) because `trustora` is the contract every subsequent smoke test depends on, so deploying it first lets you catch build/deploy issues before spending fees on the other two.
 
 After each `stellar contract deploy`, immediately:
 1. Paste the returned contract ID into the deployment ticket
 2. Update the corresponding `.env` field
 3. Confirm the contract exists on-chain before moving to the next one:
    ```bash
-   stellar contract info --id $CONTRACT_QUORUM_PROOF --network mainnet
+   stellar contract info --id $CONTRACT_TRUSTORA --network mainnet
    ```
 
-Do not deploy all three back-to-back without this per-contract confirmation — if `quorum_proof` deployment silently failed (e.g. RPC timeout returning a stale ID), you do not want to discover it after already spending fees on the other two.
+Do not deploy all three back-to-back without this per-contract confirmation — if `trustora` deployment silently failed (e.g. RPC timeout returning a stale ID), you do not want to discover it after already spending fees on the other two.
 
 ### 2.2 Initialization
 
 Follow [`docs/deployment-guide.md`](./deployment-guide.md) §4 to call `initialize(admin)` on each contract. Two operational rules beyond what that section covers:
 
-1. **Initialize in the same order you deployed** (`quorum_proof` → `sbt_registry` → `zk_verifier`). `quorum_proof::initialize` also registers the v1 metadata schema as the active schema as a side effect — verify this schema registration succeeded (§3.2) before initializing the other two contracts, since a failure here is cheaper to fix before other contracts are live.
+1. **Initialize in the same order you deployed** (`trustora` → `sbt_registry` → `zk_verifier`). `trustora::initialize` also registers the v1 metadata schema as the active schema as a side effect — verify this schema registration succeeded (§3.2) before initializing the other two contracts, since a failure here is cheaper to fix before other contracts are live.
 2. **Use the admin multisig address, not an individual signer's address**, as the `admin` parameter. Passing an individual signer's address by mistake means that signer alone controls the contract going forward — this cannot be undone without a full redeployment (§4.3).
 
 ### 2.3 Cross-contract configuration
 
-If this deployment wires `sbt_registry` or `zk_verifier` to trust `quorum_proof` (e.g. authorizing `quorum_proof` as the only caller allowed to mint SBTs, or registering the verifying key `zk_verifier` will check credential proofs against), perform that wiring now, immediately after all three contracts are initialized and before any real traffic is routed to them. Record every configuration call's transaction hash in the deployment ticket — these are exactly the calls a rollback needs to identify and potentially reverse.
+If this deployment wires `sbt_registry` or `zk_verifier` to trust `trustora` (e.g. authorizing `trustora` as the only caller allowed to mint SBTs, or registering the verifying key `zk_verifier` will check credential proofs against), perform that wiring now, immediately after all three contracts are initialized and before any real traffic is routed to them. Record every configuration call's transaction hash in the deployment ticket — these are exactly the calls a rollback needs to identify and potentially reverse.
 
 ---
 
@@ -81,7 +81,7 @@ Do not announce the deployment as complete until all of these pass.
 ### 3.1 Basic liveness
 
 ```bash
-stellar contract invoke --id $CONTRACT_QUORUM_PROOF --network mainnet -- get_admin
+stellar contract invoke --id $CONTRACT_TRUSTORA --network mainnet -- get_admin
 stellar contract invoke --id $CONTRACT_SBT_REGISTRY --network mainnet -- get_admin
 stellar contract invoke --id $CONTRACT_ZK_VERIFIER --network mainnet -- get_admin
 ```
@@ -90,17 +90,17 @@ Confirm each returns the admin multisig address recorded in the deployment ticke
 ### 3.2 Schema/state sanity
 
 ```bash
-stellar contract invoke --id $CONTRACT_QUORUM_PROOF --network mainnet -- get_active_schema_version
+stellar contract invoke --id $CONTRACT_TRUSTORA --network mainnet -- get_active_schema_version
 ```
 Confirm this returns `1` (the v1 schema registered during `initialize`).
 
 ### 3.3 End-to-end smoke test
 
 Using a disposable, low-value test credential (not a real credential holder's data):
-1. Issue a test credential through `quorum_proof`
+1. Issue a test credential through `trustora`
 2. Attest it from a test attestor account
 3. Confirm the credential's attestation state reflects the attestation
-4. If `sbt_registry` is wired to `quorum_proof`, confirm the corresponding SBT was minted and that a `transfer()` call on it is rejected with `SoulboundNonTransferable` (see [ADR-002](./adr/adr-002-sbt-non-transferability.md)) — this is a cheap, high-signal check that the non-transferability invariant survived deployment
+4. If `sbt_registry` is wired to `trustora`, confirm the corresponding SBT was minted and that a `transfer()` call on it is rejected with `SoulboundNonTransferable` (see [ADR-002](./adr/adr-002-sbt-non-transferability.md)) — this is a cheap, high-signal check that the non-transferability invariant survived deployment
 5. Revoke the test credential and confirm it is reflected as revoked
 
 Full command sequences for each of these are in [`docs/deployment-guide.md`](./deployment-guide.md) §8.

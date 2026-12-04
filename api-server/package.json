@@ -1,7 +1,7 @@
 {
-  "name": "quorumproof-api-server",
+  "name": "trustora-api-server",
   "version": "1.0.0",
-  "description": "REST API server for QuorumProof Soroban contracts",
+  "description": "REST API server for Trustora Soroban contracts",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/types/index.d.ts",
@@ -43,6 +43,7 @@
     "pdfkit": "^0.19.1",
     "pg": "^8.13.1",
     "pino": "9.5.0",
+    "prom-client": "^15.1.3",
     "qrcode": "^1.5.4",
     "swagger-ui-express": "^5.0.1",
     "ws": "^8.21.0"

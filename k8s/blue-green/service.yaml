@@ -14,19 +14,19 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: quorumproof-api-server
-  namespace: quorumproof
+  name: trustora-api-server
+  namespace: trustora
   labels:
-    app: quorumproof-api-server
-    app.kubernetes.io/name: quorumproof-api-server
+    app: trustora-api-server
+    app.kubernetes.io/name: trustora-api-server
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
   annotations:
     quorumproof.io/active-slot: blue
     quorumproof.io/previous-slot: ""
 spec:
   selector:
-    app: quorumproof-api-server
+    app: trustora-api-server
     slot: blue
   ports:
     - name: http

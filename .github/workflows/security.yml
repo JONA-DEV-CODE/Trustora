@@ -190,11 +190,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build api-server image
-        run: docker build -t quorumproof-api-server:${{ github.sha }} api-server
+        run: docker build -t trustora-api-server:${{ github.sha }} api-server
       - name: Scan image
         uses: aquasecurity/trivy-action@0.28.0
         with:
-          image-ref: quorumproof-api-server:${{ github.sha }}
+          image-ref: trustora-api-server:${{ github.sha }}
           format: sarif
           output: reports/trivy-image-api-server.sarif
           scanners: vuln,secret,misconfig

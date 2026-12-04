@@ -1,11 +1,11 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "QuorumProof API",
+    "title": "Trustora API",
     "version": "1.0.0",
-    "description": "REST API for the QuorumProof credential issuance, attestation and verification platform, backed by Soroban smart contracts on Stellar.\n\nThis document is generated from typed operation definitions in `api-server/src/openapi/paths/*` — see `docs/API_DOCUMENTATION.md` for how to regenerate it and the TypeScript client after changing a route.",
+    "description": "REST API for the Trustora credential issuance, attestation and verification platform, backed by Soroban smart contracts on Stellar.\n\nThis document is generated from typed operation definitions in `api-server/src/openapi/paths/*` — see `docs/API_DOCUMENTATION.md` for how to regenerate it and the TypeScript client after changing a route.",
     "contact": {
-      "name": "QuorumProof",
+      "name": "Trustora",
       "url": "https://github.com/QuorumProof/QuorumProof"
     }
   },
@@ -119,6 +119,18 @@
     {
       "name": "Metrics",
       "description": "Prometheus-format and JSON operational metrics."
+    },
+    {
+      "name": "v2 Proof Requests",
+      "description": "Managed ZK proof-request lifecycle (v2 only)."
+    },
+    {
+      "name": "v2 Revocation Registry",
+      "description": "Batch revocation with optional time-locks (v2 only)."
+    },
+    {
+      "name": "v2 BBS+ Credentials",
+      "description": "BBS+ selective-disclosure credentials (v2 only)."
     }
   ],
   "paths": {
@@ -1146,6 +1158,11 @@
           "Webhooks"
         ],
         "summary": "Register a webhook",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1202,6 +1219,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           }
         }
       },
@@ -1210,6 +1230,11 @@
           "Webhooks"
         ],
         "summary": "List registered webhooks",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Webhooks.",
@@ -1228,6 +1253,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           }
         }
       }
@@ -1238,6 +1266,11 @@
           "Webhooks"
         ],
         "summary": "Get the webhook delivery log",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Delivery attempts.",
@@ -1257,6 +1290,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           }
         }
       }
@@ -1267,6 +1303,11 @@
           "Webhooks"
         ],
         "summary": "List deliveries that exhausted retries",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "responses": {
           "200": {
             "description": "Dead-lettered deliveries.",
@@ -1286,6 +1327,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           }
         }
       }
@@ -1296,6 +1340,11 @@
           "Webhooks"
         ],
         "summary": "Re-queue a dead-lettered delivery",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1318,6 +1367,9 @@
               }
             }
           },
+          "401": {
+            "description": "Authentication required."
+          },
           "404": {
             "description": "Not found.",
             "content": {
@@ -1337,6 +1389,11 @@
           "Webhooks"
         ],
         "summary": "Get a webhook",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1358,6 +1415,9 @@
               }
             }
           },
+          "401": {
+            "description": "Authentication required."
+          },
           "404": {
             "description": "Not found.",
             "content": {
@@ -1375,6 +1435,11 @@
           "Webhooks"
         ],
         "summary": "Remove a webhook",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -1388,6 +1453,9 @@
         "responses": {
           "204": {
             "description": "Removed."
+          },
+          "401": {
+            "description": "Authentication required."
           },
           "404": {
             "description": "Not found.",
@@ -2332,8 +2400,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Per-credential attestation results.",
+          "202": {
+            "description": "Unsigned batch transaction prepared; no credentials are attested until the attestor signs and submits it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -2348,6 +2416,15 @@
                     "failed": {
                       "type": "integer"
                     },
+                    "pending": {
+                      "type": "integer"
+                    },
+                    "transaction_xdr": {
+                      "type": "string"
+                    },
+                    "network_passphrase": {
+                      "type": "string"
+                    },
                     "results": {
                       "type": "array",
                       "items": {
@@ -2356,11 +2433,9 @@
                           "credential_id": {
                             "type": "string"
                           },
-                          "success": {
-                            "type": "boolean"
-                          },
-                          "error": {
-                            "type": "string"
+                          "status": {
+                            "type": "string",
+                            "const": "pending_signature"
                           }
                         }
                       }
@@ -4049,7 +4124,7 @@
             "in": "query",
             "schema": {
               "type": "string",
-              "default": "QuorumProof"
+              "default": "Trustora"
             }
           },
           {
@@ -4556,6 +4631,11 @@
           "Consent"
         ],
         "summary": "Grant a verifier consent to access a credential",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4582,7 +4662,8 @@
                   },
                   "expires_at": {
                     "type": "integer",
-                    "description": "Unix timestamp; 0 = no expiry.",
+                    "minimum": 0,
+                    "description": "Unix timestamp; 0 = no expiry. Otherwise, it must be in the future and no more than one year away.",
                     "default": 0
                   }
                 },
@@ -4595,13 +4676,36 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Granted.",
+          "202": {
+            "description": "Unsigned transaction prepared; consent is not granted until the holder signs and submits it.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "pending_signature"
+                    },
+                    "transaction_xdr": {
+                      "type": "string"
+                    },
+                    "network_passphrase": {
+                      "type": "string"
+                    },
+                    "credential_id": {
+                      "type": "integer"
+                    },
+                    "holder": {
+                      "type": "string"
+                    },
+                    "verifier": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "integer"
+                    }
+                  }
                 }
               }
             }
@@ -4615,6 +4719,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           },
           "403": {
             "description": "Caller is not the credential holder.",
@@ -4693,6 +4800,11 @@
           "Consent"
         ],
         "summary": "Revoke a verifier consent grant",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4731,13 +4843,30 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Revoked.",
+          "202": {
+            "description": "Unsigned transaction prepared; consent remains active until the holder signs and submits it.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "pending_signature"
+                    },
+                    "transaction_xdr": {
+                      "type": "string"
+                    },
+                    "network_passphrase": {
+                      "type": "string"
+                    },
+                    "credential_id": {
+                      "type": "integer"
+                    },
+                    "verifier": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -4751,6 +4880,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           },
           "403": {
             "description": "Caller is not the credential holder.",
@@ -4831,7 +4963,12 @@
           "Consent"
         ],
         "summary": "Record a verifier access event",
-        "description": "Used by internal services / the bridge relay to log access.",
+        "description": "Used by internal services / the bridge relay to log access. Requires an authenticated account linked to the holder wallet.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4875,13 +5012,36 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Recorded.",
+          "202": {
+            "description": "Unsigned transaction prepared; the access event is not recorded until the holder signs and submits it.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "pending_signature"
+                    },
+                    "transaction_xdr": {
+                      "type": "string"
+                    },
+                    "network_passphrase": {
+                      "type": "string"
+                    },
+                    "credential_id": {
+                      "type": "integer"
+                    },
+                    "verifier": {
+                      "type": "string"
+                    },
+                    "access_type": {
+                      "type": "integer"
+                    },
+                    "access_type_label": {
+                      "type": "string"
+                    }
+                  }
                 }
               }
             }
@@ -4895,6 +5055,9 @@
                 }
               }
             }
+          },
+          "401": {
+            "description": "Authentication required."
           },
           "403": {
             "description": "Caller is not the credential holder.",
@@ -4925,6 +5088,11 @@
           "Share Links"
         ],
         "summary": "Create a time-limited share link for a credential",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "id",
@@ -4961,7 +5129,7 @@
                   },
                   "password": {
                     "type": "string",
-                    "description": "Optional; omit for a public link."
+                    "description": "Optional plaintext password; the API derives a salted scrypt hash. Omit for a public link."
                   }
                 },
                 "required": [
@@ -4974,18 +5142,22 @@
           }
         },
         "responses": {
-          "201": {
-            "description": "Created.",
+          "202": {
+            "description": "Unsigned transaction prepared; the holder must sign and submit it before the token can be used.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "token": {
+                    "status": {
+                      "type": "string",
+                      "const": "pending_signature"
+                    },
+                    "transaction_xdr": {
                       "type": "string"
                     },
-                    "expires_at": {
-                      "type": "integer"
+                    "network_passphrase": {
+                      "type": "string"
                     },
                     "permission": {
                       "type": "string"
@@ -5011,8 +5183,11 @@
               }
             }
           },
+          "401": {
+            "description": "Authentication required."
+          },
           "403": {
-            "description": "Only the credential holder can create share links.",
+            "description": "No linked wallet, wallet mismatch, or caller is not the credential holder.",
             "content": {
               "application/json": {
                 "schema": {
@@ -5162,6 +5337,11 @@
           "Share Links"
         ],
         "summary": "Revoke a share link early",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
         "parameters": [
           {
             "name": "token",
@@ -5191,15 +5371,22 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "Revoked.",
+          "202": {
+            "description": "Unsigned transaction prepared; the link remains active until the holder signs and submits it.",
             "content": {
               "application/json": {
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "success": {
-                      "type": "boolean"
+                    "status": {
+                      "type": "string",
+                      "const": "pending_signature"
+                    },
+                    "transaction_xdr": {
+                      "type": "string"
+                    },
+                    "network_passphrase": {
+                      "type": "string"
                     },
                     "message": {
                       "type": "string"
@@ -5219,8 +5406,11 @@
               }
             }
           },
+          "401": {
+            "description": "Authentication required."
+          },
           "403": {
-            "description": "Only the link creator can revoke it.",
+            "description": "No linked wallet, wallet mismatch, or caller is not the link creator.",
             "content": {
               "application/json": {
                 "schema": {
@@ -6550,6 +6740,435 @@
           }
         }
       }
+    },
+    "/api/costs/report": {
+      "get": {
+        "tags": [
+          "Costs"
+        ],
+        "summary": "Aggregated gas cost report",
+        "description": "Returns aggregated gas cost data across all tracked on-chain operations.",
+        "responses": {
+          "200": {
+            "description": "Gas cost report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/costs/optimizations": {
+      "get": {
+        "tags": [
+          "Costs"
+        ],
+        "summary": "Ranked optimisation recommendations",
+        "description": "Returns a ranked list of operations worth optimising, ordered by estimated savings.",
+        "parameters": [
+          {
+            "name": "top",
+            "in": "query",
+            "description": "Number of top recommendations to return (default 5).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 5
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Optimisation recommendations.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "recommendations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/costs/projection": {
+      "get": {
+        "tags": [
+          "Costs"
+        ],
+        "summary": "Project future gas costs for an operation",
+        "description": "Estimates future gas costs for a given operation based on call frequency and duration.",
+        "parameters": [
+          {
+            "name": "operation",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Operation name to project."
+          },
+          {
+            "name": "callsPerDay",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "number"
+            },
+            "description": "Estimated calls per day."
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "number",
+              "default": 30
+            },
+            "description": "Projection horizon in days (default 30)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cost projection result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid parameters.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No recorded cost data for the given operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/graphql": {
+      "post": {
+        "tags": [
+          "GraphQL"
+        ],
+        "summary": "Execute a GraphQL-compatible batch query",
+        "description": "GraphQL-compatible endpoint for batch queries against Soroban contract state. Supported top-level fields: `credential(id)`, `credentials(ids)`, `slice(id)`, `credentialCount`, `attestorReputation(address)`. Returns `{ data, errors? }` in GraphQL response shape.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string",
+                    "description": "GraphQL query string.",
+                    "example": "{ credential(id: \"1\") { id subject issuer } credentialCount }"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Optional query variables."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "GraphQL response. Partial errors are represented inside the `errors` array.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "message": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "GraphQL"
+        ],
+        "summary": "GraphQL schema discovery",
+        "description": "Returns endpoint information and supported top-level fields for discoverability.",
+        "responses": {
+          "200": {
+            "description": "Schema information.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "endpoint": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "supported_fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "example": {
+                      "type": "object",
+                      "additionalProperties": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/auth/wallet/link": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link a Stellar wallet to the authenticated account",
+        "description": "Requires a signature by the Stellar address over the exact UTF-8 message `Trustora Wallet Link\\nuser_id:<authenticated user id>\\naddress:<stellar address>`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stellarAddress",
+                  "signature"
+                ],
+                "properties": {
+                  "stellarAddress": {
+                    "type": "string",
+                    "description": "Stellar Ed25519 public address."
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{128}$",
+                    "description": "Hex-encoded Ed25519 signature."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The same wallet was already linked."
+          },
+          "201": {
+            "description": "Wallet linked."
+          },
+          "400": {
+            "description": "Invalid address or signature format."
+          },
+          "401": {
+            "description": "Authentication or wallet signature failed."
+          },
+          "409": {
+            "description": "A different wallet is already linked to this account."
+          }
+        }
+      }
+    },
+    "/api/v1/auth/wallet/link": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link a Stellar wallet to the authenticated account",
+        "description": "Requires a signature by the Stellar address over the exact UTF-8 message `Trustora Wallet Link\\nuser_id:<authenticated user id>\\naddress:<stellar address>`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stellarAddress",
+                  "signature"
+                ],
+                "properties": {
+                  "stellarAddress": {
+                    "type": "string",
+                    "description": "Stellar Ed25519 public address."
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{128}$",
+                    "description": "Hex-encoded Ed25519 signature."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The same wallet was already linked."
+          },
+          "201": {
+            "description": "Wallet linked."
+          },
+          "400": {
+            "description": "Invalid address or signature format."
+          },
+          "401": {
+            "description": "Authentication or wallet signature failed."
+          },
+          "409": {
+            "description": "A different wallet is already linked to this account."
+          }
+        }
+      }
+    },
+    "/api/v2/auth/wallet/link": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "summary": "Link a Stellar wallet to the authenticated account",
+        "description": "Requires a signature by the Stellar address over the exact UTF-8 message `Trustora Wallet Link\\nuser_id:<authenticated user id>\\naddress:<stellar address>`.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "stellarAddress",
+                  "signature"
+                ],
+                "properties": {
+                  "stellarAddress": {
+                    "type": "string",
+                    "description": "Stellar Ed25519 public address."
+                  },
+                  "signature": {
+                    "type": "string",
+                    "pattern": "^[0-9a-fA-F]{128}$",
+                    "description": "Hex-encoded Ed25519 signature."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The same wallet was already linked."
+          },
+          "201": {
+            "description": "Wallet linked."
+          },
+          "400": {
+            "description": "Invalid address or signature format."
+          },
+          "401": {
+            "description": "Authentication or wallet signature failed."
+          },
+          "409": {
+            "description": "A different wallet is already linked to this account."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6581,6 +7200,50 @@
           }
         },
         "required": [
+          "error"
+        ]
+      },
+      "ProblemDetailsResponse": {
+        "type": "object",
+        "description": "RFC 9457 Problem Details (https://www.rfc-editor.org/rfc/rfc9457). Returned by all endpoints that have adopted the shared error formatter. Content-Type is application/problem+json.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri",
+            "description": "Absolute URI that identifies the problem type. Dereferenceable documentation is hosted at the URI.",
+            "example": "https://quorumproof.io/errors/not-found"
+          },
+          "title": {
+            "type": "string",
+            "description": "Short, human-readable summary of the problem type. Does not change between occurrences of the same problem.",
+            "example": "Not Found"
+          },
+          "status": {
+            "type": "integer",
+            "description": "HTTP status code, mirrored from the response status.",
+            "example": 404
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation specific to this occurrence of the problem.",
+            "example": "Recovery request not found"
+          },
+          "error": {
+            "type": "string",
+            "description": "Backward-compatible alias for `detail`. Present on all v1 responses so existing clients that read `body.error` continue to work.",
+            "example": "Recovery request not found"
+          },
+          "instance": {
+            "type": "string",
+            "format": "uri",
+            "description": "Optional URI that identifies this specific occurrence of the problem. May point to a support ticket or log trace."
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "detail",
           "error"
         ]
       },
@@ -7163,6 +7826,215 @@
           "request_id",
           "type",
           "status"
+        ]
+      },
+      "V2Pagination": {
+        "type": "object",
+        "description": "v2 pagination wrapper. Uses `cursor` instead of `next_cursor`.",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {}
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Opaque base64-encoded cursor for the next page. Null when on the last page."
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "cursor"
+        ]
+      },
+      "V2ProofRequest": {
+        "type": "object",
+        "description": "A managed ZK proof-request (v2 only).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "credential_id": {
+            "type": "integer"
+          },
+          "claim_type": {
+            "type": "string"
+          },
+          "requester": {
+            "type": "string",
+            "description": "Stellar address of the verifier."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "fulfilled",
+              "expired",
+              "cancelled"
+            ]
+          },
+          "proof": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Base64-encoded opaque proof blob when fulfilled."
+          }
+        },
+        "required": [
+          "id",
+          "credential_id",
+          "claim_type",
+          "requester",
+          "created_at",
+          "expires_at",
+          "status"
+        ]
+      },
+      "V2RevocationEntry": {
+        "type": "object",
+        "description": "An entry in the v2 revocation registry.",
+        "properties": {
+          "credential_id": {
+            "type": "integer"
+          },
+          "revoked_by": {
+            "type": "string",
+            "description": "Stellar address of the revoker."
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "revoked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "locked_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "If set, the entry cannot be removed before this timestamp."
+          },
+          "revoked": {
+            "type": "boolean",
+            "description": "Always true for entries in the registry."
+          }
+        },
+        "required": [
+          "credential_id",
+          "revoked_by",
+          "revoked_at",
+          "revoked"
+        ]
+      },
+      "V2BbsCredential": {
+        "type": "object",
+        "description": "A BBS+ selective-disclosure credential (v2 only).",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stellar_address": {
+            "type": "string",
+            "description": "Stellar address of the credential holder. Renamed from `address` in v1."
+          },
+          "claim_type": {
+            "type": "string"
+          },
+          "metadata_hash": {
+            "type": "string",
+            "description": "SHA-256 hash of the credential metadata. Renamed from `metadata` in v1."
+          },
+          "issued_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuer_key": {
+            "type": "string",
+            "description": "BBS+ public key of the issuer."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "revoked"
+            ]
+          },
+          "signature": {
+            "type": "string",
+            "description": "Base64-encoded BBS+ signature."
+          }
+        },
+        "required": [
+          "id",
+          "stellar_address",
+          "claim_type",
+          "metadata_hash",
+          "issued_at",
+          "issuer_key",
+          "status"
+        ]
+      },
+      "V2BbsPresentation": {
+        "type": "object",
+        "description": "A BBS+ selective-disclosure presentation derived from a V2BbsCredential.",
+        "properties": {
+          "credential_id": {
+            "type": "string"
+          },
+          "stellar_address": {
+            "type": "string"
+          },
+          "claim_type": {
+            "type": "string"
+          },
+          "disclosed_attributes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "presentation_proof": {
+            "type": "string",
+            "description": "Base64-encoded BBS+ presentation proof."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "credential_id",
+          "stellar_address",
+          "claim_type",
+          "disclosed_attributes",
+          "presentation_proof",
+          "created_at"
         ]
       }
     }

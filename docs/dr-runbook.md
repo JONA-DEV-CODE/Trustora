@@ -1,4 +1,4 @@
-# DR Runbook — QuorumProof
+# DR Runbook — Trustora
 
 Issue #1659 — Add Disaster Recovery Testing
 
@@ -42,36 +42,36 @@ Symptom
 
 ```bash
 # Check pod status
-kubectl -n quorumproof get pods -l app=quorumproof-api-server
+kubectl -n trustora get pods -l app=trustora-api-server
 
 # View crash logs
-kubectl -n quorumproof logs -l app=quorumproof-api-server --previous --tail=100
+kubectl -n trustora logs -l app=trustora-api-server --previous --tail=100
 
 # Force restart all pods
-kubectl -n quorumproof rollout restart deployment/quorumproof-api-server
+kubectl -n trustora rollout restart deployment/trustora-api-server
 
 # Watch rollout progress
-kubectl -n quorumproof rollout status deployment/quorumproof-api-server
+kubectl -n trustora rollout status deployment/trustora-api-server
 ```
 
 ### 1b. All pods crash-looping
 
 ```bash
 # Check if a bad config was recently applied
-kubectl -n quorumproof describe deployment quorumproof-api-server
+kubectl -n trustora describe deployment trustora-api-server
 
 # Roll back to the last known-good deployment
-kubectl -n quorumproof rollout undo deployment/quorumproof-api-server
+kubectl -n trustora rollout undo deployment/trustora-api-server
 
 # Verify rollback
-kubectl -n quorumproof rollout status deployment/quorumproof-api-server
+kubectl -n trustora rollout status deployment/trustora-api-server
 ```
 
 ### 1c. Manual scale-up (emergency)
 
 ```bash
 # Bypass HPA and scale to a fixed count
-kubectl -n quorumproof scale deployment quorumproof-api-server --replicas=5
+kubectl -n trustora scale deployment trustora-api-server --replicas=5
 ```
 
 **Validation:**
@@ -108,7 +108,7 @@ STELLAR_RPC_URL=https://horizon-testnet.stellar.org   # testnet backup
 # STELLAR_RPC_URL=https://horizon.stellar.org          # mainnet backup
 
 # Restart api-server to pick up new RPC URL
-kubectl -n quorumproof rollout restart deployment/quorumproof-api-server
+kubectl -n trustora rollout restart deployment/trustora-api-server
 ```
 
 **Validation:**
@@ -196,12 +196,12 @@ ls -lth backups/
 NEW_SECRET=$(openssl rand -base64 48)
 
 # Update the Kubernetes secret
-kubectl -n quorumproof create secret generic quorumproof-api-server-env \
+kubectl -n trustora create secret generic trustora-api-server-env \
   --from-literal=JWT_SECRET="${NEW_SECRET}" \
   --dry-run=client -o yaml | kubectl apply -f -
 
 # Restart pods to pick up new secret
-kubectl -n quorumproof rollout restart deployment/quorumproof-api-server
+kubectl -n trustora rollout restart deployment/trustora-api-server
 ```
 
 After rotation, all existing JWT tokens signed with the old key will be
@@ -227,7 +227,7 @@ curl -sf "http://<API_URL>/api/costs/optimizations?top=10" | jq .
 
 # Emergency: disable non-critical background jobs
 # (set env DISABLE_BACKGROUND_JOBS=true and restart)
-kubectl -n quorumproof set env deployment/quorumproof-api-server \
+kubectl -n trustora set env deployment/trustora-api-server \
   DISABLE_BACKGROUND_JOBS=true
 ```
 

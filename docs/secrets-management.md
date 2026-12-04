@@ -1,7 +1,7 @@
 # Secrets Management
 
 **Issue #1656** — Secrets are hardcoded. This document describes the secrets
-management architecture for QuorumProof: how secrets are stored, rotated, audited,
+management architecture for Trustora: how secrets are stored, rotated, audited,
 and consumed by application services.
 
 ## Problem
@@ -13,7 +13,7 @@ inventory. This is a high-severity security finding.
 
 ## Solution
 
-QuorumProof secrets are managed via **AWS Secrets Manager** using a
+Trustora secrets are managed via **AWS Secrets Manager** using a
 **HashiCorp Vault-compatible path convention**. The architecture supports a
 future migration to a self-hosted Vault cluster with minimal application changes.
 
@@ -24,17 +24,17 @@ future migration to a self-hosted Vault cluster with minimal application changes
 All secrets follow the Vault KV-v2 path structure:
 
 ```
-quorumproof/<environment>/<service>/<key>
+trustora/<environment>/<service>/<key>
 ```
 
 | Path | Contents |
 |------|----------|
-| `quorumproof/<env>/stellar/deploy-key` | Stellar account secret key for contract deployments |
-| `quorumproof/<env>/database/url` | PostgreSQL connection URL |
-| `quorumproof/<env>/api-server/jwt-secret` | HS256 JWT signing secret |
-| `quorumproof/<env>/api-server/webhook-signing-key` | HMAC-SHA256 webhook signing key |
-| `quorumproof/<env>/monitoring/pagerduty-routing-key` | PagerDuty Events API v2 routing key |
-| `quorumproof/<env>/monitoring/slack-webhook-url` | Slack incoming webhook URL |
+| `trustora/<env>/stellar/deploy-key` | Stellar account secret key for contract deployments |
+| `trustora/<env>/database/url` | PostgreSQL connection URL |
+| `trustora/<env>/api-server/jwt-secret` | HS256 JWT signing secret |
+| `trustora/<env>/api-server/webhook-signing-key` | HMAC-SHA256 webhook signing key |
+| `trustora/<env>/monitoring/pagerduty-routing-key` | PagerDuty Events API v2 routing key |
+| `trustora/<env>/monitoring/slack-webhook-url` | Slack incoming webhook URL |
 
 ---
 
@@ -50,18 +50,18 @@ A single script for all secrets operations. Supports both AWS Secrets Manager
 ENVIRONMENT=production ./scripts/secrets_manager.sh check
 
 # Get a secret value
-./scripts/secrets_manager.sh get quorumproof/production/stellar/deploy-key
+./scripts/secrets_manager.sh get trustora/production/stellar/deploy-key
 
 # Set (create or update) a secret
 ./scripts/secrets_manager.sh set \
-  quorumproof/production/api-server/jwt-secret \
+  trustora/production/api-server/jwt-secret \
   "$(openssl rand -hex 32)"
 
 # Trigger immediate rotation
-./scripts/secrets_manager.sh rotate quorumproof/production/database/url
+./scripts/secrets_manager.sh rotate trustora/production/database/url
 
 # List all secrets in an environment
-./scripts/secrets_manager.sh list quorumproof/production
+./scripts/secrets_manager.sh list trustora/production
 
 # View audit log (last 24h)
 ./scripts/secrets_manager.sh audit --since 24h
@@ -104,7 +104,7 @@ Rotation intervals:
 
 ```bash
 # Immediately rotate a specific secret
-./scripts/secrets_manager.sh rotate quorumproof/production/stellar/deploy-key
+./scripts/secrets_manager.sh rotate trustora/production/stellar/deploy-key
 ```
 
 ### Zero-downtime JWT rotation
@@ -116,12 +116,12 @@ and accepts tokens signed with either key during a 15-minute overlap window:
 ```bash
 # 1. Generate new secret and store as next version
 NEW_SECRET=$(openssl rand -hex 32)
-./scripts/secrets_manager.sh set quorumproof/production/api-server/jwt-secret-next "$NEW_SECRET"
+./scripts/secrets_manager.sh set trustora/production/api-server/jwt-secret-next "$NEW_SECRET"
 
 # 2. Deploy the new API server version that reads both keys
 # 3. Wait for old tokens to expire (≥ JWT max TTL)
 # 4. Promote: rename next → current
-./scripts/secrets_manager.sh set quorumproof/production/api-server/jwt-secret "$NEW_SECRET"
+./scripts/secrets_manager.sh set trustora/production/api-server/jwt-secret "$NEW_SECRET"
 ```
 
 ---
@@ -129,7 +129,7 @@ NEW_SECRET=$(openssl rand -hex 32)
 ## Audit Logging
 
 Every secrets operation (`get`, `set`, `rotate`, `list`) is appended as a JSON
-Line to `$AUDIT_LOG_FILE` (default: `/tmp/quorumproof-secrets-audit.log`).
+Line to `$AUDIT_LOG_FILE` (default: `/tmp/trustora-secrets-audit.log`).
 
 ### Log format
 
@@ -137,9 +137,9 @@ Line to `$AUDIT_LOG_FILE` (default: `/tmp/quorumproof-secrets-audit.log`).
 {
   "timestamp": "2026-09-28T08:00:00Z",
   "action": "get",
-  "secret_path": "quorumproof/production/stellar/deploy-key",
+  "secret_path": "trustora/production/stellar/deploy-key",
   "status": "ok",
-  "actor": "arn:aws:iam::123456789012:role/quorumproof-ci",
+  "actor": "arn:aws:iam::123456789012:role/trustora-ci",
   "environment": "production",
   "hostname": "ci-runner-abc123"
 }
@@ -189,25 +189,25 @@ Git).
 apiVersion: external-secrets.io/v1beta1
 kind: ExternalSecret
 metadata:
-  name: quorumproof-api-server-env
-  namespace: quorumproof
+  name: trustora-api-server-env
+  namespace: trustora
 spec:
   refreshInterval: 1h
   secretStoreRef:
     name: aws-secrets-manager
     kind: SecretStore
   target:
-    name: quorumproof-api-server-env
+    name: trustora-api-server-env
   data:
     - secretKey: STELLAR_SECRET_KEY
       remoteRef:
-        key: quorumproof/production/stellar/deploy-key
+        key: trustora/production/stellar/deploy-key
     - secretKey: DATABASE_URL
       remoteRef:
-        key: quorumproof/production/database/url
+        key: trustora/production/database/url
     - secretKey: JWT_SECRET
       remoteRef:
-        key: quorumproof/production/api-server/jwt-secret
+        key: trustora/production/api-server/jwt-secret
 ```
 
 ### CI/CD pipeline injection
@@ -219,7 +219,7 @@ in environment files:
 - name: Inject secrets
   run: |
     STELLAR_KEY=$(aws secretsmanager get-secret-value \
-      --secret-id quorumproof/production/stellar/deploy-key \
+      --secret-id trustora/production/stellar/deploy-key \
       --query SecretString --output text)
     echo "::add-mask::$STELLAR_KEY"
     echo "STELLAR_SECRET_KEY=$STELLAR_KEY" >> "$GITHUB_ENV"
@@ -245,7 +245,7 @@ in environment files:
 ## Migration from Hardcoded Secrets
 
 1. Identify all hardcoded secrets: `grep -r "STELLAR_SECRET\|DATABASE_URL\|JWT_SECRET" .env* scripts/ k8s/`
-2. For each secret, run: `./scripts/secrets_manager.sh set quorumproof/<env>/<service>/<key> "<value>"`
+2. For each secret, run: `./scripts/secrets_manager.sh set trustora/<env>/<service>/<key> "<value>"`
 3. Remove from `.env` files and replace with Secrets Manager lookups.
 4. Update Kubernetes `Secret` manifests to use External Secrets Operator.
 5. Rotate all migrated secrets immediately to invalidate the old values.

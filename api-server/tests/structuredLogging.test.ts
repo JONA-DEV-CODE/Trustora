@@ -8,7 +8,7 @@ import request from 'supertest';
 import http from 'http';
 import { EventEmitter } from 'events';
 
-// Mock logger before any module loads it to avoid unhandled ENOENT on /var/log/quorumproof
+// Mock logger before any module loads it to avoid unhandled ENOENT on /var/log/trustora
 vi.mock('../src/services/logger.js', () => ({
   logger: {
     info: vi.fn(),

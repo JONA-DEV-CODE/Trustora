@@ -3,13 +3,13 @@
 /// at various graph sizes to ensure Soroban budget compliance
 #[cfg(test)]
 mod intersection_benchmarks {
-    use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use trustora::{TrustoraContract, TrustoraContractClient};
     use soroban_sdk::{vec, Address, Env};
 
-    fn setup(env: &Env) -> QuorumProofContractClient<'_> {
+    fn setup(env: &Env) -> TrustoraContractClient<'_> {
         env.mock_all_auths_allowing_non_root_auth();
-        let id = env.register_contract(None, QuorumProofContract);
-        let client = QuorumProofContractClient::new(env, &id);
+        let id = env.register_contract(None, TrustoraContract);
+        let client = TrustoraContractClient::new(env, &id);
         let admin = Address::generate(env);
         client.initialize(&admin);
         client
@@ -17,7 +17,7 @@ mod intersection_benchmarks {
 
     fn build_flat_slices(
         env: &Env,
-        client: &QuorumProofContractClient,
+        client: &TrustoraContractClient,
         count: usize,
         nodes_per_slice: usize,
     ) -> Vec<u64> {

@@ -6,25 +6,25 @@ This document defines the **formal invariant set** that every contract migration
 
 > **Monitoring**: The **[Backup, DR & Migration dashboard](../monitoring/grafana/dashboards/backup-and-migration.json)**
 > (`monitoring/grafana/dashboards/backup-and-migration.json`) surfaces the metrics that reflect migration
-> health in real time: `quorumproof_migration_status`, `quorumproof_migration_cursor`,
-> `quorumproof_migration_last_progress_timestamp`, and `quorumproof_state_version` cardinality.
+> health in real time: `trustora_migration_status`, `trustora_migration_cursor`,
+> `trustora_migration_last_progress_timestamp`, and `trustora_state_version` cardinality.
 > Use it as a live view while verifying the invariants below during a migration run.
 
 ## Invariant Definitions
 
 ### I1 — No Orphaned SBT-to-Credential References
 
-Every `SoulboundToken` in `sbt_registry` must reference an existing, un-revoked `Credential` in `quorum_proof`.
+Every `SoulboundToken` in `sbt_registry` must reference an existing, un-revoked `Credential` in `trustora`.
 
 ```rust
 ∀ token_id ∈ sbt_registry.Tokens:
-    ∃ credential ∈ quorum_proof.Credentials
+    ∃ credential ∈ trustora.Credentials
     where credential.id == token.credential_id
 ```
 
-**Check**: Enumerate all SBTs via `sbt_registry.sbt_count()` + `sbt_registry.owner_of()`. For each, call `quorum_proof.credential_exists(token.credential_id)`.
+**Check**: Enumerate all SBTs via `sbt_registry.sbt_count()` + `sbt_registry.owner_of()`. For each, call `trustora.credential_exists(token.credential_id)`.
 
-**Rationale**: The cross-contract call map (`docs/architecture.md`) shows `sbt_registry` calls `quorum_proof.get_credential` during mint. An upgrade that renumbers credential IDs or drops credentials without updating SBTs produces unreachable SBTs — tokens that can never be verified.
+**Rationale**: The cross-contract call map (`docs/architecture.md`) shows `sbt_registry` calls `trustora.get_credential` during mint. An upgrade that renumbers credential IDs or drops credentials without updating SBTs produces unreachable SBTs — tokens that can never be verified.
 
 ---
 
@@ -37,7 +37,7 @@ For every `QuorumSlice`, the on-chain weight cache `DataKey2::SliceTotalWeight(s
     stored_total_weight(slice_id) == Σ weights[0..n]
 ```
 
-**Check**: Read each slice via `quorum_proof.get_slice(id)`, sum `weights`, compare to the pre-migration value (captured before migration). After migration, re-read each slice and confirm the sum equals the pre-migration sum.
+**Check**: Read each slice via `trustora.get_slice(id)`, sum `weights`, compare to the pre-migration value (captured before migration). After migration, re-read each slice and confirm the sum equals the pre-migration sum.
 
 **Rationale**: A migration that accidentally drops or resets the `SliceTotalWeight` cache breaks any code that relies on it (e.g., threshold enforcement, weight-based voting). The observable invariant is that the weights remain correct; the cache is an implementation detail.
 
@@ -82,14 +82,14 @@ For every credential that existed before migration, after migration:
 
 ### I5 — Cross-Contract Credential Cache Consistency
 
-`sbt_registry` may cache credential revocation status per `CredentialCache(credential_id)`. After migration, every cache entry must match `quorum_proof.is_revoked(credential_id)`.
+`sbt_registry` may cache credential revocation status per `CredentialCache(credential_id)`. After migration, every cache entry must match `trustora.is_revoked(credential_id)`.
 
 ```rust
 ∀ (credential_id, cached_revoked) ∈ sbt_registry.CredentialCache:
-    cached_revoked == quorum_proof.is_revoked(credential_id)
+    cached_revoked == trustora.is_revoked(credential_id)
 ```
 
-**Check**: For each credential referenced by an SBT, compare the cached value against the live revocation state in `quorum_proof`.
+**Check**: For each credential referenced by an SBT, compare the cached value against the live revocation state in `trustora`.
 
 **Rationale**: A stale cache can allow minting SBTs against newly revoked credentials, or falsely prevent minting against reinstated ones.
 
@@ -117,7 +117,7 @@ If the contract was paused before migration began, it must remain paused after m
 paused_after == paused_before
 ```
 
-**Check**: `quorum_proof.is_paused()` returns same value before and after migration.
+**Check**: `trustora.is_paused()` returns same value before and after migration.
 
 **Rationale**: An unexpected state change could allow operations during a maintenance window or block operations after a routine upgrade.
 
@@ -131,7 +131,7 @@ The `StateVersion` stored at `DataKey::StateVersion` must never regress across a
 state_version_after >= state_version_before
 ```
 
-**Check**: `quorum_proof.get_state_version()`.
+**Check**: `trustora.get_state_version()`.
 
 **Rationale**: Version regressions indicate a migration was applied out of order or a rollback happened incorrectly, which can confuse lazy-migration logic that checks the current version.
 
@@ -142,20 +142,20 @@ state_version_after >= state_version_before
 | ID | Invariant | Scope | Enforced by |
 |---|---|---|---|
 | I1 | No orphaned SBT-to-credential references | Cross-contract | Migration harness |
-| I2 | Slice weight cache matches live weights | quorum_proof | Migration harness |
-| I3 | No ID collisions post-migration | quorum_proof + sbt_registry | Migration harness |
-| I4 | Revocation/expiry state preserved | quorum_proof | Migration harness |
-| I5 | Cross-contract credential cache consistent | quorum_proof ↔ sbt_registry | Migration harness |
-| I6 | Admin identity preserved | quorum_proof | Migration harness |
-| I7 | Paused state preserved | quorum_proof | Migration harness |
-| I8 | StateVersion monotonically non-decreasing | quorum_proof | Migration harness |
+| I2 | Slice weight cache matches live weights | trustora | Migration harness |
+| I3 | No ID collisions post-migration | trustora + sbt_registry | Migration harness |
+| I4 | Revocation/expiry state preserved | trustora | Migration harness |
+| I5 | Cross-contract credential cache consistent | trustora ↔ sbt_registry | Migration harness |
+| I6 | Admin identity preserved | trustora | Migration harness |
+| I7 | Paused state preserved | trustora | Migration harness |
+| I8 | StateVersion monotonically non-decreasing | trustora | Migration harness |
 
 ## What the Harness Guarantees
 
 The migration verification harness (see `contracts/integration_tests/src/migration_verification.rs`) guarantees:
 
 1. **Before/after semantic equivalence**: All observable contract state captured through the public API is preserved across a migration.
-2. **Cross-contract reference integrity**: No orphaned links exist between `sbt_registry` and `quorum_proof` after migration.
+2. **Cross-contract reference integrity**: No orphaned links exist between `sbt_registry` and `trustora` after migration.
 3. **Cache/state consistency**: Cached values have not drifted from their source-of-truth values.
 4. **Administrative continuity**: The contract remains controllable by the original admin.
 

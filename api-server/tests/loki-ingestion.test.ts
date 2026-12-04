@@ -13,8 +13,8 @@
  * 6. Log entry timestamp is ISO-8601 and parseable by Loki              [unit]
  * 7. Grafana datasource declares uid="loki"                             [config]
  * 8. Contract Logs dashboard panel targets the Loki datasource           [config]
- * 9. docker-compose.yml mounts quorumproof-logs into api-server          [config]
- * 10. promtail mounts quorumproof-logs and scrapes /var/log/quorumproof  [config]
+ * 9. docker-compose.yml mounts trustora-logs into api-server          [config]
+ * 10. promtail mounts trustora-logs and scrapes /var/log/trustora  [config]
  * 11. promtail.yml job label matches the Grafana LogQL query             [config]
  * 12. E2E: running compose stack produces ≥1 Loki ingested line (opt-in) [e2e]
  * ──────────────────────────────────────────────────────────────────────────────
@@ -99,7 +99,7 @@ describe('Logger — file output', () => {
     expect(entry).toBeTruthy();
     expect(entry).toHaveProperty('level');
     expect(entry).toHaveProperty('time');
-    expect(entry).toHaveProperty('service', 'quorumproof-api');
+    expect(entry).toHaveProperty('service', 'trustora-api');
     expect(entry).toHaveProperty('module', 'auth');
     expect(entry).toHaveProperty('userId', 'u-999');
   });
@@ -200,7 +200,7 @@ describe('Grafana datasource configuration', () => {
     expect(content).toMatch(/uid:\s*loki/);
   });
 
-  it('8. Contract Logs dashboard panel targets datasource uid="loki" and queries job="quorumproof-api"', () => {
+  it('8. Contract Logs dashboard panel targets datasource uid="loki" and queries job="trustora-api"', () => {
     const dashboard = JSON.parse(
       readProjectFile('monitoring/grafana/dashboards/contract-health.json'),
     ) as {
@@ -214,29 +214,29 @@ describe('Grafana datasource configuration', () => {
     const logsPanel = dashboard.panels?.find((p) => p.title === 'Contract Logs');
     expect(logsPanel, 'Contract Logs panel should exist in contract-health.json').toBeTruthy();
     expect(logsPanel?.datasource?.uid).toBe('loki');
-    expect(logsPanel?.targets?.[0]?.expr).toContain('quorumproof-api');
+    expect(logsPanel?.targets?.[0]?.expr).toContain('trustora-api');
   });
 });
 
 describe('docker-compose.yml log volume configuration', () => {
-  it('9. api-server service mounts quorumproof-logs volume at /var/log/quorumproof', () => {
+  it('9. api-server service mounts trustora-logs volume at /var/log/trustora', () => {
     const content = readProjectFile('monitoring/docker-compose.yml');
     expect(content).toContain('api-server:');
-    expect(content).toContain('quorumproof-logs');
-    expect(content).toContain('/var/log/quorumproof');
+    expect(content).toContain('trustora-logs');
+    expect(content).toContain('/var/log/trustora');
   });
 
-  it('10. promtail service also mounts the quorumproof-logs volume (≥3 references)', () => {
+  it('10. promtail service also mounts the trustora-logs volume (≥3 references)', () => {
     const content = readProjectFile('monitoring/docker-compose.yml');
     // api-server mount, promtail mount, and volumes: top-level declaration
-    const count = (content.match(/quorumproof-logs/g) ?? []).length;
+    const count = (content.match(/trustora-logs/g) ?? []).length;
     expect(count).toBeGreaterThanOrEqual(3);
   });
 
-  it('11. promtail.yml scrapes /var/log/quorumproof/*.log with label job=quorumproof-api', () => {
+  it('11. promtail.yml scrapes /var/log/trustora/*.log with label job=trustora-api', () => {
     const content = readProjectFile('monitoring/loki/promtail.yml');
-    expect(content).toContain('/var/log/quorumproof/*.log');
-    expect(content).toMatch(/job:\s*quorumproof-api/);
+    expect(content).toContain('/var/log/trustora/*.log');
+    expect(content).toMatch(/job:\s*trustora-api/);
   });
 });
 
@@ -289,21 +289,21 @@ describe.skipIf(!RUN_COMPOSE_E2E)(
         const probe = await fetch(`${API_URL}/health`);
         expect(probe.status).toBeLessThan(600);
 
-        const result = await waitForLoki('{job="quorumproof-api"}', TIMEOUT_MS);
+        const result = await waitForLoki('{job="trustora-api"}', TIMEOUT_MS);
         expect(result.length).toBeGreaterThan(0);
         expect(result[0].values.length).toBeGreaterThan(0);
 
         const rawLine = result[0].values[result[0].values.length - 1][1];
         const parsed = JSON.parse(rawLine) as Record<string, unknown>;
-        expect(parsed).toHaveProperty('service', 'quorumproof-api');
+        expect(parsed).toHaveProperty('service', 'trustora-api');
       },
       TIMEOUT_MS + 10_000,
     );
 
     it(
-      '12b. {job="quorumproof-api"} LogQL query returns results (Contract Logs panel is non-empty)',
+      '12b. {job="trustora-api"} LogQL query returns results (Contract Logs panel is non-empty)',
       async () => {
-        const result = await waitForLoki('{job="quorumproof-api"}', TIMEOUT_MS);
+        const result = await waitForLoki('{job="trustora-api"}', TIMEOUT_MS);
         expect(result.length).toBeGreaterThan(0);
         const lastValue = result[0].values[result[0].values.length - 1][1];
         const parsed = JSON.parse(lastValue) as Record<string, unknown>;

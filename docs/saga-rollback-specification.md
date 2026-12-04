@@ -2,8 +2,8 @@
 
 ## Overview
 
-QuorumProof uses a 3-phase saga pattern for cross-contract operations:
-1. **Phase 1 (quorum_proof):** Credential state update
+Trustora uses a 3-phase saga pattern for cross-contract operations:
+1. **Phase 1 (trustora):** Credential state update
 2. **Phase 2 (sbt_registry):** SBT minting/state change
 3. **Phase 3 (zk_verifier):** Proof verification/caching
 
@@ -37,7 +37,7 @@ If automatic rollback fails to trigger (e.g., event listener crash), an operator
 
 ```bash
 soroban contract invoke \
-  --id <QUORUM_PROOF_CONTRACT_ID> \
+  --id <TRUSTORA_CONTRACT_ID> \
   initiate_rollback \
   --admin <ADMIN_ADDRESS> \
   --txn_id <STUCK_TRANSACTION_ID>
@@ -47,7 +47,7 @@ soroban contract invoke \
 
 **Observable state after manual rollback:**
 - Phase 2 state in sbt_registry is reverted (SBT minting is undone if it was applied).
-- Phase 1 state in quorum_proof is reverted (credential state is restored).
+- Phase 1 state in trustora is reverted (credential state is restored).
 - Transaction status is set to `RolledBack`.
 
 ---
@@ -64,7 +64,7 @@ Phase 1 (FAIL) → No phases proceed
                   Transaction remains Initialized
 ```
 
-**Observable state:** quorum_proof, sbt_registry, and zk_verifier are all unchanged.
+**Observable state:** trustora, sbt_registry, and zk_verifier are all unchanged.
 
 **Recovery:** Retry the saga with corrected operation parameters.
 
@@ -81,7 +81,7 @@ Phase 1 (DONE) → Phase 2 (FAIL)
 ```
 
 **Observable state after rollback:**
-- quorum_proof: Credential state is restored to pre-Phase1.
+- trustora: Credential state is restored to pre-Phase1.
 - sbt_registry: No SBT was minted (Phase 2 failed before state was committed).
 - zk_verifier: No change (Phase 3 never started).
 
@@ -95,13 +95,13 @@ Phase 1 (DONE) → Phase 2 (DONE) → Phase 3 (FAIL)
                          initiate_rollback() [automatic]
                                        ↓
                     Revert Phase 2 (sbt_registry) (DONE)
-                    Revert Phase 1 (quorum_proof) (DONE)
+                    Revert Phase 1 (trustora) (DONE)
                                        ↓
                                    RolledBack
 ```
 
 **Observable state after rollback:**
-- quorum_proof: Credential is reverted.
+- trustora: Credential is reverted.
 - sbt_registry: SBT minting is undone; SBT record is deleted.
 - zk_verifier: No cache entry is written (Phase 3 failed before verification result was cached).
 
@@ -127,7 +127,7 @@ Phase 3 (FAIL) → initiate_rollback() [automatic]
 - Transaction is in `RollingBack` state.
 - Phase 1 has been reverted.
 - Phase 2 revert was not applied.
-- **Partial rollback:** quorum_proof is consistent, but sbt_registry still holds the minted SBT.
+- **Partial rollback:** trustora is consistent, but sbt_registry still holds the minted SBT.
 
 **Detection:** Monitor transactions in `RollingBack` state for longer than a configured TTL (e.g., 24 hours).
 
@@ -135,7 +135,7 @@ Phase 3 (FAIL) → initiate_rollback() [automatic]
 ```bash
 # Operator calls complete_rollback after the network issue is resolved
 soroban contract invoke \
-  --id <QUORUM_PROOF_CONTRACT_ID> \
+  --id <TRUSTORA_CONTRACT_ID> \
   complete_rollback \
   --admin <ADMIN_ADDRESS> \
   --txn_id <STUCK_TRANSACTION_ID>
@@ -180,7 +180,7 @@ pub fn initiate_rollback(env: &Env, admin: &Address, txn_id: u64) {
 
 After any rollback, the following invariants must hold:
 
-### 4.1 Credential Consistency (quorum_proof)
+### 4.1 Credential Consistency (trustora)
 
 ```rust
 // Before saga:
@@ -265,11 +265,11 @@ fn test_double_rollback_panic() {
 Use Soroban's testutils to mock all three contracts in a single test environment:
 
 ```rust
-fn setup_saga_test() -> (QuorumProofClient, SbtRegistryClient, ZkVerifierClient, Env) {
+fn setup_saga_test() -> (TrustoraClient, SbtRegistryClient, ZkVerifierClient, Env) {
     let env = Env::default();
     env.mock_all_auths();
     
-    let qp_contract = /* register quorum_proof contract */;
+    let qp_contract = /* register trustora contract */;
     let registry_contract = /* register sbt_registry contract */;
     let zk_contract = /* register zk_verifier contract */;
     
@@ -287,7 +287,7 @@ Operators can query the state of any saga transaction:
 
 ```bash
 soroban contract invoke \
-  --id <QUORUM_PROOF_CONTRACT_ID> \
+  --id <TRUSTORA_CONTRACT_ID> \
   get_transaction \
   --txn_id <ID>
 ```
@@ -325,6 +325,6 @@ Operators can monitor these events to detect failures in real-time.
 
 ## Related Documentation
 
-- [Atomic Operations Implementation](../contracts/quorum_proof/src/atomic_operations.rs)
+- [Atomic Operations Implementation](../contracts/trustora/src/atomic_operations.rs)
 - [Disaster Recovery Procedures](./disaster-recovery.md)
 - [Threat Model & Security Analysis](./threat-model.md)

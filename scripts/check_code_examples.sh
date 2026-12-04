@@ -35,7 +35,7 @@ PY
   sleep 0.1
 done
 
-export QP_API_URL="http://127.0.0.1:$PORT"
+export TRUSTORA_API_URL="http://127.0.0.1:$PORT"
 FAILED=0
 
 run_example() {

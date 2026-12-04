@@ -35,7 +35,7 @@ limits_config:
   # it. See docs/log-retention-policy.md.
   retention_stream:
     # Debug logs are high-volume and low-value after triage.
-    - selector: '{job="quorumproof-api", level="debug"}'
+    - selector: '{job="trustora-api", level="debug"}'
       priority: 1
       period: 168h # 7 days
     # Host syslog.
@@ -43,10 +43,10 @@ limits_config:
       priority: 1
       period: 336h # 14 days
     # Errors and audit/security events stay hot longer for investigations.
-    - selector: '{job="quorumproof-api", level=~"error|fatal"}'
+    - selector: '{job="trustora-api", level=~"error|fatal"}'
       priority: 2
       period: 2160h # 90 days
-    - selector: '{job="quorumproof-api", audit="true"}'
+    - selector: '{job="trustora-api", audit="true"}'
       priority: 3
       period: 2160h # 90 days
 

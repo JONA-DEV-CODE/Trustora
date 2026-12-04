@@ -1,6 +1,6 @@
 # k8s/canary/deployment-canary.yaml — Issue #1654: Canary Deployments.
 #
-# Canary Deployment for the QuorumProof API server.
+# Canary Deployment for the Trustora API server.
 #
 # This manifest creates a small "canary" replica set that runs alongside the
 # stable deployment. Traffic is split by replica count ratio:
@@ -10,7 +10,7 @@
 # For a 10% canary: 1 canary + 9 stable = ~10% of traffic to canary.
 # For a 25% canary: 1 canary + 3 stable = ~25% of traffic to canary.
 #
-# The single Service in service-canary.yaml selects `app: quorumproof-api-server`
+# The single Service in service-canary.yaml selects `app: trustora-api-server`
 # (without a `track` label), so kube-proxy distributes traffic across all
 # matching pods (both stable and canary) weighted by replica count.
 #
@@ -20,20 +20,20 @@
 #   3. Promote: scale stable to new image + delete canary (scripts/canary_k8s.sh --promote)
 #
 # Rollback path:
-#   kubectl delete deployment quorumproof-api-server-canary -n quorumproof
+#   kubectl delete deployment trustora-api-server-canary -n trustora
 #   # Stable deployment continues serving 100% of traffic
 
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: quorumproof-api-server-canary
-  namespace: quorumproof
+  name: trustora-api-server-canary
+  namespace: trustora
   labels:
-    app: quorumproof-api-server
+    app: trustora-api-server
     track: canary
-    app.kubernetes.io/name: quorumproof-api-server
+    app.kubernetes.io/name: trustora-api-server
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/version: canary
   annotations:
     deployment.kubernetes.io/canary: "true"
@@ -44,7 +44,7 @@ spec:
   replicas: 1
   selector:
     matchLabels:
-      app: quorumproof-api-server
+      app: trustora-api-server
       track: canary
   strategy:
     type: RollingUpdate
@@ -54,18 +54,18 @@ spec:
   template:
     metadata:
       labels:
-        app: quorumproof-api-server
+        app: trustora-api-server
         track: canary
-        app.kubernetes.io/name: quorumproof-api-server
+        app.kubernetes.io/name: trustora-api-server
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: quorumproof
+        app.kubernetes.io/part-of: trustora
         app.kubernetes.io/version: canary
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/path: "/metrics/events"
         prometheus.io/port: "3001"
         # Canary label surfaces in Prometheus for per-track error rate queries:
-        #   rate(quorumproof_api_errors_total{track="canary"}[1m])
+        #   rate(trustora_api_errors_total{track="canary"}[1m])
         deployment.kubernetes.io/track: "canary"
     spec:
       terminationGracePeriodSeconds: 30
@@ -73,7 +73,7 @@ spec:
         - name: api-server
           # Replace with the canary image tag before applying.
           # scripts/canary_k8s.sh sets this via `kubectl set image`.
-          image: quorumproof/api-server:canary
+          image: trustora/api-server:canary
           imagePullPolicy: Always
           ports:
             - name: http
@@ -87,12 +87,12 @@ spec:
             - name: LOG_LEVEL
               value: info
             - name: LOG_FILE
-              value: /var/log/quorumproof/api.log
+              value: /var/log/trustora/api.log
             - name: DEPLOYMENT_TRACK
               value: canary
           envFrom:
             - secretRef:
-                name: quorumproof-api-server-env
+                name: trustora-api-server-env
           lifecycle:
             preStop:
               exec:
@@ -126,7 +126,7 @@ spec:
               memory: "512Mi"
           volumeMounts:
             - name: log-dir
-              mountPath: /var/log/quorumproof
+              mountPath: /var/log/trustora
       volumes:
         - name: log-dir
           emptyDir: {}

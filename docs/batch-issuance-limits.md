@@ -8,7 +8,7 @@ instead of reverting.
 ## Hard contract-enforced ceiling
 
 Every batch-issuance entry point validates the batch length against
-`MAX_BATCH_SIZE` (50, `contracts/quorum_proof/src/lib.rs`) before doing any
+`MAX_BATCH_SIZE` (50, `contracts/trustora/src/lib.rs`) before doing any
 issuance work:
 
 ```rust

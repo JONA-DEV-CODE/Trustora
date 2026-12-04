@@ -163,7 +163,7 @@ echo "=== test_secrets_manager.sh ==="
 # ── Test 1: get retrieves a secret and writes an audit-log entry ─────────────
 aws_dir=$(make_aws_stub "t1")
 STUB_SECRET_VALUE="my-jwt-secret" STUB_SECRET_EXISTS=1 \
-  run_secrets "t1" "$aws_dir" get "quorumproof/staging/api-server/jwt-secret"
+  run_secrets "t1" "$aws_dir" get "trustora/staging/api-server/jwt-secret"
 t1_exit=$?
 assert_exit "get exits 0 when secret exists" "0" "$t1_exit"
 assert_contains \
@@ -178,7 +178,7 @@ assert_contains \
 # ── Test 2: get exits non-zero when secret does not exist ─────────────────────
 aws_dir=$(make_aws_stub "t2")
 STUB_SECRET_EXISTS=0 \
-  run_secrets "t2" "$aws_dir" get "quorumproof/staging/api-server/jwt-secret"
+  run_secrets "t2" "$aws_dir" get "trustora/staging/api-server/jwt-secret"
 t2_exit=$?
 assert_exit "get exits non-zero for a missing secret" "1" "$t2_exit"
 assert_contains \
@@ -190,7 +190,7 @@ assert_contains \
 aws_dir=$(make_aws_stub "t3")
 STUB_SECRET_EXISTS=1 \
   run_secrets "t3" "$aws_dir" set \
-    "quorumproof/staging/api-server/jwt-secret" \
+    "trustora/staging/api-server/jwt-secret" \
     "TOP_SECRET_VALUE_XYZ"
 t3_exit=$?
 assert_exit "set exits 0" "0" "$t3_exit"
@@ -207,7 +207,7 @@ assert_not_contains \
 aws_dir=$(make_aws_stub "t4")
 STUB_ROTATE_FAIL=0 \
   run_secrets "t4" "$aws_dir" rotate \
-    "quorumproof/staging/stellar/deploy-key"
+    "trustora/staging/stellar/deploy-key"
 t4_exit=$?
 assert_exit "rotate exits 0 on success" "0" "$t4_exit"
 assert_contains \
@@ -221,25 +221,25 @@ assert_contains \
 
 # ── Test 5: list outputs secret names ─────────────────────────────────────────
 aws_dir=$(make_aws_stub "t5")
-STUB_LIST_NAMES="quorumproof/staging/stellar/deploy-key
-quorumproof/staging/database/url" \
-  run_secrets "t5" "$aws_dir" list "quorumproof/staging"
+STUB_LIST_NAMES="trustora/staging/stellar/deploy-key
+trustora/staging/database/url" \
+  run_secrets "t5" "$aws_dir" list "trustora/staging"
 t5_exit=$?
 assert_exit "list exits 0" "0" "$t5_exit"
 assert_contains \
   "list output includes first secret name" \
-  "quorumproof/staging/stellar/deploy-key" \
+  "trustora/staging/stellar/deploy-key" \
   "$(get_stdout t5)"
 assert_contains \
   "list output includes second secret name" \
-  "quorumproof/staging/database/url" \
+  "trustora/staging/database/url" \
   "$(get_stdout t5)"
 
 # ── Test 6: audit prints the log in tabular form ──────────────────────────────
 # Seed the audit log by running a get, then run audit.
 aws_dir=$(make_aws_stub "t6")
 STUB_SECRET_VALUE="val" STUB_SECRET_EXISTS=1 \
-  run_secrets "t6" "$aws_dir" get "quorumproof/staging/api-server/jwt-secret"
+  run_secrets "t6" "$aws_dir" get "trustora/staging/api-server/jwt-secret"
 # Now run audit against the same log file
 audit_log="$WORK_DIR/audit_t6.log"
 (
@@ -287,7 +287,7 @@ assert_contains \
 aws_dir=$(make_aws_stub "t9")
 STUB_SECRET_EXISTS=1 \
   run_secrets "t9" "$aws_dir" set \
-    "quorumproof/staging/api-server/webhook-signing-key" \
+    "trustora/staging/api-server/webhook-signing-key" \
     "SENTINEL_SECRET_DO_NOT_LOG"
 audit_content=$(get_audit t9)
 assert_not_contains \
@@ -304,7 +304,7 @@ assert_not_contains \
 aws_dir=$(make_aws_stub "t10")
 STUB_ROTATE_FAIL=1 \
   run_secrets "t10" "$aws_dir" rotate \
-    "quorumproof/staging/stellar/deploy-key"
+    "trustora/staging/stellar/deploy-key"
 t10_exit=$?
 assert_exit "rotate failure exits non-zero" "1" "$t10_exit"
 assert_contains \

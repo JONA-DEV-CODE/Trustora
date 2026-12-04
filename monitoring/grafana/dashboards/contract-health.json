@@ -10,7 +10,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_contract_paused",
+          "expr": "trustora_contract_paused",
           "legendFormat": "paused"
         }
       ],
@@ -46,7 +46,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "up{job=\"quorumproof-exporter\"}",
+          "expr": "up{job=\"trustora-exporter\"}",
           "legendFormat": "up"
         }
       ],
@@ -82,7 +82,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "rate(quorumproof_api_errors_total[5m])",
+          "expr": "rate(trustora_api_errors_total[5m])",
           "legendFormat": "errors/s"
         }
       ],
@@ -120,7 +120,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_active_slices_total",
+          "expr": "trustora_active_slices_total",
           "legendFormat": "slices"
         }
       ],
@@ -137,7 +137,7 @@
       "type": "table",
       "targets": [
         {
-          "expr": "sum by (error_code) (increase(quorumproof_api_errors_total[1h]))",
+          "expr": "sum by (error_code) (increase(trustora_api_errors_total[1h]))",
           "legendFormat": "{{error_code}}",
           "instant": true
         }
@@ -155,7 +155,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(quorumproof_api_errors_total[5m])",
+          "expr": "rate(trustora_api_errors_total[5m])",
           "legendFormat": "errors/s"
         }
       ],
@@ -176,7 +176,7 @@
       },
       "targets": [
         {
-          "expr": "{job=\"quorumproof-api\"}",
+          "expr": "{job=\"trustora-api\"}",
           "legendFormat": ""
         }
       ],
@@ -193,7 +193,7 @@
       "type": "gauge",
       "targets": [
         {
-          "expr": "quorumproof_migration_progress_ratio",
+          "expr": "trustora_migration_progress_ratio",
           "legendFormat": "job {{migration_id}}"
         }
       ],
@@ -230,31 +230,31 @@
       "description": "One row per configured migration_id (MIGRATION_JOB_IDS). status: 0=InProgress, 1=Completed.",
       "targets": [
         {
-          "expr": "quorumproof_migration_status",
+          "expr": "trustora_migration_status",
           "legendFormat": "status",
           "instant": true,
           "format": "table"
         },
         {
-          "expr": "quorumproof_migration_cursor",
+          "expr": "trustora_migration_cursor",
           "legendFormat": "cursor",
           "instant": true,
           "format": "table"
         },
         {
-          "expr": "quorumproof_migration_total_items",
+          "expr": "trustora_migration_total_items",
           "legendFormat": "total_items",
           "instant": true,
           "format": "table"
         },
         {
-          "expr": "quorumproof_migration_migrated_total",
+          "expr": "trustora_migration_migrated_total",
           "legendFormat": "migrated",
           "instant": true,
           "format": "table"
         },
         {
-          "expr": "quorumproof_migration_skipped_total",
+          "expr": "trustora_migration_skipped_total",
           "legendFormat": "skipped",
           "instant": true,
           "format": "table"
@@ -274,11 +274,11 @@
       "description": "Cursor should advance monotonically while a job is InProgress; a flat line for an extended period indicates a stalled orchestrator (see MigrationStalled alert).",
       "targets": [
         {
-          "expr": "quorumproof_migration_cursor",
+          "expr": "trustora_migration_cursor",
           "legendFormat": "job {{migration_id}} cursor"
         },
         {
-          "expr": "quorumproof_migration_total_items",
+          "expr": "trustora_migration_total_items",
           "legendFormat": "job {{migration_id}} total_items"
         }
       ],
@@ -296,7 +296,7 @@
       "description": "credentials_issued_total - credentials_revoked_total, from get_state_metrics().",
       "targets": [
         {
-          "expr": "quorumproof_credentials_active_total",
+          "expr": "trustora_credentials_active_total",
           "legendFormat": "active"
         }
       ],
@@ -313,7 +313,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_credentials_revoked_snapshot_total",
+          "expr": "trustora_credentials_revoked_snapshot_total",
           "legendFormat": "revoked"
         }
       ],
@@ -331,7 +331,7 @@
       "description": "Coarse proxy for on-chain storage growth (sum of credential/slice/DID counters). Track the slope, not the absolute value — see docs/operator-health-metrics.md.",
       "targets": [
         {
-          "expr": "quorumproof_storage_entries_estimate",
+          "expr": "trustora_storage_entries_estimate",
           "legendFormat": "storage entries"
         }
       ],
@@ -349,7 +349,7 @@
       "description": "Should be a single flat value across all exporter instances; a step change marks an upgrade/migration boundary.",
       "targets": [
         {
-          "expr": "quorumproof_state_version",
+          "expr": "trustora_state_version",
           "legendFormat": "version"
         }
       ],

@@ -1,6 +1,6 @@
-# Mutation Testing for QuorumProof Contracts
+# Mutation Testing for Trustora Contracts
 
-This document describes the mutation testing setup and strategy for the QuorumProof smart contracts (Issue #1246).
+This document describes the mutation testing setup and strategy for the Trustora smart contracts (Issue #1246).
 
 ## Overview
 
@@ -43,7 +43,7 @@ Configuration lives in `cargo-mutants.toml` at the project root. Key settings:
 
 | Setting | Purpose |
 |---------|---------|
-| `packages` | Crates to mutate (`quorum_proof`, `sbt_registry`, `zk_verifier`) |
+| `packages` | Crates to mutate (`trustora`, `sbt_registry`, `zk_verifier`) |
 | `exclude_globs` | Files to skip (test snapshots, build artifacts) |
 | `exclude_patterns` | Code patterns to skip (mock implementations) |
 | `timeout_multiplier` | Per-mutant timeout (2.0x normal test time) |
@@ -54,7 +54,7 @@ Configuration lives in `cargo-mutants.toml` at the project root. Key settings:
 ### Basic Run
 
 ```bash
-cd /workspaces/QuorumProof
+cd /workspaces/Trustora
 cargo mutants
 ```
 
@@ -92,7 +92,7 @@ Useful for debugging why a specific mutant survived.
 
 ```
 Running mutation tests
-  Mutation testing in /workspaces/QuorumProof
+  Mutation testing in /workspaces/Trustora
   Finished: 15 mutants/3 scenarios, killed 14, missed 1, timeouts 0, unviable 0
   Mutation score: 93.3%
 ```

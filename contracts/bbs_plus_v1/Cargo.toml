@@ -5,7 +5,7 @@ edition = "2021"
 
 [lib]
 # rlib only: this is a support library other Soroban contract crates import,
-# not a contract deployed on its own -- unlike quorum_proof/sbt_registry/
+# not a contract deployed on its own -- unlike trustora/sbt_registry/
 # zk_verifier (which correctly declare cdylib, since *they* compile to the
 # final wasm binary), a cdylib crate-type here forces every build of this
 # crate to need a `#[global_allocator]`/`#[panic_handler]` on its own even

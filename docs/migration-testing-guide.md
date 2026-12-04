@@ -35,7 +35,7 @@ migration step or is reverted. Details:
 | Migration | Tests | Run |
 |---|---|---|
 | Contract WASM upgrade | `contracts/integration_tests/src/upgrade_simulation.rs`, `upgrade_safety.rs`, `contract_upgrade_testing.rs` | `cargo test -p integration_tests upgrade` |
-| State / schema migrations | Unit tests in `contracts/quorum_proof/src/migration_v2.rs`; invariants in [migration-invariants.md](./migration-invariants.md) | `cargo test -p quorum_proof migration` |
+| State / schema migrations | Unit tests in `contracts/trustora/src/migration_v2.rs`; invariants in [migration-invariants.md](./migration-invariants.md) | `cargo test -p trustora migration` |
 | Database migrations | `db-migrations` workflow: up → rollback → up against real Postgres | `.github/workflows/db-migrations.yml` |
 | API v1 → v2 | Contract tests and snapshots for both versions | `cd api-server && npm test` |
 

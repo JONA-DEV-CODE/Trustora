@@ -3,7 +3,7 @@
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::{testutils::Address as _, Address, Bytes, Env, Vec};
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+use trustora::{TrustoraContract, TrustoraContractClient};
 use std::time::Instant;
 
 /// Load testing for batch credential issuance operations
@@ -51,8 +51,8 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register_contract(None, QuorumProofContract);
-    let client = QuorumProofContractClient::new(&env, &contract_id);
+    let contract_id = env.register_contract(None, TrustoraContract);
+    let client = TrustoraContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
     
     // Initialize contract
@@ -87,7 +87,7 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
 });
 
 /// Test standard batch issuance with performance measurement
-fn test_standard_batch(env: &Env, client: &QuorumProofContractClient, input: &BatchOperationsFuzzInput) {
+fn test_standard_batch(env: &Env, client: &TrustoraContractClient, input: &BatchOperationsFuzzInput) {
     let issuer = Address::generate(&env);
     let batch_size = (input.batch_size as usize).clamp(10, 500);
     
@@ -141,7 +141,7 @@ fn test_standard_batch(env: &Env, client: &QuorumProofContractClient, input: &Ba
 }
 
 /// Test large batch issuance (1000+)
-fn test_large_batch(env: &Env, client: &QuorumProofContractClient, input: &BatchOperationsFuzzInput) {
+fn test_large_batch(env: &Env, client: &TrustoraContractClient, input: &BatchOperationsFuzzInput) {
     let issuer = Address::generate(&env);
     let batch_size = (input.batch_size as usize).clamp(100, 2000); // 100-2000 for large batch testing
     
@@ -187,7 +187,7 @@ fn test_large_batch(env: &Env, client: &QuorumProofContractClient, input: &Batch
 }
 
 /// Test sequential issuance (one by one) for bottleneck identification
-fn test_sequential_issuance(env: &Env, client: &QuorumProofContractClient, input: &BatchOperationsFuzzInput) {
+fn test_sequential_issuance(env: &Env, client: &TrustoraContractClient, input: &BatchOperationsFuzzInput) {
     let issuer = Address::generate(&env);
     let iterations = (input.iterations as usize).clamp(5, 50);
     
@@ -224,7 +224,7 @@ fn test_sequential_issuance(env: &Env, client: &QuorumProofContractClient, input
 }
 
 /// Test with mixed batch sizes to identify scaling issues
-fn test_mixed_batch_sizes(env: &Env, client: &QuorumProofContractClient, input: &BatchOperationsFuzzInput) {
+fn test_mixed_batch_sizes(env: &Env, client: &TrustoraContractClient, input: &BatchOperationsFuzzInput) {
     let issuer = Address::generate(&env);
     let batch_sizes = vec![10, 50, 100, 250, 500];
 
@@ -262,7 +262,7 @@ fn test_mixed_batch_sizes(env: &Env, client: &QuorumProofContractClient, input: 
 }
 
 /// Test batch operations with verification at scale
-fn test_batch_with_verification(env: &Env, client: &QuorumProofContractClient, input: &BatchOperationsFuzzInput) {
+fn test_batch_with_verification(env: &Env, client: &TrustoraContractClient, input: &BatchOperationsFuzzInput) {
     let issuer = Address::generate(&env);
     let batch_size = (input.batch_size as usize).clamp(50, 300);
     

@@ -9,7 +9,7 @@
 // (run `cargo test --manifest-path benches/Cargo.toml --test benchmarks --
 // --nocapture` first to populate the raw data points.)
 
-use quorum_proof_benches::{complexity, history, report, scaling};
+use trustora_benches::{complexity, history, report, scaling};
 use std::collections::BTreeMap;
 use std::process::Command;
 

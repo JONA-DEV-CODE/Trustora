@@ -1,7 +1,7 @@
 # Runbook: Maintenance
 
 > Issue #1645. Routine and planned maintenance: the recurring tasks that keep
-> QuorumProof healthy, and the procedure for running a maintenance window.
+> Trustora healthy, and the procedure for running a maintenance window.
 > Daily health checks and the on-call shift checklist are in
 > [operational-runbook.md §1](./operational-runbook.md#daily-operations).
 

@@ -5,7 +5,7 @@
 set -euo pipefail
 
 : "${STELLAR_RPC_URL:?}"
-: "${CONTRACT_QUORUM_PROOF:?}"
+: "${CONTRACT_TRUSTORA:?}"
 : "${STELLAR_SECRET_KEY:?}"
 : "${ROLLOUT_PCT:=10}"
 
@@ -16,7 +16,7 @@ stellar keys add canary --secret-key "$STELLAR_SECRET_KEY" 2>/dev/null || true
 # 1. Verify the contract is reachable by reading its version
 echo "[1/3] Checking contract version..."
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source canary \
   --network mainnet \
   -- get_version
@@ -24,7 +24,7 @@ stellar contract invoke \
 # 2. Issue a canary credential and immediately revoke it
 echo "[2/3] Issue + revoke canary credential..."
 CRED_ID=$(stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source canary \
   --network mainnet \
   -- issue_credential \
@@ -34,7 +34,7 @@ CRED_ID=$(stellar contract invoke \
   | tr -d '"')
 
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source canary \
   --network mainnet \
   -- revoke_credential \
@@ -43,7 +43,7 @@ stellar contract invoke \
 # 3. Confirm the credential is revoked (get_credential should reflect revoked state)
 echo "[3/3] Confirming revocation..."
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source canary \
   --network mainnet \
   -- get_credential \

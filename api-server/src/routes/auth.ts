@@ -257,7 +257,7 @@ router.post('/mfa/enable', requireAuth, validate({
     return;
   }
 
-  const setup = mfaService.setupMfa(userId, 'QuorumProof');
+  const setup = mfaService.setupMfa(userId, 'Trustora');
 
   res.status(200).json({
     secret: setup.secret,

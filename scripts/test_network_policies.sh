@@ -20,7 +20,7 @@
 
 set -euo pipefail
 
-NAMESPACE="${NAMESPACE:-quorumproof}"
+NAMESPACE="${NAMESPACE:-trustora}"
 DRY_RUN=false
 KUBECTL="${KUBECTL:-kubectl}"
 TEST_POD_IMAGE="ghcr.io/nicolaka/netshoot:latest"
@@ -87,7 +87,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-API_SVC="quorumproof-api-server.${NAMESPACE}.svc.cluster.local"
+API_SVC="trustora-api-server.${NAMESPACE}.svc.cluster.local"
 
 # ── Test 1: Ingress from ingress-nginx allowed ────────────────────────────────
 log "Test 1: API server reachable from ingress-nginx namespace"
@@ -109,11 +109,11 @@ RESULT=$(run_in_pod "netpol-test-untrusted" "$NAMESPACE" \
 
 # ── Test 3: Egress to PostgreSQL ──────────────────────────────────────────────
 log "Test 3: API server pod can reach postgres:5432"
-API_POD=$($KUBECTL get pod -n "$NAMESPACE" -l "app=quorumproof-api-server" \
+API_POD=$($KUBECTL get pod -n "$NAMESPACE" -l "app=trustora-api-server" \
   -o jsonpath='{.items[0].metadata.name}' 2>/dev/null) || API_POD=""
 
 if [[ -n "$API_POD" ]]; then
-  PG_SVC="quorumproof-postgres.${NAMESPACE}.svc.cluster.local"
+  PG_SVC="trustora-postgres.${NAMESPACE}.svc.cluster.local"
   $KUBECTL exec -n "$NAMESPACE" "$API_POD" -- \
     timeout 5 bash -c "echo > /dev/tcp/${PG_SVC}/5432" 2>/dev/null && \
     pass "api-server → postgres:5432 ALLOWED" || \

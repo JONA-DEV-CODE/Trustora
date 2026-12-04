@@ -11,15 +11,15 @@ apiVersion: chaos-mesh.org/v1alpha1
 kind: NetworkChaos
 metadata:
   name: api-server-packet-loss
-  namespace: quorumproof
+  namespace: trustora
 spec:
   action: loss
   mode: all
   selector:
     namespaces:
-      - quorumproof
+      - trustora
     labelSelectors:
-      app: quorumproof-api-server
+      app: trustora-api-server
   loss:
     loss: '15'
     correlation: '25'

@@ -10,7 +10,7 @@
 // The harness uses only the public API of each contract, so it works against
 // any WASM binary that preserves those function signatures.
 
-use quorum_proof::{Credential, QuorumProofContract, QuorumProofContractClient, QuorumSlice};
+use trustora::{Credential, TrustoraContract, TrustoraContractClient, QuorumSlice};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient, SoulboundToken};
 use soroban_sdk::{
     contracttype,
@@ -78,7 +78,7 @@ impl StorageSnapshot {
     /// Collect a snapshot from the live contract clients.
     pub fn capture(
         env: &Env,
-        qp: &QuorumProofContractClient,
+        qp: &TrustoraContractClient,
         sbt: &SbtRegistryContractClient,
         admin: &Address,
     ) -> Self {
@@ -375,7 +375,7 @@ pub fn check_invariants(
 // ─────────────────────────────────────────────────────────────────────────────
 
 struct Contracts<'a> {
-    qp: QuorumProofContractClient<'a>,
+    qp: TrustoraContractClient<'a>,
     sbt: SbtRegistryContractClient<'a>,
     admin: soroban_sdk::Address,
 }
@@ -384,8 +384,8 @@ fn setup(env: &Env) -> Contracts<'_> {
     env.mock_all_auths();
     let admin = soroban_sdk::Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);
@@ -411,16 +411,16 @@ fn alt_wasm_hash(env: &Env) -> BytesN<32> {
 // which requires the target hash to correspond to WASM actually installed
 // in the host's storage — an arbitrary/made-up BytesN<32> (as used by
 // new_wasm_hash/alt_wasm_hash above) fails with "Wasm does not exist".
-// Uploading the real compiled quorum_proof.wasm was tried and hits a
+// Uploading the real compiled trustora.wasm was tried and hits a
 // separate incompatibility: the wasm32 toolchain used to build it emits a
 // WASM feature (reference-types) that this pinned soroban-env-host version's
 // module validator rejects. Since these tests care about migrate_state's
 // own state-preservation (not about actually executing swapped-in code —
-// quorum_proof's own test suite already covers upgrade()'s auth/validation
+// trustora's own test suite already covers upgrade()'s auth/validation
 // logic directly, see test_upgrade_success), we exercise the real auth +
 // validate_upgrade path and tolerate the inevitable "Wasm does not exist"
 // failure that follows in this sandbox.
-fn simulate_upgrade(qp: &QuorumProofContractClient, admin: &Address, wasm_hash: &BytesN<32>) {
+fn simulate_upgrade(qp: &TrustoraContractClient, admin: &Address, wasm_hash: &BytesN<32>) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         qp.upgrade(admin, wasm_hash);
     }));
@@ -532,7 +532,7 @@ fn p2_migration_preserves_sbt_links() {
     let after = StorageSnapshot::capture(&env, &c.qp, &c.sbt, &c.admin);
     let violations = check_invariants(&before, &after);
 
-    // Specifically verify I1: every SBT's credential_id exists in quorum_proof
+    // Specifically verify I1: every SBT's credential_id exists in trustora
     for sbt in after.sbts.iter() {
         assert!(
             after.credentials.iter().any(|c| c.id == sbt.credential_id),

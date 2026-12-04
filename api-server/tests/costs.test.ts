@@ -270,23 +270,23 @@ describe('Gas Cost Routes (/api/costs)', () => {
     const alertsYmlPath = path.join(monitoringDir, 'prometheus', 'alerts.yml');
     const prometheusYmlPath = path.join(monitoringDir, 'prometheus', 'prometheus.yml');
 
-    it('exposes every cost metric sourced by the quorumproof-cost alert rules', () => {
+    it('exposes every cost metric sourced by the trustora-cost alert rules', () => {
       tracker.record('is_attested', '10000000');
       const exposition = tracker.getMetricsPrometheus();
       const alertsYml = fs.readFileSync(alertsYmlPath, 'utf8');
 
-      expect(exposition).toMatch(/^quorumproof_cost_daily_budget_stroops\s/m);
-      expect(exposition).toMatch(/^quorumproof_cost_operation_stroops\s*\{operation=/m);
-      expect(exposition).toMatch(/^quorumproof_cost_operation_stroops_total\s*\{operation=/m);
+      expect(exposition).toMatch(/^trustora_cost_daily_budget_stroops\s/m);
+      expect(exposition).toMatch(/^trustora_cost_operation_stroops\s*\{operation=/m);
+      expect(exposition).toMatch(/^trustora_cost_operation_stroops_total\s*\{operation=/m);
 
-      const costStart = alertsYml.indexOf('- name: quorumproof-cost');
+      const costStart = alertsYml.indexOf('- name: trustora-cost');
       expect(costStart).toBeGreaterThanOrEqual(0);
       const costRules = alertsYml.slice(costStart);
-      const referenced = [...new Set(costRules.match(/quorumproof_[a-zA-Z0-9_]+/g) ?? [])];
+      const referenced = [...new Set(costRules.match(/trustora_[a-zA-Z0-9_]+/g) ?? [])];
 
       for (const name of referenced) {
-        if (name === 'quorumproof_cost_total_stroops_24h') {
-          expect(costRules).toMatch(/- record:\s*quorumproof_cost_total_stroops_24h/);
+        if (name === 'trustora_cost_total_stroops_24h') {
+          expect(costRules).toMatch(/- record:\s*trustora_cost_total_stroops_24h/);
         } else {
           expect(exposition, `cost alert metric ${name} must have an emitter`).toMatch(
             new RegExp(`^${name}(\\{|\\s)`, 'm')

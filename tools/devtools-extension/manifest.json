@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "QuorumProof DevTools",
+  "name": "Trustora DevTools",
   "version": "0.1.0",
-  "description": "Inspect Soroban contract calls and transactions made by QuorumProof, from the Chrome DevTools panel.",
+  "description": "Inspect Soroban contract calls and transactions made by Trustora, from the Chrome DevTools panel.",
   "devtools_page": "devtools.html",
   "minimum_chrome_version": "110"
 }

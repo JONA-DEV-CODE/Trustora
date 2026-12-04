@@ -1,6 +1,6 @@
-# QuorumProof Testing Comprehensive Guide
+# Trustora Testing Comprehensive Guide
 
-This document provides an overview of all testing capabilities implemented in QuorumProof, including end-to-end testing, fuzzing, contract testing, and snapshot testing.
+This document provides an overview of all testing capabilities implemented in Trustora, including end-to-end testing, fuzzing, contract testing, and snapshot testing.
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@ This document provides an overview of all testing capabilities implemented in Qu
 
 ## Overview
 
-QuorumProof implements a comprehensive testing strategy across multiple layers:
+Trustora implements a comprehensive testing strategy across multiple layers:
 
 ```
 ┌─────────────────────────────────────────────────────────┐

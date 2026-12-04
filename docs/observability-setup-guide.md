@@ -1,8 +1,8 @@
-# QuorumProof Observability Stack Setup Guide
+# Trustora Observability Stack Setup Guide
 
 ## Overview
 
-This guide provides comprehensive instructions for operators to set up logging, metrics, and distributed tracing for QuorumProof. The observability stack consists of:
+This guide provides comprehensive instructions for operators to set up logging, metrics, and distributed tracing for Trustora. The observability stack consists of:
 
 - **Prometheus** — Metrics collection and time-series database
 - **Grafana** — Metrics visualization and dashboards
@@ -52,13 +52,13 @@ This starts the complete observability stack:
 ```
 Container    Port  Purpose
 ────────────────────────────────────────────────────────────
-api-server   3001  QuorumProof REST API (writes logs to shared volume)
+api-server   3001  Trustora REST API (writes logs to shared volume)
 prometheus   9090  Metrics DB & scraper
 grafana      3000  Visualization (admin/admin)
 loki         3100  Log aggregation
-promtail     —     Log shipper (tails /var/log/quorumproof/*.log)
+promtail     —     Log shipper (tails /var/log/trustora/*.log)
 alertmanager 9093  Alert routing
-exporter     9101  QuorumProof metrics
+exporter     9101  Trustora metrics
 ```
 
 ### 2. Access Services
@@ -77,8 +77,8 @@ curl http://localhost:9101/metrics
 
 You should see metrics like:
 ```
-# HELP quorumproof_credentials_total Total credentials issued
-quorumproof_credentials_total 125
+# HELP trustora_credentials_total Total credentials issued
+trustora_credentials_total 125
 ```
 
 ---
@@ -94,10 +94,10 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
   external_labels:
-    monitor: 'quorumproof'
+    monitor: 'trustora'
 
 scrape_configs:
-  - job_name: 'quorumproof'
+  - job_name: 'trustora'
     static_configs:
       - targets: ['exporter:9101']
     scrape_interval: 15s
@@ -170,13 +170,13 @@ scrape_configs:
 
 ```yaml
 scrape_configs:
-  - job_name: quorumproof-app
+  - job_name: trustora-app
     static_configs:
       - targets:
           - localhost
         labels:
           job: app
-          __path__: /var/log/quorumproof/*.log
+          __path__: /var/log/trustora/*.log
 ```
 
 ---
@@ -187,34 +187,34 @@ scrape_configs:
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `quorumproof_credentials_total` | Counter | Total credentials issued |
-| `quorumproof_credentials_revoked` | Counter | Total credentials revoked |
-| `quorumproof_credentials_verified` | Counter | Total credential verifications |
-| `quorumproof_credential_issuance_duration_seconds` | Histogram | Time to issue credential |
+| `trustora_credentials_total` | Counter | Total credentials issued |
+| `trustora_credentials_revoked` | Counter | Total credentials revoked |
+| `trustora_credentials_verified` | Counter | Total credential verifications |
+| `trustora_credential_issuance_duration_seconds` | Histogram | Time to issue credential |
 
 ### Quorum Metrics
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `quorumproof_quorum_slices_total` | Gauge | Active quorum slices |
-| `quorumproof_attestations_received` | Counter | Total attestations |
-| `quorumproof_consensus_lag_seconds` | Gauge | Lag in consensus |
+| `trustora_quorum_slices_total` | Gauge | Active quorum slices |
+| `trustora_attestations_received` | Counter | Total attestations |
+| `trustora_consensus_lag_seconds` | Gauge | Lag in consensus |
 
 ### Smart Contract Metrics
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `quorumproof_contract_calls_total` | Counter | Total contract invocations |
-| `quorumproof_contract_storage_bytes` | Gauge | Contract storage usage |
-| `quorumproof_contract_execution_duration_ms` | Histogram | Contract execution time |
+| `trustora_contract_calls_total` | Counter | Total contract invocations |
+| `trustora_contract_storage_bytes` | Gauge | Contract storage usage |
+| `trustora_contract_execution_duration_ms` | Histogram | Contract execution time |
 
 ### System Metrics
 
 | Metric | Type | Description |
 |--------|------|-------------|
-| `quorumproof_api_requests_total` | Counter | API request count by endpoint |
-| `quorumproof_api_duration_seconds` | Histogram | API response time |
-| `quorumproof_api_errors_total` | Counter | API errors by type |
+| `trustora_api_requests_total` | Counter | API request count by endpoint |
+| `trustora_api_duration_seconds` | Histogram | API response time |
+| `trustora_api_errors_total` | Counter | API errors by type |
 
 ---
 
@@ -224,22 +224,22 @@ scrape_configs:
 
 > **Status: fully wired end-to-end as of #586.**
 >
-> api-server writes structured JSON logs to `/var/log/quorumproof/api.log` using
+> api-server writes structured JSON logs to `/var/log/trustora/api.log` using
 > [pino](https://github.com/pinojs/pino). promtail tails that file and ships
 > every line to Loki. The "Contract Logs" panel in the `contract-health.json`
-> Grafana dashboard queries `{job="quorumproof-api"}` and will show live log
+> Grafana dashboard queries `{job="trustora-api"}` and will show live log
 > lines immediately after `docker compose up`.
 
 ### Log Driver and Path
 
 | Component | Role | Path / mechanism |
 |-----------|------|-----------------|
-| api-server | Writer | pino → `/var/log/quorumproof/api.log` |
-| promtail | Shipper | Tails `quorumproof-logs` named volume at `/var/log/quorumproof/*.log` |
+| api-server | Writer | pino → `/var/log/trustora/api.log` |
+| promtail | Shipper | Tails `trustora-logs` named volume at `/var/log/trustora/*.log` |
 | Loki | Store | Receives push from promtail, retains 30 days |
-| Grafana | Viewer | Queries Loki datasource (uid `loki`) with `{job="quorumproof-api"}` |
+| Grafana | Viewer | Queries Loki datasource (uid `loki`) with `{job="trustora-api"}` |
 
-The log path is shared via a Docker named volume (`quorumproof-logs`) so no
+The log path is shared via a Docker named volume (`trustora-logs`) so no
 host path configuration is required. Both api-server and promtail mount the
 same volume.
 
@@ -251,7 +251,7 @@ Configure logging verbosity via environment variables:
 # Application environment
 export LOG_LEVEL=info      # debug, info, warn, error (default: info)
 export LOG_STDOUT=true     # also write to stdout (default: true)
-export LOG_FILE=/var/log/quorumproof/api.log  # log file path
+export LOG_FILE=/var/log/trustora/api.log  # log file path
 ```
 
 Module-specific overrides:
@@ -270,7 +270,7 @@ label extraction:
 {
   "level": "info",
   "time": "2026-08-21T19:00:00.000Z",
-  "service": "quorumproof-api",
+  "service": "trustora-api",
   "module": "http",
   "msg": "Request completed",
   "method": "GET",
@@ -290,23 +290,23 @@ Logs are automatically shipped to Loki by promtail. To access logs:
 3. Enter a query:
 
 ```logql
-{job="quorumproof-api"}
+{job="trustora-api"}
 ```
 
 **Common log queries:**
 
 ```logql
 # All error-level log lines
-{job="quorumproof-api"} | json | level="error"
+{job="trustora-api"} | json | level="error"
 
 # HTTP requests to a specific path
-{job="quorumproof-api"} | json | path="/api/credentials"
+{job="trustora-api"} | json | path="/api/credentials"
 
 # Slow responses (> 500 ms)
-{job="quorumproof-api"} | json | duration > 500
+{job="trustora-api"} | json | duration > 500
 
 # All auth module events
-{job="quorumproof-api"} | json | module="auth"
+{job="trustora-api"} | json | module="auth"
 ```
 
 ### Application Logging Integration
@@ -340,23 +340,23 @@ Common alert rules:
 
 ```yaml
 groups:
-  - name: quorumproof
+  - name: trustora
     interval: 30s
     rules:
       - alert: HighErrorRate
-        expr: rate(quorumproof_api_errors_total[5m]) > 0.05
+        expr: rate(trustora_api_errors_total[5m]) > 0.05
         for: 5m
         annotations:
           summary: "High error rate ({{ $value | humanizePercentage }})"
 
       - alert: SlowContractExecution
-        expr: histogram_quantile(0.99, quorumproof_contract_execution_duration_ms) > 5000
+        expr: histogram_quantile(0.99, trustora_contract_execution_duration_ms) > 5000
         for: 10m
         annotations:
           summary: "Slow contract execution (p99: {{ $value }}ms)"
 
       - alert: StorageAlmostFull
-        expr: quorumproof_contract_storage_bytes / quorumproof_contract_storage_limit > 0.8
+        expr: trustora_contract_storage_bytes / trustora_contract_storage_limit > 0.8
         for: 5m
         annotations:
           summary: "Contract storage {{ $value | humanizePercentage }} full"
@@ -386,7 +386,7 @@ receivers:
     slack_configs:
       - api_url: 'YOUR_SLACK_WEBHOOK_URL'
         channel: '#alerts'
-        title: 'QuorumProof Alert'
+        title: 'Trustora Alert'
 ```
 
 **To send alerts to Slack:**
@@ -399,7 +399,7 @@ receivers:
   - name: 'slack'
     slack_configs:
       - api_url: 'https://hooks.slack.com/services/YOUR/WEBHOOK/URL'
-        channel: '#quorumproof-alerts'
+        channel: '#trustora-alerts'
 ```
 
 3. Restart AlertManager:
@@ -459,13 +459,13 @@ Grafana comes with pre-built dashboards in `monitoring/grafana/dashboards/`:
 
 ```
 # Credentials issued per hour
-rate(quorumproof_credentials_total[1h])
+rate(trustora_credentials_total[1h])
 
 # API response time p95
-histogram_quantile(0.95, quorumproof_api_duration_seconds)
+histogram_quantile(0.95, trustora_api_duration_seconds)
 
 # Quorum consensus lag
-quorumproof_consensus_lag_seconds
+trustora_consensus_lag_seconds
 ```
 
 3. Save the dashboard as JSON in `monitoring/grafana/dashboards/`
@@ -477,7 +477,7 @@ quorumproof_consensus_lag_seconds
   "title": "Credentials Issued (per minute)",
   "targets": [
     {
-      "expr": "rate(quorumproof_credentials_total[1m])",
+      "expr": "rate(trustora_credentials_total[1m])",
       "refId": "A"
     }
   ],
@@ -493,7 +493,7 @@ quorumproof_consensus_lag_seconds
 
 **Solution:**
 1. Verify exporter is running: `docker ps | grep exporter`
-2. Check exporter logs: `docker logs monitoring_quorumproof-exporter_1`
+2. Check exporter logs: `docker logs monitoring_trustora-exporter_1`
 3. Verify connectivity: `curl http://exporter:9101/metrics`
 
 ### Issue: Logs not appearing in Loki
@@ -501,20 +501,20 @@ quorumproof_consensus_lag_seconds
 **Solution:**
 1. Confirm api-server is running and writing to the log file:
    ```bash
-   docker compose exec api-server ls -la /var/log/quorumproof/
-   docker compose exec api-server tail -5 /var/log/quorumproof/api.log
+   docker compose exec api-server ls -la /var/log/trustora/
+   docker compose exec api-server tail -5 /var/log/trustora/api.log
    ```
-2. Check that the `quorumproof-logs` named volume is mounted by both services:
+2. Check that the `trustora-logs` named volume is mounted by both services:
    ```bash
-   docker compose config | grep -A5 quorumproof-logs
+   docker compose config | grep -A5 trustora-logs
    ```
 3. Check Promtail logs: `docker compose logs promtail`
-4. Verify promtail can read the file: the volume must be mounted at `/var/log/quorumproof` in the promtail container.
+4. Verify promtail can read the file: the volume must be mounted at `/var/log/trustora` in the promtail container.
 5. Check Loki is ready: `curl -s http://localhost:3100/ready`
 6. Query Loki directly to rule out a Grafana configuration issue:
    ```bash
    curl -G http://localhost:3100/loki/api/v1/query \
-     --data-urlencode 'query={job="quorumproof-api"}' | jq .
+     --data-urlencode 'query={job="trustora-api"}' | jq .
    ```
 
 ### Issue: High memory usage
@@ -561,7 +561,7 @@ helm install loki grafana/loki-stack -n monitoring
 ```bash
 # monitoring/.env.production
 STELLAR_RPC_URL=https://soroban-mainnet.stellar.org
-CONTRACT_QUORUM_PROOF=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
+CONTRACT_TRUSTORA=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 SCRAPE_INTERVAL_SECONDS=30
 PROMETHEUS_RETENTION_DAYS=90
 LOKI_RETENTION_DAYS=30
@@ -593,7 +593,7 @@ global:
 
 storage_config:
   s3:
-    bucket: 'quorumproof-metrics'
+    bucket: 'trustora-metrics'
     endpoint: 's3.amazonaws.com'
 ```
 
@@ -607,7 +607,7 @@ storage_config:
 |------|-----------|---------|
 | Update container images | Monthly | `docker-compose pull && docker-compose up -d` |
 | Prune old data | Quarterly | `docker system prune --volumes` |
-| Rotate logs | Weekly | `logrotate /etc/logrotate.d/quorumproof` |
+| Rotate logs | Weekly | `logrotate /etc/logrotate.d/trustora` |
 | Review alert rules | Monthly | Review `alerts.yml` |
 
 ### Health Checks
@@ -633,5 +633,5 @@ curl -s http://localhost:3100/ready
 - **Prometheus Docs:** https://prometheus.io/docs/
 - **Grafana Docs:** https://grafana.com/docs/
 - **Loki Docs:** https://grafana.com/docs/loki/
-- **QuorumProof GitHub:** https://github.com/QuorumProof/QuorumProof
+- **Trustora GitHub:** https://github.com/QuorumProof/QuorumProof
 - **Issues & Support:** https://github.com/QuorumProof/QuorumProof/issues

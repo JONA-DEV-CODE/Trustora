@@ -22,12 +22,12 @@ function loadFixture(name: string) {
 /**
  * Reproduces the *old* proof-commitment scheme this module used before
  * Issue #880 hardening: `HMAC-SHA256(BRIDGE_HMAC_SECRET, "chainId:txHash:eventData")`,
- * falling back to the hardcoded default secret `'quorumproof-bridge'` when the
+ * falling back to the hardcoded default secret `'trustora-bridge'` when the
  * env var isn't set (which it typically wasn't in most deployments — the
  * exact "reduces to trusting whoever holds that one secret" problem this
  * hardening pass closes).
  */
-function forgeOldHmacProofHash(chainId: number, txHash: string, eventData: string, secret = 'quorumproof-bridge'): Buffer {
+function forgeOldHmacProofHash(chainId: number, txHash: string, eventData: string, secret = 'trustora-bridge'): Buffer {
   return createHmac('sha256', secret).update(`${chainId}:${txHash}:${eventData}`).digest();
 }
 

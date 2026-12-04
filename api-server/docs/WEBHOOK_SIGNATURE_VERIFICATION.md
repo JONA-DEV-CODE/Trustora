@@ -2,14 +2,14 @@
 
 ## Overview
 
-QuorumProof webhooks support HMAC-SHA256 signature verification to ensure that webhook events are authentically delivered by QuorumProof and have not been tampered with.
+Trustora webhooks support HMAC-SHA256 signature verification to ensure that webhook events are authentically delivered by Trustora and have not been tampered with.
 
 ## How It Works
 
-When you register a webhook with a secret, QuorumProof signs every webhook delivery with that secret using HMAC-SHA256:
+When you register a webhook with a secret, Trustora signs every webhook delivery with that secret using HMAC-SHA256:
 
 1. **Generate a secret** during webhook registration (or provide your own)
-2. **On each delivery**, QuorumProof computes: `HMAC-SHA256(secret, payload)` and sends it in the `X-QuorumProof-Signature` header
+2. **On each delivery**, Trustora computes: `HMAC-SHA256(secret, payload)` and sends it in the `X-QuorumProof-Signature` header
 3. **Verify on receipt** by computing the same HMAC and comparing it to the header value
 
 ## Registering a Webhook with a Secret
@@ -282,7 +282,7 @@ X-QuorumProof-Signature: sha256=a1b2c3d4e5f6...
 - The `X-QuorumProof-Delivery-Id` header is the same for all retry attempts
 - Your webhook handler should be idempotent — it may receive the same delivery multiple times
 
-**Example**: If your endpoint accepts the webhook but the response is lost, QuorumProof will retry. Using the `X-QuorumProof-Delivery-Id`, you can detect and skip duplicate processing.
+**Example**: If your endpoint accepts the webhook but the response is lost, Trustora will retry. Using the `X-QuorumProof-Delivery-Id`, you can detect and skip duplicate processing.
 
 ## Troubleshooting
 
@@ -296,7 +296,7 @@ X-QuorumProof-Signature: sha256=a1b2c3d4e5f6...
 ### Webhooks not being delivered
 
 - **Check the webhook URL**: Must be an accessible HTTPS endpoint that responds within 30 seconds
-- **Check the circuit breaker**: If your endpoint fails repeatedly, QuorumProof may open a circuit breaker to prevent cascading failures
+- **Check the circuit breaker**: If your endpoint fails repeatedly, Trustora may open a circuit breaker to prevent cascading failures
 - **Check dead-letter queue**: Failed deliveries are stored; use `GET /api/webhooks/dead-letters` to see them
 - **Replay a delivery**: Use `POST /api/webhooks/dead-letters/{id}/replay` to retry a failed delivery
 

@@ -1,5 +1,5 @@
 //! Example: Soroban Contract Unit Test
-//! Constructed using QuorumProof snippet: `qp-contract-test`.
+//! Constructed using Trustora snippet: `qp-contract-test`.
 
 #[cfg(test)]
 mod test {

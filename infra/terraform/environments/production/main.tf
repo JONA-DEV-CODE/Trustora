@@ -7,9 +7,9 @@
 # primary's /health/ready health check fails. See docs/multi-region-failover.md.
 
 locals {
-  name_primary   = "quorumproof-prod-${replace(var.primary_region, "-", "")}"
-  name_secondary = "quorumproof-prod-${replace(var.secondary_region, "-", "")}"
-  global_db_id   = "quorumproof-prod-global"
+  name_primary   = "trustora-prod-${replace(var.primary_region, "-", "")}"
+  name_secondary = "trustora-prod-${replace(var.secondary_region, "-", "")}"
+  global_db_id   = "trustora-prod-global"
 }
 
 data "aws_caller_identity" "current" {
@@ -21,7 +21,7 @@ data "aws_caller_identity" "current" {
 resource "aws_kms_key" "primary" {
   provider = aws.primary
 
-  description             = "QuorumProof production data key (multi-region primary)"
+  description             = "Trustora production data key (multi-region primary)"
   multi_region            = true
   enable_key_rotation     = true
   deletion_window_in_days = 30
@@ -30,7 +30,7 @@ resource "aws_kms_key" "primary" {
 resource "aws_kms_replica_key" "secondary" {
   provider = aws.secondary
 
-  description             = "QuorumProof production data key (replica)"
+  description             = "Trustora production data key (replica)"
   primary_key_arn         = aws_kms_key.primary.arn
   deletion_window_in_days = 30
 }
@@ -196,7 +196,7 @@ module "failover" {
   source    = "../../modules/failover"
   providers = { aws = aws.primary }
 
-  name           = "quorumproof-prod"
+  name           = "trustora-prod"
   hosted_zone_id = var.hosted_zone_id
   record_name    = var.api_domain
   alert_emails   = var.alert_emails

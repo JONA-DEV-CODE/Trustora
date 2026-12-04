@@ -60,25 +60,25 @@ describe.skipIf(!binaryAvailable)('critical-event metrics scraped by a real Prom
     await fixture?.stop();
   });
 
-  it('exposes quorumproof_critical_events_total and quorumproof_critical_event_alert_failures_total as present-and-zero, not absent, before any event fires', async () => {
+  it('exposes trustora_critical_events_total and trustora_critical_event_alert_failures_total as present-and-zero, not absent, before any event fires', async () => {
     for (const category of ['revocation', 'dispute', 'upgrade']) {
-      const result = await prom.query(`quorumproof_critical_events_total{category="${category}"}`);
+      const result = await prom.query(`trustora_critical_events_total{category="${category}"}`);
       expect(result, `expected a time series for category=${category} (absent means never scraped)`).toHaveLength(1);
       expect(result[0].value[1]).toBe('0');
     }
-    const failures = await prom.query('quorumproof_critical_event_alert_failures_total');
+    const failures = await prom.query('trustora_critical_event_alert_failures_total');
     expect(failures).toHaveLength(1);
     expect(failures[0].value[1]).toBe('0');
   });
 
-  it('fires RevocationSpike once increase(quorumproof_critical_events_total{category="revocation"}[15m]) > 10 is actually scraped', async () => {
+  it('fires RevocationSpike once increase(trustora_critical_events_total{category="revocation"}[15m]) > 10 is actually scraped', async () => {
     await fixture.emit('revocation', 15);
 
     await pollUntil(
-      () => prom.query('quorumproof_critical_events_total{category="revocation"}'),
+      () => prom.query('trustora_critical_events_total{category="revocation"}'),
       (r) => r.length === 1 && r[0].value[1] === '15',
       15_000,
-      'quorumproof_critical_events_total{category="revocation"} == 15'
+      'trustora_critical_events_total{category="revocation"} == 15'
     );
 
     await pollUntil(
@@ -93,10 +93,10 @@ describe.skipIf(!binaryAvailable)('critical-event metrics scraped by a real Prom
     // No new emit() here — this asserts on the failures produced by the
     // revocation batch above (dispatch to a closed port fails every time).
     await pollUntil(
-      () => prom.query('quorumproof_critical_event_alert_failures_total'),
+      () => prom.query('trustora_critical_event_alert_failures_total'),
       (r) => r.length === 1 && Number(r[0].value[1]) >= 15,
       15_000,
-      'quorumproof_critical_event_alert_failures_total >= 15'
+      'trustora_critical_event_alert_failures_total >= 15'
     );
 
     await pollUntil(

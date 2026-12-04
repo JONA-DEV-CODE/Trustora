@@ -73,7 +73,7 @@ export async function sendPagerDutyAlert(
     dedup_key: payload.dedupKey,
     payload: {
       summary: payload.title,
-      source: 'quorumproof-api-server',
+      source: 'trustora-api-server',
       severity: payload.severity === 'critical' ? 'critical' : 'warning',
       custom_details: { description: payload.description, ...payload.metadata },
     },

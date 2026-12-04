@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { invokeContract } from './rpc'
 
 const enabled = import.meta.env.VITE_RUN_STELLAR_TESTNET_INTEGRATION === 'true'
-const contractId = import.meta.env.VITE_CONTRACT_QUORUM_PROOF
+const contractId = import.meta.env.VITE_CONTRACT_TRUSTORA
 const rpcUrl = import.meta.env.VITE_STELLAR_RPC_URL
 
 describe.skipIf(!enabled)('Soroban testnet integration', () => {
@@ -11,7 +11,7 @@ describe.skipIf(!enabled)('Soroban testnet integration', () => {
       throw new Error('VITE_STELLAR_RPC_URL must be set for testnet integration')
     }
     if (!contractId) {
-      throw new Error('VITE_CONTRACT_QUORUM_PROOF must be set for testnet integration')
+      throw new Error('VITE_CONTRACT_TRUSTORA must be set for testnet integration')
     }
     if ((import.meta.env.VITE_STELLAR_NETWORK ?? 'testnet') !== 'testnet') {
       throw new Error('VITE_STELLAR_NETWORK must be testnet for testnet integration')

@@ -4,7 +4,7 @@
 Accepted
 
 ## Context
-QuorumProof issues Soulbound Tokens (SBTs) to represent verified professional credentials on-chain. Unlike traditional NFTs, SBTs are designed to be non-transferable — they are bound to the credential holder's identity and cannot be sold, traded, or transferred to another person.
+Trustora issues Soulbound Tokens (SBTs) to represent verified professional credentials on-chain. Unlike traditional NFTs, SBTs are designed to be non-transferable — they are bound to the credential holder's identity and cannot be sold, traded, or transferred to another person.
 
 The question is: should SBTs be technically enforced as non-transferable at the smart contract level, or should they be transferable with social/legal enforcement of non-transferability?
 

@@ -27,7 +27,7 @@ const SIGNATURE_HEX_PATTERN = /^[0-9a-fA-F]{128}$/; // 64-byte ed25519 signature
  * different address.
  */
 function buildLinkMessage(provider: string, subject: string, stellarAddress: string): string {
-  return `QuorumProof OAuth2 Identity Link\nprovider:${provider}\nsubject:${subject}\naddress:${stellarAddress}`;
+  return `Trustora OAuth2 Identity Link\nprovider:${provider}\nsubject:${subject}\naddress:${stellarAddress}`;
 }
 
 function verifyLinkSignature(

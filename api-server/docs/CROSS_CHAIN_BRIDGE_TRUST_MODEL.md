@@ -9,7 +9,7 @@ path changes.
 
 Before this hardening pass, `crossChainBridge.ts` computed its proof
 commitment as `HMAC-SHA256(BRIDGE_HMAC_SECRET, chainId:txHash:eventData)`,
-using a hardcoded default secret (`'quorumproof-bridge'`) whenever the env
+using a hardcoded default secret (`'trustora-bridge'`) whenever the env
 var wasn't set — which it typically wasn't. Anyone who knew or leaked that
 secret could produce a "valid" commitment for a foreign-chain event that
 never happened. Worse, the `/anchors/:id/verify` endpoint didn't check the

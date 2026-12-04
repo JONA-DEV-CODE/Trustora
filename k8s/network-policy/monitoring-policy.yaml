@@ -2,19 +2,19 @@
 #
 # NetworkPolicy for the monitoring namespace (Prometheus, Grafana, Loki, Promtail).
 #
-# Prometheus must scrape pods in the quorumproof namespace, so this policy
+# Prometheus must scrape pods in the trustora namespace, so this policy
 # grants targeted cross-namespace egress. Grafana must serve dashboards to
 # operators, so ingress from the ingress controller is allowed.
 
 ---
-# Prometheus: scrape quorumproof pods + reach the Alertmanager
+# Prometheus: scrape trustora pods + reach the Alertmanager
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: prometheus-policy
   namespace: monitoring
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/managed-by: network-policy
     app.kubernetes.io/component: monitoring
 spec:
@@ -33,11 +33,11 @@ spec:
       ports:
         - port: 9090
           protocol: TCP
-    # API server may push rules; ingress from quorumproof namespace
+    # API server may push rules; ingress from trustora namespace
     - from:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: quorumproof
+              kubernetes.io/metadata.name: trustora
       ports:
         - port: 9090
           protocol: TCP
@@ -55,14 +55,14 @@ spec:
           protocol: UDP
         - port: 53
           protocol: TCP
-    # Scrape api-server pods in quorumproof namespace
+    # Scrape api-server pods in trustora namespace
     - to:
         - namespaceSelector:
             matchLabels:
-              kubernetes.io/metadata.name: quorumproof
+              kubernetes.io/metadata.name: trustora
           podSelector:
             matchLabels:
-              app: quorumproof-api-server
+              app: trustora-api-server
       ports:
         - port: 3001
           protocol: TCP
@@ -83,7 +83,7 @@ metadata:
   name: grafana-policy
   namespace: monitoring
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/managed-by: network-policy
     app.kubernetes.io/component: monitoring
 spec:

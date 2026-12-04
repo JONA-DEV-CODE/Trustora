@@ -3,7 +3,7 @@
   "uid": "qp-critical-events",
   "schemaVersion": 38,
   "refresh": "30s",
-  "description": "Pre-incident trend view for quorumproof_critical_events_total by category and alert-dispatch failure rate. Use this dashboard to watch for emerging patterns before PagerDuty fires. See docs/critical-event-alerting.md for alert interpretation.",
+  "description": "Pre-incident trend view for trustora_critical_events_total by category and alert-dispatch failure rate. Use this dashboard to watch for emerging patterns before PagerDuty fires. See docs/critical-event-alerting.md for alert interpretation.",
   "panels": [
     {
       "id": 1,
@@ -12,7 +12,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(quorumproof_critical_events_total[5m])",
+          "expr": "rate(trustora_critical_events_total[5m])",
           "legendFormat": "{{category}}"
         }
       ],
@@ -33,7 +33,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "increase(quorumproof_critical_events_total{category=\"revocation\"}[15m])",
+          "expr": "increase(trustora_critical_events_total{category=\"revocation\"}[15m])",
           "legendFormat": "revocations (15m increase)"
         }
       ],
@@ -61,11 +61,11 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "increase(quorumproof_critical_events_total{category=\"dispute\"}[5m])",
+          "expr": "increase(trustora_critical_events_total{category=\"dispute\"}[5m])",
           "legendFormat": "disputes (5m increase)"
         },
         {
-          "expr": "increase(quorumproof_critical_events_total{category=\"upgrade\"}[5m])",
+          "expr": "increase(trustora_critical_events_total{category=\"upgrade\"}[5m])",
           "legendFormat": "upgrades (5m increase)"
         }
       ],
@@ -92,7 +92,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "sum by (category) (quorumproof_critical_events_total)",
+          "expr": "sum by (category) (trustora_critical_events_total)",
           "legendFormat": "{{category}}"
         }
       ],
@@ -114,7 +114,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(quorumproof_critical_event_alert_failures_total[5m])",
+          "expr": "rate(trustora_critical_event_alert_failures_total[5m])",
           "legendFormat": "dispatch failures/s"
         }
       ],
@@ -141,7 +141,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "increase(quorumproof_critical_event_alert_failures_total[15m])",
+          "expr": "increase(trustora_critical_event_alert_failures_total[15m])",
           "legendFormat": "failures (15m)"
         }
       ],

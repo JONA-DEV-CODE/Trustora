@@ -74,8 +74,6 @@ import { broadcastEvent as _wsServerBroadcastEvent, getConnectionCount, closeWsS
 import { dispatchWebhookEvent } from './services/webhooks.js';
 import { createGracefulShutdown } from './services/gracefulShutdown.js';
 import { logger } from './services/logger.js';
-// #1559: Connection pooling for the API server.
-import { createConnectionPool, createConnectionPoolMiddleware } from './services/connectionPool.js';
 import * as Soroban from './soroban.js';
 import { createCredentialTiersRouter } from './routes/credentialTiers.js';
 import { createCredentialRedemptionRouter } from './routes/credentialRedemption.js';
@@ -95,17 +93,6 @@ app.set('trust proxy', trustProxyHops);
 // #1311: Create the HTTP server early so the graceful shutdown service can
 // reference it before httpServer.listen() is called.
 const httpServer = createServer(app);
-
-// #1559: Connection pool — reuses upstream connections across requests to
-// reduce per-request connection overhead. Size and wait behaviour are
-// configurable via env vars; when the pool is exhausted callers wait up to
-// POOL_MAX_WAIT_MS before degrading gracefully instead of blocking forever.
-const connectionPool = createConnectionPool({
-  maxSize: parseInt(process.env.POOL_MAX_SIZE ?? '20', 10),
-  minSize: parseInt(process.env.POOL_MIN_SIZE ?? '2', 10),
-  maxWaitMs: parseInt(process.env.POOL_MAX_WAIT_MS ?? '5000', 10),
-  idleTimeoutMs: parseInt(process.env.POOL_IDLE_TIMEOUT_MS ?? '30000', 10),
-});
 
 // #1311: Graceful shutdown — drains in-flight requests before exiting.
 // The drain timeout defaults to 30 s and is overridable via env var so
@@ -134,10 +121,6 @@ app.use(distributedTracingMiddleware);
 
 app.use(express.json({ limit: '100kb' }));
 app.use('/api', apiMeteringMiddleware);
-
-// #1559: Acquire a pooled connection for the request lifetime and release it
-// back to the pool on response finish so it can be reused.
-app.use(createConnectionPoolMiddleware(connectionPool));
 
 // #1311: Track in-flight HTTP requests. Must come after body parsers so
 // the counter includes the full request lifetime, and early enough that
@@ -284,7 +267,7 @@ app.get('/ws/metrics', (_req, res) => {
 });
 
 // Prometheus exposition, tagged with this instance's id — scrape every
-// replica and aggregate (e.g. sum(quorumproof_ws_connections)) to get
+// replica and aggregate (e.g. sum(trustora_ws_connections)) to get
 // cluster-wide totals. See docs/websocket-scaling.md.
 app.get('/metrics/ws', (_req, res) => {
   res.set('Content-Type', 'text/plain; version=0.0.4; charset=utf-8');
@@ -352,7 +335,7 @@ app.get('/metrics/db/json', (_req, res) => {
 // is configured; harmless (and inert) otherwise, so this is safe to load
 // in any environment including tests.
 const criticalEventListener = getDefaultCriticalEventListener();
-if (process.env.CONTRACT_QUORUM_PROOF && process.env.CRITICAL_EVENT_MONITORING !== 'disabled') {
+if (process.env.CONTRACT_TRUSTORA && process.env.CRITICAL_EVENT_MONITORING !== 'disabled') {
   criticalEventListener.start();
 }
 

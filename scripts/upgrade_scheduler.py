@@ -30,7 +30,7 @@ def notify(webhook: str, message: str) -> None:
     if not webhook:
         return
     try:
-        requests.post(webhook, json={"text": f"[QuorumProof] {message}"}, timeout=10)
+        requests.post(webhook, json={"text": f"[Trustora] {message}"}, timeout=10)
     except Exception as exc:  # notification failures must never crash the relayer
         logger.error("Failed to post notification: %s", exc)
 
@@ -83,9 +83,9 @@ def poll_once(contract_id: str, source: str, network: str, webhook: str) -> bool
 
 
 def main() -> None:
-    contract_id = os.getenv("CONTRACT_QUORUM_PROOF")
+    contract_id = os.getenv("CONTRACT_TRUSTORA")
     if not contract_id:
-        logger.error("CONTRACT_QUORUM_PROOF environment variable not set")
+        logger.error("CONTRACT_TRUSTORA environment variable not set")
         sys.exit(1)
 
     network = os.getenv("STELLAR_NETWORK", "testnet")

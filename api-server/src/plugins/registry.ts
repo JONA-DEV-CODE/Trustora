@@ -18,7 +18,7 @@ import {
   type PluginEvent,
   type PluginLogger,
   type PluginModuleExport,
-  type QuorumProofPlugin,
+  type TrustoraPlugin,
 } from './types.js';
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,62}$/;
@@ -32,7 +32,7 @@ export interface PluginInfo {
 }
 
 interface LoadedPlugin {
-  plugin: QuorumProofPlugin;
+  plugin: TrustoraPlugin;
   source: string;
   eventsDelivered: number;
   eventErrors: number;
@@ -65,8 +65,8 @@ function withTimeout<T>(p: Promise<T>, ms: number, what: string): Promise<T> {
   ]).finally(() => clearTimeout(timer));
 }
 
-export function validatePlugin(candidate: unknown): asserts candidate is QuorumProofPlugin {
-  const p = candidate as Partial<QuorumProofPlugin> | null;
+export function validatePlugin(candidate: unknown): asserts candidate is TrustoraPlugin {
+  const p = candidate as Partial<TrustoraPlugin> | null;
   if (!p || typeof p !== 'object') throw new Error('plugin export is not an object');
   if (typeof p.name !== 'string' || !NAME_RE.test(p.name)) {
     throw new Error(`invalid plugin name ${JSON.stringify(p.name)} (must match ${NAME_RE})`);
@@ -103,7 +103,7 @@ export class PluginRegistry {
 
   /** Register an already-constructed plugin (used by tests and by load()). */
   async register(
-    plugin: QuorumProofPlugin,
+    plugin: TrustoraPlugin,
     config: Readonly<Record<string, unknown>> = {},
     source = '<inline>',
   ): Promise<void> {

@@ -8,6 +8,6 @@ crate-type = ["rlib"]
 
 [dev-dependencies]
 soroban-sdk = { workspace = true, features = ["testutils"] }
-quorum_proof = { path = "../quorum_proof", features = ["testutils"] }
+trustora = { path = "../trustora", features = ["testutils"] }
 sbt_registry = { path = "../sbt_registry", features = ["testutils"] }
 zk_verifier = { path = "../zk_verifier", features = ["testutils"] }

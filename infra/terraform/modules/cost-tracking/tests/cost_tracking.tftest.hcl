@@ -2,7 +2,7 @@
 # Issue #1657: Terraform native tests for the cost-tracking module.
 
 variables {
-  project            = "quorumproof"
+  project            = "trustora"
   environment        = "staging"
   team               = "platform"
   monthly_budget_usd = 100
@@ -14,7 +14,7 @@ run "plan_budget_and_anomaly_detection" {
   command = plan
 
   assert {
-    condition     = aws_budgets_budget.monthly.name == "quorumproof-staging-monthly"
+    condition     = aws_budgets_budget.monthly.name == "trustora-staging-monthly"
     error_message = "Budget name must follow <project>-<environment>-monthly pattern."
   }
 
@@ -56,7 +56,7 @@ run "plan_default_tags_output" {
   command = plan
 
   assert {
-    condition     = output.default_tags["Project"] == "quorumproof"
+    condition     = output.default_tags["Project"] == "trustora"
     error_message = "default_tags must include Project tag."
   }
 

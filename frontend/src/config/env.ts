@@ -6,7 +6,7 @@
 interface EnvConfig {
   STELLAR_NETWORK: string;
   STELLAR_RPC_URL: string;
-  CONTRACT_QUORUM_PROOF: string;
+  CONTRACT_TRUSTORA: string;
   CONTRACT_SBT_REGISTRY: string;
   CONTRACT_ZK_VERIFIER: string;
 }
@@ -19,7 +19,7 @@ function validateEnv(): EnvConfig {
   const requiredVars = [
     'VITE_STELLAR_NETWORK',
     'VITE_STELLAR_RPC_URL',
-    'VITE_CONTRACT_QUORUM_PROOF',
+    'VITE_CONTRACT_TRUSTORA',
     'VITE_CONTRACT_SBT_REGISTRY',
     'VITE_CONTRACT_ZK_VERIFIER',
   ];
@@ -32,12 +32,12 @@ function validateEnv(): EnvConfig {
   if (missingVars.length > 0) {
     if (import.meta.env.PROD) {
       throw new Error(
-        `[QuorumProof] Missing required production environment variables: ${missingVars.join(', ')}.`
+        `[Trustora] Missing required production environment variables: ${missingVars.join(', ')}.`
       );
     }
 
     console.warn(
-      `[QuorumProof] Missing env vars: ${missingVars.join(', ')}. Using development defaults.`
+      `[Trustora] Missing env vars: ${missingVars.join(', ')}. Using development defaults.`
     );
   }
 
@@ -46,14 +46,14 @@ function validateEnv(): EnvConfig {
 
   if (import.meta.env.PROD && network && !['testnet', 'mainnet', 'futurenet', 'standalone'].includes(network)) {
     throw new Error(
-      `[QuorumProof] Invalid VITE_STELLAR_NETWORK "${network}". Expected testnet, mainnet, futurenet, or standalone.`
+      `[Trustora] Invalid VITE_STELLAR_NETWORK "${network}". Expected testnet, mainnet, futurenet, or standalone.`
     );
   }
 
   return {
     STELLAR_NETWORK: network ?? 'testnet',
     STELLAR_RPC_URL: rpcUrl ?? 'https://soroban-testnet.stellar.org',
-    CONTRACT_QUORUM_PROOF: import.meta.env.VITE_CONTRACT_QUORUM_PROOF?.trim() ?? '',
+    CONTRACT_TRUSTORA: import.meta.env.VITE_CONTRACT_TRUSTORA?.trim() ?? '',
     CONTRACT_SBT_REGISTRY: import.meta.env.VITE_CONTRACT_SBT_REGISTRY?.trim() ?? '',
     CONTRACT_ZK_VERIFIER: import.meta.env.VITE_CONTRACT_ZK_VERIFIER?.trim() ?? '',
   };
@@ -66,7 +66,7 @@ export const env = validateEnv();
 export const {
   STELLAR_NETWORK,
   STELLAR_RPC_URL,
-  CONTRACT_QUORUM_PROOF,
+  CONTRACT_TRUSTORA,
   CONTRACT_SBT_REGISTRY,
   CONTRACT_ZK_VERIFIER,
 } = env;

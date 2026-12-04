@@ -2,8 +2,8 @@
 
 ## Overview
 
-QuorumProof's performance-critical code is the Soroban smart contracts
-(`contracts/quorum_proof`, `contracts/sbt_registry`, `contracts/zk_verifier`).
+Trustora's performance-critical code is the Soroban smart contracts
+(`contracts/trustora`, `contracts/sbt_registry`, `contracts/zk_verifier`).
 For a smart contract, "performance" means **on-chain resource consumption**
 (CPU instructions and memory bytes, metered deterministically by
 `soroban-sdk`'s budget system) rather than wall-clock time — wall-clock
@@ -24,7 +24,7 @@ and extend it, and where its coverage currently stops.
 - `issue_credential`, `create_slice`, `attest`, `revoke_credential`
 - `mint_sbt`, `burn_sbt` (sbt_registry)
 - `verify_claim`, `verify_plonk_proof`, `verify_aggregate_proof` (zk_verifier)
-- `verify_engineer` (full cross-contract QuorumProof → SbtRegistry → ZkVerifier path)
+- `verify_engineer` (full cross-contract Trustora → SbtRegistry → ZkVerifier path)
 - `batch_issue_credentials`, `verify_attestations_batch` (batch operations)
 
 Each measurement resets the budget (`env.budget().reset_default()`), runs
@@ -45,7 +45,7 @@ threshold bump silently hides a regression from every future run.
 Run the fixed-threshold suite:
 
 ```bash
-cargo test -p quorum-proof-benches --test benchmarks -- --nocapture
+cargo test -p trustora-benches --test benchmarks -- --nocapture
 ```
 
 `scripts/benchmark_compare.sh` wraps this and extracts the printed
@@ -63,7 +63,7 @@ O(n²) while staying under threshold at today's n). `bench_*_scaling` tests
 in the same file run an operation across a range of `n` (capped at the
 contract's own limits — `MAX_ATTESTORS_PER_SLICE` = 20,
 `MAX_BATCH_SIZE` = 50 — since no real call can exceed those) and record each
-`(n, cpu, mem)` point via `quorum_proof_benches::scaling::record_point`.
+`(n, cpu, mem)` point via `trustora_benches::scaling::record_point`.
 
 `benches/src/bin/scaling_report.rs` then:
 

@@ -91,7 +91,7 @@ describe('OAuth2 Services and Routes (#1442)', () => {
 
   function signLinkMessage(provider: string, subject: string, keypair: Keypair): string {
     const message = Buffer.from(
-      `QuorumProof OAuth2 Identity Link\nprovider:${provider}\nsubject:${subject}\naddress:${keypair.publicKey()}`,
+      `Trustora OAuth2 Identity Link\nprovider:${provider}\nsubject:${subject}\naddress:${keypair.publicKey()}`,
       'utf8'
     );
     return keypair.sign(message).toString('hex');

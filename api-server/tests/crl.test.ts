@@ -56,7 +56,7 @@ describe('GET /api/credentials/crl', () => {
     expect(res.body.revokedCertificates).toHaveLength(1);
     expect(res.body.revokedCertificates[0].serialNumber).toBe('2');
     expect(res.body.revokedCertificates[0].reason).toBe('unspecified');
-    expect(res.body.issuer).toBe('QuorumProof');
+    expect(res.body.issuer).toBe('Trustora');
     expect(res.body.thisUpdate).toBeTruthy();
     expect(res.body.nextUpdate).toBeTruthy();
   });

@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof maintains an immutable audit trail of all credential and attestation events on the Stellar blockchain. This document describes the audit log format, event types, parsing examples, and retention policy.
+Trustora maintains an immutable audit trail of all credential and attestation events on the Stellar blockchain. This document describes the audit log format, event types, parsing examples, and retention policy.
 
 All events are emitted as Stellar contract events and indexed by the Prometheus exporter for monitoring and alerting.
 
@@ -37,7 +37,7 @@ Emitted when a new credential is issued.
 - `expires_at` (u64): Unix timestamp of expiration (0 = no expiration)
 
 **Metrics Updated:**
-- `quorumproof_credentials_issued_total` (counter +1)
+- `trustora_credentials_issued_total` (counter +1)
 
 ---
 
@@ -62,7 +62,7 @@ Emitted when a credential is revoked by the issuer.
 - `reason` (String): Optional reason for revocation
 
 **Metrics Updated:**
-- `quorumproof_credentials_revoked_total` (counter +1)
+- `trustora_credentials_revoked_total` (counter +1)
 
 ---
 
@@ -89,7 +89,7 @@ Emitted when a new quorum slice is created.
 - `threshold` (u32): Minimum number of attestations required
 
 **Metrics Updated:**
-- `quorumproof_active_slices_total` (gauge +1)
+- `trustora_active_slices_total` (gauge +1)
 
 ---
 
@@ -138,8 +138,8 @@ Emitted when an attestor signs a credential.
 - `signature` (Bytes): Cryptographic signature
 
 **Metrics Updated:**
-- `quorumproof_attestations_total` (counter +1)
-- `quorumproof_attestation_success_rate` (gauge recalculated)
+- `trustora_attestations_total` (counter +1)
+- `trustora_attestation_success_rate` (gauge recalculated)
 
 ---
 
@@ -164,7 +164,7 @@ Emitted when a ZK proof is requested for conditional verification.
 - `requester` (Address): Address requesting the proof
 
 **Metrics Updated:**
-- `quorumproof_proof_requests_total` (counter +1)
+- `trustora_proof_requests_total` (counter +1)
 
 ---
 
@@ -209,7 +209,7 @@ Emitted when the contract is paused by an admin.
 - `reason` (String): Reason for pause
 
 **Metrics Updated:**
-- `quorumproof_contract_paused` (gauge = 1)
+- `trustora_contract_paused` (gauge = 1)
 
 ---
 
@@ -230,7 +230,7 @@ Emitted when the contract is unpaused.
 - `unpaused_by` (Address): Admin address that unpaused the contract
 
 **Metrics Updated:**
-- `quorumproof_contract_paused` (gauge = 0)
+- `trustora_contract_paused` (gauge = 0)
 
 ---
 
@@ -257,7 +257,7 @@ Emitted when a rate limit is exceeded for an address.
 - `window_seconds` (u32): Time window for the limit
 
 **Metrics Updated:**
-- `quorumproof_rate_limit_hits_total` (counter +1, labelled by `address`)
+- `trustora_rate_limit_hits_total` (counter +1, labelled by `address`)
 
 ---
 
@@ -269,7 +269,7 @@ Emitted when a rate limit is exceeded for an address.
 ```bash
 # Extract all CredentialIssued events from Prometheus metrics
 curl -s http://localhost:9090/api/v1/query \
-  'quorumproof_credentials_issued_total' | \
+  'trustora_credentials_issued_total' | \
   jq '.data.result[] | {timestamp: .timestamp, value: .value}'
 ```
 
@@ -300,7 +300,7 @@ for event in issued:
 CRED_ID=42
 
 curl -s http://localhost:9090/api/v1/query \
-  "quorumproof_credential_events{credential_id=\"$CRED_ID\"}" | \
+  "trustora_credential_events{credential_id=\"$CRED_ID\"}" | \
   jq '.data.result[] | {event: .metric.event_type, timestamp: .timestamp}'
 ```
 
@@ -431,7 +431,7 @@ for cred_id, info in coverage.items():
 ```bash
 # Export all metrics for a time range
 curl -s 'http://localhost:9090/api/v1/query_range' \
-  --data-urlencode 'query=quorumproof_*' \
+  --data-urlencode 'query=trustora_*' \
   --data-urlencode 'start=1716000000' \
   --data-urlencode 'end=1716086400' \
   --data-urlencode 'step=60s' | jq . > audit_export.json
@@ -453,7 +453,7 @@ soroban contract invoke \
 
 ```bash
 # Snapshots are already in JSON format
-cat backups/snapshots/quorumproof-2026-05-29.json | jq . > audit_export.json
+cat backups/snapshots/trustora-2026-05-29.json | jq . > audit_export.json
 ```
 
 ---
@@ -462,7 +462,7 @@ cat backups/snapshots/quorumproof-2026-05-29.json | jq . > audit_export.json
 
 ### Regulatory Requirements
 
-QuorumProof audit logs support compliance with:
+Trustora audit logs support compliance with:
 - **SOC 2 Type II**: Complete audit trail of all state changes
 - **GDPR**: Credential holder can request audit trail for their credentials
 - **ISO 27001**: Immutable event log for security incident investigation

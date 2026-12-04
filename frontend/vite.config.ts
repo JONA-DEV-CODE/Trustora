@@ -8,7 +8,7 @@ export default defineConfig(({ command, mode }) => {
     const requiredVars = [
       'VITE_STELLAR_NETWORK',
       'VITE_STELLAR_RPC_URL',
-      'VITE_CONTRACT_QUORUM_PROOF',
+      'VITE_CONTRACT_TRUSTORA',
       'VITE_CONTRACT_SBT_REGISTRY',
       'VITE_CONTRACT_ZK_VERIFIER',
     ];
@@ -19,14 +19,14 @@ export default defineConfig(({ command, mode }) => {
 
     if (missingVars.length > 0) {
       throw new Error(
-        `[QuorumProof] Production build blocked. Missing required environment variables: ${missingVars.join(', ')}.`
+        `[Trustora] Production build blocked. Missing required environment variables: ${missingVars.join(', ')}.`
       );
     }
 
     const network = env.VITE_STELLAR_NETWORK?.trim();
     if (network && !['testnet', 'mainnet', 'futurenet', 'standalone'].includes(network)) {
       throw new Error(
-        `[QuorumProof] Production build blocked. Invalid VITE_STELLAR_NETWORK "${network}".`
+        `[Trustora] Production build blocked. Invalid VITE_STELLAR_NETWORK "${network}".`
       );
     }
   }

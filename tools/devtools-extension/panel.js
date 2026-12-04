@@ -1,4 +1,4 @@
-// QuorumProof DevTools panel (#1674).
+// Trustora DevTools panel (#1674).
 //
 // Records Soroban RPC calls finished in the inspected page and shows them in a table.
 // Parsing lives in src/inspect.js so it can be tested without Chrome.

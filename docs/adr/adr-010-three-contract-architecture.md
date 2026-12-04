@@ -10,7 +10,7 @@ Accepted
 
 ## Context
 
-QuorumProof has three separate concerns:
+Trustora has three separate concerns:
 
 1. **Credential and trust logic**: issuing credentials, defining quorum slices,
    collecting attestations and deciding whether a credential is attested.
@@ -26,7 +26,7 @@ verification lands. Token logic is small and should rarely change.
 
 ## Problem Statement
 
-Should QuorumProof be one contract or several? If several, how do they
+Should Trustora be one contract or several? If several, how do they
 communicate?
 
 ## Alternatives Considered
@@ -35,17 +35,17 @@ communicate?
 
 **Pros**: No cross-contract calls, one address, one upgrade, atomic state.
 
-**Cons**: WASM size limits. `quorum_proof` alone is already large. Swapping out
+**Cons**: WASM size limits. `trustora` alone is already large. Swapping out
 the ZK verifier would mean upgrading the entire credential store. Every change
 widens the review scope for security-critical code.
 
 ### Option 2: Three contracts with crate dependencies
 
-`sbt_registry` imports `quorum_proof` as a Rust crate and uses its generated client.
+`sbt_registry` imports `trustora` as a Rust crate and uses its generated client.
 
 **Pros**: Type-safe cross-contract calls.
 
-**Cons**: Circular crate dependency once `quorum_proof` needs to reference
+**Cons**: Circular crate dependency once `trustora` needs to reference
 `sbt_registry`. Bundling another contract's code into a WASM also inflates it.
 
 ### Option 3: Three contracts, calls via `env.invoke_contract` (chosen)
@@ -63,16 +63,16 @@ Deploy three contracts:
 
 | Contract | Responsibility |
 |---|---|
-| `quorum_proof` | Credentials, slices, attestations, disputes, recovery, admin controls |
-| `sbt_registry` | Soulbound tokens; checks credential status in `quorum_proof` before minting |
+| `trustora` | Credentials, slices, attestations, disputes, recovery, admin controls |
+| `sbt_registry` | Soulbound tokens; checks credential status in `trustora` before minting |
 | `zk_verifier` | Claim verification (stub), verifying keys, proof metadata |
 
 Cross-contract calls in production code go through `env.invoke_contract`,
 using peer addresses stored in contract configuration:
 
-- `sbt_registry` → `quorum_proof` (credential status checks before minting);
-- `quorum_proof` → `zk_verifier` (`verify_groth16_proof`);
-- `quorum_proof` → `sbt_registry` (`get_tokens_by_owner`).
+- `sbt_registry` → `trustora` (credential status checks before minting);
+- `trustora` → `zk_verifier` (`verify_groth16_proof`);
+- `trustora` → `sbt_registry` (`get_tokens_by_owner`).
 
 Crate dependencies between contracts are allowed only as dev-dependencies
 (generated clients for tests). This avoids circular crate dependencies and
@@ -94,7 +94,7 @@ verifier upgrade can't corrupt credential state (see
 
 ### Negative
 
-- Cross-contract calls are not type-checked. A renamed `quorum_proof` function
+- Cross-contract calls are not type-checked. A renamed `trustora` function
   breaks `sbt_registry` at runtime.
 - Deployment has to wire the addresses together (`sbt_registry.initialize(admin, qp_id)`).
 
@@ -102,15 +102,15 @@ verifier upgrade can't corrupt credential state (see
 
 | Risk | Likelihood | Impact | Mitigation |
 |------|-----------|--------|------------|
-| `quorum_proof` renames or removes a function that `sbt_registry` invokes | Med | High | `scripts/upgrade/check_state_compat.py` fails on removed/changed public functions; integration tests in `contracts/integration_tests` exercise cross-contract paths |
+| `trustora` renames or removes a function that `sbt_registry` invokes | Med | High | `scripts/upgrade/check_state_compat.py` fails on removed/changed public functions; integration tests in `contracts/integration_tests` exercise cross-contract paths |
 | Contracts on a network point to wrong peer addresses | Low | High | `environments.toml` + deploy scripts; address checks in the deployment guide |
 | Cross-contract call failure leaves partial state | Low | Med | Chaos tests (`contracts/integration_tests/src/chaos.rs`) |
 
 ## Related Code
 
-- `contracts/quorum_proof/src/lib.rs`: `QuorumProofContract`
-- `contracts/sbt_registry/src/lib.rs`: `invoke_contract` calls to `quorum_proof`
-- `contracts/quorum_proof/Cargo.toml`: peer contracts as dev-dependencies only
+- `contracts/trustora/src/lib.rs`: `TrustoraContract`
+- `contracts/sbt_registry/src/lib.rs`: `invoke_contract` calls to `trustora`
+- `contracts/trustora/Cargo.toml`: peer contracts as dev-dependencies only
 - `contracts/zk_verifier/src/lib.rs`: `ZkVerifierContract`
 - `Cargo.toml`: workspace members
 

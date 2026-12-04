@@ -2,13 +2,13 @@
 // Simulates contract call failures, verifies graceful degradation,
 // and exercises boundary conditions across contract boundaries.
 
-use quorum_proof::{ClaimType as QpClaimType, QuorumProofContract, QuorumProofContractClient};
+use trustora::{ClaimType as QpClaimType, TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use zk_verifier::{ClaimType, ZkVerifierContract, ZkVerifierContractClient};
 use soroban_sdk::{testutils::Address as _, Bytes, BytesN, Env, Vec};
 
 struct Contracts<'a> {
-    qp: QuorumProofContractClient<'a>,
+    qp: TrustoraContractClient<'a>,
     sbt: SbtRegistryContractClient<'a>,
     zk: ZkVerifierContractClient<'a>,
     admin: soroban_sdk::Address,
@@ -21,8 +21,8 @@ fn setup(env: &Env) -> Contracts<'_> {
     env.mock_all_auths_allowing_non_root_auth();
     let admin = soroban_sdk::Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);

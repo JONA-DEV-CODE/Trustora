@@ -1,4 +1,4 @@
-# Pre-commit hooks for QuorumProof (#1672).
+# Pre-commit hooks for Trustora (#1672).
 #
 # Install once:   pip install pre-commit && pre-commit install
 # Run on all:     pre-commit run --all-files
@@ -46,7 +46,7 @@ repos:
       - id: cargo-check
         name: cargo check (wasm32 contracts)
         description: Type-checks the contract crates for the wasm target.
-        entry: cargo check --target wasm32-unknown-unknown -p quorum_proof -p sbt_registry -p zk_verifier
+        entry: cargo check --target wasm32-unknown-unknown -p trustora -p sbt_registry -p zk_verifier
         language: system
         types: [rust]
         pass_filenames: false

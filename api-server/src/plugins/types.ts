@@ -1,9 +1,9 @@
 /**
- * #1647 — Plugin contract for the QuorumProof API server.
+ * #1647 — Plugin contract for the Trustora API server.
  *
- * A plugin is an ES module whose default export is a {@link QuorumProofPlugin}
+ * A plugin is an ES module whose default export is a {@link TrustoraPlugin}
  * (or a factory returning one). Plugins are loaded at startup from the
- * QUORUMPROOF_PLUGINS env var and can:
+ * TRUSTORA_PLUGINS env var and can:
  *
  *   - mount HTTP routes under /api/plugins/<name>
  *   - react to credential/attestation events (the same events sent to
@@ -21,7 +21,7 @@ import type { WsBroadcastEvent } from '../ws/subscriptions.js';
 /** Bumped only on breaking changes to this file. */
 export const PLUGIN_API_VERSION = 1;
 
-/** Events delivered to {@link QuorumProofPlugin.onEvent}. */
+/** Events delivered to {@link TrustoraPlugin.onEvent}. */
 export type PluginEvent = Readonly<WsBroadcastEvent>;
 
 export interface PluginHealthResult {
@@ -41,7 +41,7 @@ export interface PluginContext {
   /** Router mounted at /api/plugins/<name>. Inherits /api middleware (auth, rate limits). */
   readonly router: Router;
   readonly logger: PluginLogger;
-  /** This plugin's entry from QUORUMPROOF_PLUGIN_CONFIG (or {}). Treat as read-only. */
+  /** This plugin's entry from TRUSTORA_PLUGIN_CONFIG (or {}). Treat as read-only. */
   readonly config: Readonly<Record<string, unknown>>;
   /** Host API version, for plugins that support several. */
   readonly apiVersion: number;
@@ -49,7 +49,7 @@ export interface PluginContext {
   registerHealthCheck(checkName: string, check: () => Promise<PluginHealthResult>): void;
 }
 
-export interface QuorumProofPlugin {
+export interface TrustoraPlugin {
   /** Unique, URL-safe: /^[a-z0-9][a-z0-9-]{0,62}$/ */
   readonly name: string;
   /** Plugin's own semver, reported in logs. */
@@ -72,7 +72,7 @@ export interface QuorumProofPlugin {
 
 /** A module's default export may be the plugin itself or a (possibly async) factory. */
 export type PluginModuleExport =
-  | QuorumProofPlugin
-  | ((config: Readonly<Record<string, unknown>>) => QuorumProofPlugin | Promise<QuorumProofPlugin>);
+  | TrustoraPlugin
+  | ((config: Readonly<Record<string, unknown>>) => TrustoraPlugin | Promise<TrustoraPlugin>);
 
 export type { StructuredLogger };

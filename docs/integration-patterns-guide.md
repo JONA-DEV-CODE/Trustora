@@ -1,6 +1,6 @@
 # Integration Patterns Guide
 
-Third-party developers integrating with QuorumProof generally build one of
+Third-party developers integrating with Trustora generally build one of
 three kinds of application: an **issuer** service that mints credentials, a
 **verifier** service that checks a credential before granting access to
 something, or an **auditor** service that reviews credential and dispute
@@ -40,7 +40,7 @@ Issuer backend
   ├─ Idempotency store (subject, credential_type) → credential_id
   │     Prevents re-issuing the same credential on retry
   │
-  ├─ issue_credential() ──> Soroban RPC ──> quorum_proof contract
+  ├─ issue_credential() ──> Soroban RPC ──> trustora contract
   │
   └─ Event listener (CredentialIssued) ──> update internal system of record
 ```
@@ -62,7 +62,7 @@ async function issueCredential(
   metadataHash: Buffer,
 ): Promise<bigint> {
   const server = new SorobanRpc.Server(process.env.SOROBAN_RPC_URL!);
-  const contract = new Contract(process.env.CONTRACT_QUORUM_PROOF!);
+  const contract = new Contract(process.env.CONTRACT_TRUSTORA!);
 
   const account = await server.getAccount(issuerKeypair.publicKey());
   const tx = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: process.env.NETWORK_PASSPHRASE! })
@@ -134,7 +134,7 @@ only one leads to false positives.
 
 ```typescript
 async function verifyCredential(credentialId: bigint, sliceId: bigint): Promise<boolean> {
-  const contract = new Contract(process.env.CONTRACT_QUORUM_PROOF!);
+  const contract = new Contract(process.env.CONTRACT_TRUSTORA!);
   const server = new SorobanRpc.Server(process.env.SOROBAN_RPC_URL!);
 
   const credential = await simulateRead(server, contract, "get_credential", credentialId);

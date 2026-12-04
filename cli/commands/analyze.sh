@@ -1,18 +1,18 @@
 #!/bin/bash
-# cli/commands/analyze.sh — Quorum slice analysis CLI for QuorumProof.
+# cli/commands/analyze.sh — Quorum slice analysis CLI for Trustora.
 #
-# Queries the quorum_proof contract for a slice's configuration and computes
+# Queries the trustora contract for a slice's configuration and computes
 # coverage metrics: how many attestors have signed vs. the threshold required.
 #
 # Usage:
-#   ./cli/qp analyze [options]
+#   ./cli/trustora analyze [options]
 #   ./cli/commands/analyze.sh [options]
 #
 # Options:
 #   --slice-id <id>           Slice ID to analyze (required)
 #   --network <network>       Stellar network to query (default: testnet)
-#   --contract <address>      quorum_proof contract address
-#                             (default: $CONTRACT_QUORUM_PROOF from .env)
+#   --contract <address>      trustora contract address
+#                             (default: $CONTRACT_TRUSTORA from .env)
 #   --output <json|table>     Output format (default: table)
 #   --source <key>            Stellar key for simulation (default: deployer)
 #   --help, -h                Show this help message
@@ -43,30 +43,30 @@ error() { echo -e "${RED}[analyze] ERROR:${RESET} $*" >&2; }
 
 # ── Help ──────────────────────────────────────────────────────────────────────
 print_help() {
-  echo -e "${BOLD}qp analyze${RESET} — Analyze a QuorumProof quorum slice"
+  echo -e "${BOLD}trustora analyze${RESET} — Analyze a Trustora quorum slice"
   echo ""
   echo -e "${BOLD}USAGE${RESET}"
-  echo "  ./cli/qp analyze --slice-id <id> [options]"
+  echo "  ./cli/trustora analyze --slice-id <id> [options]"
   echo ""
   echo -e "${BOLD}OPTIONS${RESET}"
   echo "  --slice-id <id>       Slice ID to analyze (required)"
   echo "  --network <network>   Network to query: testnet|mainnet|futurenet|standalone"
   echo "                        (default: testnet, or \$STELLAR_NETWORK)"
-  echo "  --contract <address>  quorum_proof contract address"
-  echo "                        (default: \$CONTRACT_QUORUM_PROOF)"
+  echo "  --contract <address>  trustora contract address"
+  echo "                        (default: \$CONTRACT_TRUSTORA)"
   echo "  --output <format>     Output format: json|table (default: table)"
   echo "  --source <key>        Stellar key for simulation (default: deployer)"
   echo "  --help, -h            Show this help message"
   echo ""
   echo -e "${BOLD}EXAMPLES${RESET}"
   echo "  # Analyze slice 7 on testnet"
-  echo "  ./cli/qp analyze --slice-id 7"
+  echo "  ./cli/trustora analyze --slice-id 7"
   echo ""
   echo "  # JSON output for scripting"
-  echo "  ./cli/qp analyze --slice-id 7 --output json"
+  echo "  ./cli/trustora analyze --slice-id 7 --output json"
   echo ""
   echo "  # Query mainnet with an explicit contract address"
-  echo "  ./cli/qp analyze --slice-id 7 --network mainnet --contract C..."
+  echo "  ./cli/trustora analyze --slice-id 7 --network mainnet --contract C..."
   echo ""
   echo -e "${BOLD}OUTPUT${RESET}"
   echo "  Reports the slice's attestors, threshold requirement, and coverage:"
@@ -81,7 +81,7 @@ print_help() {
 # ── Argument defaults ─────────────────────────────────────────────────────────
 SLICE_ID=""
 NETWORK="${STELLAR_NETWORK:-testnet}"
-CONTRACT_ADDRESS="${CONTRACT_QUORUM_PROOF:-}"
+CONTRACT_ADDRESS="${CONTRACT_TRUSTORA:-}"
 OUTPUT_FORMAT="table"
 SOURCE_KEY="deployer"
 
@@ -114,7 +114,7 @@ while [ $# -gt 0 ]; do
       ;;
     *)
       error "Unknown option: '$1'"
-      echo "Run './cli/qp analyze --help' for usage."
+      echo "Run './cli/trustora analyze --help' for usage."
       exit 2
       ;;
   esac
@@ -152,7 +152,7 @@ case "$OUTPUT_FORMAT" in
 esac
 
 if [ -z "$CONTRACT_ADDRESS" ]; then
-  error "Contract address is required. Set \$CONTRACT_QUORUM_PROOF in .env or pass --contract <address>"
+  error "Contract address is required. Set \$CONTRACT_TRUSTORA in .env or pass --contract <address>"
   exit 1
 fi
 
@@ -303,7 +303,7 @@ EOF
   table)
     echo ""
     echo -e "${BOLD}╔══════════════════════════════════════════╗${RESET}"
-    echo -e "${BOLD}║      QuorumProof Slice Analysis Report   ║${RESET}"
+    echo -e "${BOLD}║      Trustora Slice Analysis Report   ║${RESET}"
     echo -e "${BOLD}╚══════════════════════════════════════════╝${RESET}"
     echo ""
     printf "  %-24s %s\n" "Slice ID:"            "$SLICE_ID"

@@ -76,7 +76,7 @@ done < <(jq -r '.backups[] | select(.status == "verified") | [.file, .sha256, .n
 
 # ── 2. Files on disk → manifest entries ─────────────────────────────────────
 if [[ -d "$BACKUP_DIR" ]]; then
-  for f in "$BACKUP_DIR"/quorumproof-*.json "$BACKUP_DIR"/quorumproof-*.json.enc; do
+  for f in "$BACKUP_DIR"/trustora-*.json "$BACKUP_DIR"/trustora-*.json.enc; do
     [[ -f "$f" ]] || continue
     name="$(basename "$f")"
     known="$(jq --arg f "$name" '[.backups[] | select(.file == $f and .status == "verified")] | length > 0' "$MANIFEST")"

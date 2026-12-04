@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Code Coverage Reporting Script
-# Generates coverage reports for the QuorumProof frontend
+# Generates coverage reports for the Trustora frontend
 
 set -e
 

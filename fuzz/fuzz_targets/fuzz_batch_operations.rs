@@ -3,7 +3,7 @@
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::{testutils::Address as _, Address, Bytes, Env};
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+use trustora::{TrustoraContract, TrustoraContractClient};
 
 /// Fuzz testing for batch credential issuance operations at scale
 ///
@@ -40,8 +40,8 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register_contract(None, QuorumProofContract);
-    let client = QuorumProofContractClient::new(&env, &contract_id);
+    let contract_id = env.register_contract(None, TrustoraContract);
+    let client = TrustoraContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
 
     // Initialize contract; if it fails (e.g. already initialized) skip this input.
@@ -57,8 +57,8 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
     if input.test_single_issuer {
         let env1 = Env::default();
         env1.mock_all_auths();
-        let cid1 = env1.register_contract(None, QuorumProofContract);
-        let cl1 = QuorumProofContractClient::new(&env1, &cid1);
+        let cid1 = env1.register_contract(None, TrustoraContract);
+        let cl1 = TrustoraContractClient::new(&env1, &cid1);
         let admin1 = Address::generate(&env1);
         if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cl1.initialize(&admin1))).is_err() {
             return;
@@ -70,8 +70,8 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
     if input.test_multiple_issuers {
         let env2 = Env::default();
         env2.mock_all_auths();
-        let cid2 = env2.register_contract(None, QuorumProofContract);
-        let cl2 = QuorumProofContractClient::new(&env2, &cid2);
+        let cid2 = env2.register_contract(None, TrustoraContract);
+        let cl2 = TrustoraContractClient::new(&env2, &cid2);
         let admin2 = Address::generate(&env2);
         if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cl2.initialize(&admin2))).is_err() {
             return;
@@ -83,8 +83,8 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
     if input.test_verification {
         let env3 = Env::default();
         env3.mock_all_auths();
-        let cid3 = env3.register_contract(None, QuorumProofContract);
-        let cl3 = QuorumProofContractClient::new(&env3, &cid3);
+        let cid3 = env3.register_contract(None, TrustoraContract);
+        let cl3 = TrustoraContractClient::new(&env3, &cid3);
         let admin3 = Address::generate(&env3);
         if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| cl3.initialize(&admin3))).is_err() {
             return;
@@ -103,7 +103,7 @@ fuzz_target!(|input: BatchOperationsFuzzInput| {
 /// of requests under adversarial input, which should not register as a crash.
 fn test_single_issuer_batch(
     env: &Env,
-    client: &QuorumProofContractClient,
+    client: &TrustoraContractClient,
     input: &BatchOperationsFuzzInput,
 ) {
     let issuer = Address::generate(env);
@@ -146,7 +146,7 @@ fn test_single_issuer_batch(
 /// Test multiple issuers issuing batches.
 fn test_multiple_issuers_batch(
     env: &Env,
-    client: &QuorumProofContractClient,
+    client: &TrustoraContractClient,
     input: &BatchOperationsFuzzInput,
 ) {
     let num_issuers = ((input.batch_iterations as usize) % 5).max(2);
@@ -186,7 +186,7 @@ fn test_multiple_issuers_batch(
 /// Test large batch with integrity verification on a sample of issued credentials.
 fn test_large_batch_with_verification(
     env: &Env,
-    client: &QuorumProofContractClient,
+    client: &TrustoraContractClient,
     input: &BatchOperationsFuzzInput,
 ) {
     let issuer = Address::generate(env);
@@ -248,7 +248,7 @@ fn test_large_batch_with_verification(
 /// Probe progressively larger batch sizes without hard rate-based assertions.
 fn test_maximum_batch_size(
     env: &Env,
-    client: &QuorumProofContractClient,
+    client: &TrustoraContractClient,
     input: &BatchOperationsFuzzInput,
 ) {
     let issuer = Address::generate(env);

@@ -3,7 +3,7 @@
  * These map 1:1 to the on-chain data shapes returned by RPC calls.
  */
 
-// ── quorum_proof ────────────────────────────────────────────────────────────
+// ── trustora ────────────────────────────────────────────────────────────
 
 export interface Credential {
   id: bigint

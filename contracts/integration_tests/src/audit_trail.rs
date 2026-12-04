@@ -1,9 +1,9 @@
 // Issue #982: Credential Revocation with Proof
 // Tests for revocation event emission with reason and revocation history retrieval.
 
-use quorum_proof::{
+use trustora::{
     AttestationEventData, CredentialIssuedEventData, RevokeEventData, RevocationLogEntry,
-    QuorumProofContract, QuorumProofContractClient,
+    TrustoraContract, TrustoraContractClient,
 };
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use zk_verifier::{ZkVerifierContract, ZkVerifierContractClient};
@@ -14,7 +14,7 @@ use soroban_sdk::{
 };
 
 struct Contracts<'a> {
-    qp: QuorumProofContractClient<'a>,
+    qp: TrustoraContractClient<'a>,
     sbt: SbtRegistryContractClient<'a>,
     #[allow(dead_code)]
     zk: ZkVerifierContractClient<'a>,
@@ -28,8 +28,8 @@ fn setup(env: &Env) -> Contracts<'_> {
     env.mock_all_auths_allowing_non_root_auth();
     let admin = soroban_sdk::Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);
@@ -50,7 +50,7 @@ fn metadata(env: &Env) -> Bytes {
 }
 
 /// Returns true if the event log contains an event whose first topic is
-/// the given soroban_sdk::String value (used by quorum_proof events).
+/// the given soroban_sdk::String value (used by trustora events).
 fn has_string_topic_event(env: &Env, topic: &str) -> bool {
     let expected = String::from_str(env, topic);
     env.events().all().iter().any(|(_, topics, _)| {

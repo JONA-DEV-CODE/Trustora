@@ -47,7 +47,7 @@ LCOV_PATHS = {
 }
 
 WASM_DIR = ROOT / "target" / "wasm32-unknown-unknown" / "release"
-CONTRACT_NAMES = ("quorum_proof", "sbt_registry", "zk_verifier")
+CONTRACT_NAMES = ("trustora", "sbt_registry", "zk_verifier")
 
 
 @dataclass
@@ -244,7 +244,7 @@ def render_html(status: DevStatus) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuorumProof Development Status</title>
+<title>Trustora Development Status</title>
 <style>
   :root {{ color-scheme: light dark; --fg:#1d1d1f; --bg:#fff; --muted:#6e6e73; --line:#d2d2d7; --bad:#b42318; }}
   @media (prefers-color-scheme: dark) {{ :root {{ --fg:#f5f5f7; --bg:#1c1c1e; --muted:#98989d; --line:#3a3a3c; --bad:#ff6b6b; }} }}
@@ -264,7 +264,7 @@ def render_html(status: DevStatus) -> str:
 </head>
 <body>
 <main>
-  <h1>QuorumProof Development Status</h1>
+  <h1>Trustora Development Status</h1>
   <p class="muted">Generated {_e(status.generated_at)} · line coverage threshold {LINE_COVERAGE_THRESHOLD:g}%</p>
 
   <div class="cards">

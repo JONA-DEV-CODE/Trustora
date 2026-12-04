@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/restore_from_backup.sh — Restore QuorumProof contract state from encrypted backup.
+# scripts/restore_from_backup.sh — Restore Trustora contract state from encrypted backup.
 #
 # Usage:
 #   ./scripts/restore_from_backup.sh --backup path/to/backup.json [--contract ID] [--network testnet]
@@ -18,7 +18,7 @@ if [[ -f "$ROOT_DIR/.env" ]]; then
 fi
 
 BACKUP_FILE=""
-CONTRACT_ID="${CONTRACT_QUORUM_PROOF}"
+CONTRACT_ID="${CONTRACT_TRUSTORA}"
 NETWORK="${STELLAR_NETWORK:-testnet}"
 TEMP_DIR=$(mktemp -d)
 
@@ -58,7 +58,7 @@ if [[ ! -f "$BACKUP_FILE" ]]; then
 fi
 
 if [[ -z "$CONTRACT_ID" ]]; then
-  echo "Error: CONTRACT_QUORUM_PROOF must be set or --contract provided"
+  echo "Error: CONTRACT_TRUSTORA must be set or --contract provided"
   exit 1
 fi
 

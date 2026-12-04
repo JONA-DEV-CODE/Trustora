@@ -3,29 +3,29 @@
 
 variables {
   environment = "staging"
-  project     = "quorumproof"
+  project     = "trustora"
 }
 
 run "plan_secrets_created" {
   command = plan
 
   assert {
-    condition     = aws_secretsmanager_secret.stellar_deploy_key.name == "quorumproof/staging/stellar/deploy-key"
+    condition     = aws_secretsmanager_secret.stellar_deploy_key.name == "trustora/staging/stellar/deploy-key"
     error_message = "Stellar deploy key must follow <project>/<env>/stellar/deploy-key path."
   }
 
   assert {
-    condition     = aws_secretsmanager_secret.database_url.name == "quorumproof/staging/database/url"
+    condition     = aws_secretsmanager_secret.database_url.name == "trustora/staging/database/url"
     error_message = "Database URL secret must follow <project>/<env>/database/url path."
   }
 
   assert {
-    condition     = aws_secretsmanager_secret.api_jwt_secret.name == "quorumproof/staging/api-server/jwt-secret"
+    condition     = aws_secretsmanager_secret.api_jwt_secret.name == "trustora/staging/api-server/jwt-secret"
     error_message = "JWT secret must follow <project>/<env>/api-server/jwt-secret path."
   }
 
   assert {
-    condition     = aws_secretsmanager_secret.webhook_signing_key.name == "quorumproof/staging/api-server/webhook-signing-key"
+    condition     = aws_secretsmanager_secret.webhook_signing_key.name == "trustora/staging/api-server/webhook-signing-key"
     error_message = "Webhook signing key must follow <project>/<env>/api-server/webhook-signing-key path."
   }
 }
@@ -76,7 +76,7 @@ run "plan_access_policy_with_principals" {
   command = plan
 
   variables {
-    allowed_principal_arns = ["arn:aws:iam::123456789012:role/quorumproof-ecs-task"]
+    allowed_principal_arns = ["arn:aws:iam::123456789012:role/trustora-ecs-task"]
   }
 
   assert {

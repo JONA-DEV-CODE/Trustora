@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/deploy_multi_region.sh — Deploy QuorumProof contracts to multiple Stellar networks.
+# scripts/deploy_multi_region.sh — Deploy Trustora contracts to multiple Stellar networks.
 #
 # Usage:
 #   ./scripts/deploy_multi_region.sh [--networks testnet,mainnet] [--verify]
@@ -67,7 +67,7 @@ for NETWORK in "${NETWORK_ARRAY[@]}"; do
   # Deploy contracts
   DEPLOY_OUTPUT=$(mktemp)
   if soroban contract deploy \
-    --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \
+    --wasm target/wasm32-unknown-unknown/release/trustora.wasm \
     --network "$NETWORK" \
     --source-account deployer > "$DEPLOY_OUTPUT" 2>&1; then
     

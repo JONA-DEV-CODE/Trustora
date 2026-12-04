@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document outlines QuorumProof's approach to GDPR compliance, including data retention policies, the right to be forgotten, and data export functionality.
+This document outlines Trustora's approach to GDPR compliance, including data retention policies, the right to be forgotten, and data export functionality.
 
 ## Data Retention Policies
 

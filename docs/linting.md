@@ -1,6 +1,6 @@
 # Linting Standards
 
-This page is the single reference for how code is linted in QuorumProof
+This page is the single reference for how code is linted in Trustora
 (Issue #1679). It covers Rust, TypeScript/JavaScript, Python and the
 whitespace rules shared by all of them.
 

@@ -1,10 +1,10 @@
-# QuorumProof — Error Code Reference
+# Trustora — Error Code Reference
 
 All contract errors surface as `Error(Contract, #N)` in Soroban transaction results. This guide covers every error code across the three contracts, with the scenario that triggers it and how to recover.
 
 ---
 
-## QuorumProof Contract
+## Trustora Contract
 
 ### #1 — `CredentialNotFound`
 **Trigger:** A function was called with a `credential_id` that does not exist in storage.

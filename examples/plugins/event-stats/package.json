@@ -1,7 +1,7 @@
 {
-  "name": "@quorumproof/plugin-event-stats",
+  "name": "@trustora/plugin-event-stats",
   "version": "0.1.0",
-  "description": "Example QuorumProof API-server plugin: per-type credential event counters with an optional forwarder (issue #1647).",
+  "description": "Example Trustora API-server plugin: per-type credential event counters with an optional forwarder (issue #1647).",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -12,10 +12,10 @@
     "README.md"
   ],
   "keywords": [
-    "quorumproof",
-    "quorumproof-plugin"
+    "trustora",
+    "trustora-plugin"
   ],
-  "quorumproof": {
+  "trustora": {
     "apiVersion": 1
   },
   "peerDependencies": {

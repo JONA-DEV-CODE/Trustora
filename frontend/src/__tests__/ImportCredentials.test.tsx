@@ -3,7 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { parseJSON, parseCSV, parseImportFile } from '../lib/importUtils';
 import { ImportCredentialsDialog } from '../components/ImportCredentialsDialog';
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
 

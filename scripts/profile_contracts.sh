@@ -11,7 +11,7 @@ mkdir -p target
 echo "Running contract performance profiling..."
 
 # Capture benchmark output (--nocapture surfaces the budget numbers)
-RAW=$(cargo test -p quorum-proof-benches --test benchmarks -- --nocapture 2>&1)
+RAW=$(cargo test -p trustora-benches --test benchmarks -- --nocapture 2>&1)
 
 echo "$RAW"
 

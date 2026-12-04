@@ -4,12 +4,12 @@
 Accepted
 
 ## Context
-QuorumProof is designed to verify professional credentials across international borders without relying on a central authority. The system needs to support trust decisions made by individuals (engineers) who define their own network of attestors (universities, licensing bodies, employers).
+Trustora is designed to verify professional credentials across international borders without relying on a central authority. The system needs to support trust decisions made by individuals (engineers) who define their own network of attestors (universities, licensing bodies, employers).
 
 The Stellar whitepaper introduced Federated Byzantine Agreement (FBA) as a consensus model where each participant can define their own "quorum slice" — a set of trusted nodes whose agreement is sufficient for consensus. This model is fundamentally different from traditional Byzantine Fault Tolerance (BFT) which requires a fixed, known set of validators.
 
 ## Problem Statement
-How should QuorumProof establish trust in credentials when:
+How should Trustora establish trust in credentials when:
 1. There is no central authority to validate credentials
 2. Different engineers may trust different institutions
 3. Credentials must be verifiable across borders and jurisdictions
@@ -69,7 +69,7 @@ How should QuorumProof establish trust in credentials when:
   - Potential for network partitions if slices are poorly designed
 
 ## Decision
-**Adopt Federated Byzantine Agreement (FBA) as the trust model for QuorumProof.**
+**Adopt Federated Byzantine Agreement (FBA) as the trust model for Trustora.**
 
 Each engineer defines a personal quorum slice consisting of:
 - Their university (degree attestation)
@@ -80,7 +80,7 @@ Credentials are considered attested when the weighted sum of attestations from t
 
 ## Rationale
 
-1. **Alignment with Stellar**: QuorumProof is built on Stellar Soroban, which uses FBA. Adopting the same model ensures consistency and allows future integration with Stellar's native consensus.
+1. **Alignment with Stellar**: Trustora is built on Stellar Soroban, which uses FBA. Adopting the same model ensures consistency and allows future integration with Stellar's native consensus.
 
 2. **Individual Agency**: Engineers control their own trust networks rather than relying on a central authority. This is essential for a system designed to work across borders and jurisdictions.
 

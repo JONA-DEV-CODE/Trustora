@@ -1,6 +1,6 @@
 # Deployment Checklist
 
-This document provides a comprehensive checklist for deploying QuorumProof to production environments. Follow this checklist sequentially to ensure a safe and successful deployment.
+This document provides a comprehensive checklist for deploying Trustora to production environments. Follow this checklist sequentially to ensure a safe and successful deployment.
 
 ## Pre-Deployment Phase
 
@@ -68,7 +68,7 @@ This document provides a comprehensive checklist for deploying QuorumProof to pr
 
 ### Artifact Verification
 
-- [ ] `quorum_proof.wasm` exists and is valid
+- [ ] `trustora.wasm` exists and is valid
 - [ ] `sbt_registry.wasm` exists and is valid
 - [ ] `zk_verifier.wasm` exists and is valid
 - [ ] WASM files are not corrupted
@@ -98,7 +98,7 @@ This document provides a comprehensive checklist for deploying QuorumProof to pr
 
 ### Contract Deployment
 
-- [ ] Deploy `quorum_proof` contract
+- [ ] Deploy `trustora` contract
   - [ ] Deployment transaction succeeds
   - [ ] Contract address is recorded
   - [ ] Contract is verified on-chain
@@ -335,14 +335,14 @@ Use this script to verify deployment status:
 
 set -e
 
-echo "=== QuorumProof Deployment Verification ==="
+echo "=== Trustora Deployment Verification ==="
 
 # Check environment variables
 echo "Checking environment variables..."
 required_vars=(
   "STELLAR_NETWORK"
   "STELLAR_RPC_URL"
-  "CONTRACT_QUORUM_PROOF"
+  "CONTRACT_TRUSTORA"
   "CONTRACT_SBT_REGISTRY"
   "CONTRACT_ZK_VERIFIER"
 )
@@ -374,7 +374,7 @@ check_contract() {
   fi
 }
 
-check_contract "$CONTRACT_QUORUM_PROOF" "quorum_proof"
+check_contract "$CONTRACT_TRUSTORA" "trustora"
 check_contract "$CONTRACT_SBT_REGISTRY" "sbt_registry"
 check_contract "$CONTRACT_ZK_VERIFIER" "zk_verifier"
 
@@ -409,7 +409,7 @@ Use this script to rollback deployment:
 
 set -e
 
-echo "=== QuorumProof Deployment Rollback ==="
+echo "=== Trustora Deployment Rollback ==="
 
 # Confirm rollback
 read -p "Are you sure you want to rollback? (yes/no): " confirm
@@ -432,8 +432,8 @@ psql < backup/database.sql
 
 # Restart services
 echo "Restarting services..."
-systemctl restart quorum-proof-api
-systemctl restart quorum-proof-frontend
+systemctl restart trustora-api
+systemctl restart trustora-frontend
 
 # Verify rollback
 echo "Verifying rollback..."
@@ -464,7 +464,7 @@ echo "=== Rollback Complete ==="
 
 ### Getting Help
 
-- Check logs: `journalctl -u quorum-proof-api -f`
+- Check logs: `journalctl -u trustora-api -f`
 - Review error codes: See [Error Code Reference](./error-codes.md)
 - Contact support: support@quorumproof.io
 - Check status page: https://status.quorumproof.io

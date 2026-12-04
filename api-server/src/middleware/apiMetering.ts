@@ -10,7 +10,7 @@ export interface ApiMeter {
 }
 
 const REQUEST_DURATION_BUCKETS_SECONDS = [0.1, 0.5, 1, 2, 5];
-const HISTOGRAM_NAME = 'quorumproof_api_request_duration_seconds';
+const HISTOGRAM_NAME = 'trustora_api_request_duration_seconds';
 
 const meters = new Map<string, ApiMeter>();
 
@@ -68,12 +68,12 @@ export function getApiMeteringReport() {
 
 export function getApiMeteringPrometheus(): string {
   const lines = [
-    '# HELP quorumproof_api_requests_total Total API requests by route',
-    '# TYPE quorumproof_api_requests_total counter',
-    '# HELP quorumproof_api_errors_total Total API 5xx responses by route',
-    '# TYPE quorumproof_api_errors_total counter',
-    '# HELP quorumproof_api_avg_duration_ms Average API duration by route',
-    '# TYPE quorumproof_api_avg_duration_ms gauge',
+    '# HELP trustora_api_requests_total Total API requests by route',
+    '# TYPE trustora_api_requests_total counter',
+    '# HELP trustora_api_errors_total Total API 5xx responses by route',
+    '# TYPE trustora_api_errors_total counter',
+    '# HELP trustora_api_avg_duration_ms Average API duration by route',
+    '# TYPE trustora_api_avg_duration_ms gauge',
     `# HELP ${HISTOGRAM_NAME} API request duration by route`,
     `# TYPE ${HISTOGRAM_NAME} histogram`,
   ];
@@ -81,9 +81,9 @@ export function getApiMeteringPrometheus(): string {
   for (const [route, meter] of meters.entries()) {
     const label = route.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     const avg = meter.requests > 0 ? Math.round(meter.totalDurationMs / meter.requests) : 0;
-    lines.push(`quorumproof_api_requests_total{route="${label}"} ${meter.requests}`);
-    lines.push(`quorumproof_api_errors_total{route="${label}"} ${meter.errors}`);
-    lines.push(`quorumproof_api_avg_duration_ms{route="${label}"} ${avg}`);
+    lines.push(`trustora_api_requests_total{route="${label}"} ${meter.requests}`);
+    lines.push(`trustora_api_errors_total{route="${label}"} ${meter.errors}`);
+    lines.push(`trustora_api_avg_duration_ms{route="${label}"} ${avg}`);
     for (let i = 0; i < REQUEST_DURATION_BUCKETS_SECONDS.length; i++) {
       lines.push(
         `${HISTOGRAM_NAME}_bucket{route="${label}",le="${REQUEST_DURATION_BUCKETS_SECONDS[i]}"} ${meter.durationBuckets[i]}`,

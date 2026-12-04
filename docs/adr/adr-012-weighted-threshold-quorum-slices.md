@@ -102,8 +102,8 @@ CPU budget.
 
 ## Related Code
 
-- `contracts/quorum_proof/src/lib.rs`: `QuorumSlice`, `create_slice`, `create_weighted_slice`, `validate_weight`, `attest`, `is_attested`
-- `contracts/quorum_proof/src/proptest_slices.rs`: property tests for slice invariants
+- `contracts/trustora/src/lib.rs`: `QuorumSlice`, `create_slice`, `create_weighted_slice`, `validate_weight`, `attest`, `is_attested`
+- `contracts/trustora/src/proptest_slices.rs`: property tests for slice invariants
 
 ## References
 

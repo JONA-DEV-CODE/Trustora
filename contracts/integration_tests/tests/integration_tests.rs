@@ -11,7 +11,7 @@
 // paths, upgrade-safety checks exercised from a populated multi-contract
 // flow, and a performance budget check on the full flow.
 
-use quorum_proof::{ChallengeStatus, ClaimType as QpClaimType, QuorumProofContract, QuorumProofContractClient};
+use trustora::{ChallengeStatus, ClaimType as QpClaimType, TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use zk_verifier::{ClaimType, ZkVerifierContract, ZkVerifierContractClient};
 use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env, Vec};
@@ -19,7 +19,7 @@ use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env, Vec};
 // ── Shared setup ─────────────────────────────────────────────────────────────
 
 struct Contracts<'a> {
-    qp: QuorumProofContractClient<'a>,
+    qp: TrustoraContractClient<'a>,
     sbt: SbtRegistryContractClient<'a>,
     zk: ZkVerifierContractClient<'a>,
     admin: Address,
@@ -33,8 +33,8 @@ fn setup(env: &Env) -> Contracts<'_> {
 
     let admin = Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);
@@ -75,7 +75,7 @@ fn new_wasm_hash(env: &Env) -> BytesN<32> {
 /// any test that expects `upgrade` to logically succeed tolerates the
 /// resulting "Wasm does not exist" panic. Do NOT use this for tests
 /// asserting that `upgrade` itself must panic for auth/validation reasons.
-fn simulate_upgrade(qp: &QuorumProofContractClient, admin: &Address, wasm_hash: &BytesN<32>) {
+fn simulate_upgrade(qp: &TrustoraContractClient, admin: &Address, wasm_hash: &BytesN<32>) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         qp.upgrade(admin, wasm_hash);
     }));
@@ -339,7 +339,7 @@ fn revocation_after_mint_does_not_burn_existing_sbt() {
 
 // ── Contract upgrade safety, exercised from a populated multi-contract flow ─
 
-/// Upgrading the QuorumProof contract mid-flow must preserve the full
+/// Upgrading the Trustora contract mid-flow must preserve the full
 /// cross-contract state built up so far (credential, slice, attestation,
 /// SBT ownership) and leave the contract fully operational afterwards.
 #[test]

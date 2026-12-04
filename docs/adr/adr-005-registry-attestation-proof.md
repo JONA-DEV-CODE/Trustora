@@ -6,7 +6,7 @@ Accepted
 ## Context
 [government-licensing-integration.md](../government-licensing-integration.md) lets a government licensing body issue an on-chain credential after checking a candidate's permit against its own off-chain registry. The reference implementation for that check is a plain HTTPS `fetch()`: the issuer's backend calls the registry API, reads the JSON response, and moves on. Nothing about that fetch survives past the function call.
 
-The document nonetheless tells third-party verifiers that they are trusting "both the QuorumProof attestation quorum **and** the backing official record." That second half of the claim is currently unbacked. A dishonest or compromised issuer can call `issue_credential` with a `metadata_hash` that commits to whatever permit fields it wants — there is no artifact proving the registry ever returned that data, or that it was fetched recently enough to still be true. The on-chain quorum (ADR-001) protects against a single rogue *signer*; it does nothing to protect against a signer set that colludes, or is fed fabricated registry data by a compromised issuer backend.
+The document nonetheless tells third-party verifiers that they are trusting "both the Trustora attestation quorum **and** the backing official record." That second half of the claim is currently unbacked. A dishonest or compromised issuer can call `issue_credential` with a `metadata_hash` that commits to whatever permit fields it wants — there is no artifact proving the registry ever returned that data, or that it was fetched recently enough to still be true. The on-chain quorum (ADR-001) protects against a single rogue *signer*; it does nothing to protect against a signer set that colludes, or is fed fabricated registry data by a compromised issuer backend.
 
 We need a mechanism that lets a verifier — potentially months later, with no access to the issuer's infrastructure — confirm that a specific HTTPS response was actually returned by a specific registry endpoint at a specific time, and that the credential's on-chain commitment is bound to that exact response.
 
@@ -31,7 +31,7 @@ How do we prove, in a way independently re-checkable after the fact, that:
 - **Verdict**: Rejected — this is the gap this ADR closes.
 
 ### 3. Signed Registry-Attestation Oracle Committee (RAOC) ✓ **CHOSEN (Tier 2, default)**
-- **Description**: A quorum of *independent* oracle nodes (operated by different parties — e.g. the licensing body, a QuorumProof-operated witness, and a third-party auditor) each independently fetch the same registry endpoint, hash the response, and sign a structured attestation. An `m`-of-`n` threshold of attestations that agree on the response hash forms a Registry Attestation Quorum (RAQ), mirroring the existing FBA quorum-slice trust model from ADR-001 rather than introducing a new one.
+- **Description**: A quorum of *independent* oracle nodes (operated by different parties — e.g. the licensing body, a Trustora-operated witness, and a third-party auditor) each independently fetch the same registry endpoint, hash the response, and sign a structured attestation. An `m`-of-`n` threshold of attestations that agree on the response hash forms a Registry Attestation Quorum (RAQ), mirroring the existing FBA quorum-slice trust model from ADR-001 rather than introducing a new one.
 - **Pros**: Reuses cryptography and operational patterns already in this codebase (Ed25519 signing, threshold quorums, independent re-verification). No new infrastructure dependency — implementable with Node's built-in `crypto` module. Collusion requires compromising `m` independently-operated parties, not just the issuer.
 - **Cons**: Weaker than Tier 1 — a majority-colluding oracle set can still forge a quorum. Requires recruiting independent oracle operators per registry.
 - **Verdict**: Adopted as the default, implemented tier.
@@ -48,7 +48,7 @@ How do we prove, in a way independently re-checkable after the fact, that:
 - **Tier 2 — `oracle-committee`** (implemented, default): `m`-of-`n` independently-signed `RegistryFetchAttestation`s, aggregated into a `RegistryAttestationQuorum`, requiring agreement on `registryUrl` and a canonical response-body hash.
 - **Tier 3 — `single-attester`** (implemented, explicit fallback): one signed attestation, for registries that cannot support Tier 2. Always tagged `proofTier: 'single-attester'` and surfaced as reduced-assurance by `describeTrustLevel()` — never coerced to look like a quorum result.
 
-The proof is bound to the credential by embedding it inside the same content-addressed metadata document that `metadata_hash` already points to (the contract's own doc comment describes `metadata_hash` as an "IPFS or content-addressed hash of credential metadata" — this decision uses that existing extension point rather than changing the `quorum_proof` contract). `buildMetadataDocumentV2()` produces `{ schemaVersion: 2, permitNumber, registryUrl, issuedDate, registryProof }`; its canonical SHA-256 is what goes on-chain as `metadata_hash`. Anyone holding the document later can recompute the hash, confirm it matches chain state, and independently re-verify every oracle signature and the freshness policy — no access to issuer infrastructure required.
+The proof is bound to the credential by embedding it inside the same content-addressed metadata document that `metadata_hash` already points to (the contract's own doc comment describes `metadata_hash` as an "IPFS or content-addressed hash of credential metadata" — this decision uses that existing extension point rather than changing the `trustora` contract). `buildMetadataDocumentV2()` produces `{ schemaVersion: 2, permitNumber, registryUrl, issuedDate, registryProof }`; its canonical SHA-256 is what goes on-chain as `metadata_hash`. Anyone holding the document later can recompute the hash, confirm it matches chain state, and independently re-verify every oracle signature and the freshness policy — no access to issuer infrastructure required.
 
 Freshness is enforced via `fetchedAt` timestamps in each attestation and a `FreshnessPolicy.maxAgeSeconds`, checked against the *oldest* attestation in the quorum (the true data-currency bound), not the quorum-formation time.
 
@@ -59,7 +59,7 @@ Legacy issuers using the pre-existing v1 metadata hash (`sha256({permitNumber, r
 ### Positive
 - Verifiers can independently re-verify, at any later time, that a specific TLS-backed response was actually returned by the registry and is bound to the specific `issue_credential` call.
 - No silent trust downgrade: `proofTier` is a required, always-visible field on every proof object.
-- No new runtime dependency — built on Node's native Ed25519 support and the existing quorum-threshold mental model already used elsewhere in QuorumProof.
+- No new runtime dependency — built on Node's native Ed25519 support and the existing quorum-threshold mental model already used elsewhere in Trustora.
 - Forward-compatible with a genuine zkTLS tier without another breaking migration.
 
 ### Negative

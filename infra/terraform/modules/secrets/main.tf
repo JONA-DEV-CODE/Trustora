@@ -2,14 +2,14 @@
 # Issue #1656: Secrets management — AWS Secrets Manager with Vault-compatible
 # secret paths, automatic rotation, and resource-based access policies.
 #
-# This module manages the lifecycle of all QuorumProof secrets:
+# This module manages the lifecycle of all Trustora secrets:
 #
-#   quorumproof/<environment>/stellar/deploy-key
-#   quorumproof/<environment>/database/url
-#   quorumproof/<environment>/api-server/jwt-secret
-#   quorumproof/<environment>/api-server/webhook-signing-key
-#   quorumproof/<environment>/monitoring/pagerduty-routing-key
-#   quorumproof/<environment>/monitoring/slack-webhook-url
+#   trustora/<environment>/stellar/deploy-key
+#   trustora/<environment>/database/url
+#   trustora/<environment>/api-server/jwt-secret
+#   trustora/<environment>/api-server/webhook-signing-key
+#   trustora/<environment>/monitoring/pagerduty-routing-key
+#   trustora/<environment>/monitoring/slack-webhook-url
 #
 # Vault-compatible naming: the path structure mirrors HashiCorp Vault's KV-v2
 # path convention (`<project>/<environment>/<service>/<key>`) so that a future
@@ -41,7 +41,7 @@ locals {
     Project     = var.project
     Environment = var.environment
     ManagedBy   = "terraform"
-    SecretModule = "quorumproof-secrets-v1"
+    SecretModule = "trustora-secrets-v1"
   }, var.tags)
 
   rotation_enabled = var.rotation_lambda_arn != ""
@@ -76,7 +76,7 @@ resource "aws_secretsmanager_secret_rotation" "stellar_deploy_key" {
 # ── Database URL ──────────────────────────────────────────────────────────────
 resource "aws_secretsmanager_secret" "database_url" {
   name                    = "${local.prefix}/database/url"
-  description             = "PostgreSQL connection URL for the QuorumProof API server (${var.environment})."
+  description             = "PostgreSQL connection URL for the Trustora API server (${var.environment})."
   kms_key_id              = local.kms_key
   recovery_window_in_days = var.recovery_window_days
 
@@ -101,7 +101,7 @@ resource "aws_secretsmanager_secret_rotation" "database_url" {
 # ── API server JWT secret ──────────────────────────────────────────────────────
 resource "aws_secretsmanager_secret" "api_jwt_secret" {
   name                    = "${local.prefix}/api-server/jwt-secret"
-  description             = "HS256 JWT signing secret for the QuorumProof API server (${var.environment})."
+  description             = "HS256 JWT signing secret for the Trustora API server (${var.environment})."
   kms_key_id              = local.kms_key
   recovery_window_in_days = var.recovery_window_days
 

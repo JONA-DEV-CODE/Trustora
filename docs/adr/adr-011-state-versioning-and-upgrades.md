@@ -21,7 +21,7 @@ data the old code wrote.
 
 ## Problem Statement
 
-How should QuorumProof ship new code without losing or corrupting existing
+How should Trustora ship new code without losing or corrupting existing
 credential state, and without breaking clients?
 
 ## Alternatives Considered
@@ -52,7 +52,7 @@ a potential outage unless it is caught before release.
 
 1. Each contract exposes an admin-only `upgrade(admin, new_wasm_hash)` that
    checks the stored admin before swapping code.
-2. `quorum_proof::upgrade` first runs `validate_upgrade`: it rejects an
+2. `trustora::upgrade` first runs `validate_upgrade`: it rejects an
    all-zero hash, refuses to upgrade while paused, and emits an
    `UpgradeValidated` event. The upgrade is then recorded in the upgrade
    history log (#874) before the code is swapped.
@@ -106,7 +106,7 @@ reviewable, and they rule out running migrations twice or skipping one.
 
 ## Related Code
 
-- `contracts/quorum_proof/src/lib.rs`: `upgrade`, `validate_upgrade`, `migrate_state`, `get_state_version`, `DataKey`, `DataKey2`, `ContractError`
+- `contracts/trustora/src/lib.rs`: `upgrade`, `validate_upgrade`, `migrate_state`, `get_state_version`, `DataKey`, `DataKey2`, `ContractError`
 - `contracts/sbt_registry/src/lib.rs`: `upgrade`
 - `contracts/zk_verifier/src/lib.rs`: `upgrade`
 - `scripts/upgrade/check_state_compat.py`

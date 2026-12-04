@@ -1,6 +1,6 @@
-# QuorumProof Infrastructure as Code (Issue #1652)
+# Trustora Infrastructure as Code (Issue #1652)
 
-All QuorumProof cloud infrastructure is declared in Terraform in this
+All Trustora cloud infrastructure is declared in Terraform in this
 directory. Nothing should be created or changed by hand in the cloud console —
 if it is not in this tree, it does not exist.
 

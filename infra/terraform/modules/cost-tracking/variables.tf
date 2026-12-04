@@ -4,7 +4,7 @@
 variable "project" {
   description = "Project name applied as a cost allocation tag to all resources."
   type        = string
-  default     = "quorumproof"
+  default     = "trustora"
 }
 
 variable "environment" {

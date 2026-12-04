@@ -1,4 +1,4 @@
-# QuorumProof Contract Dependency Manifest
+# Trustora Contract Dependency Manifest
 # #589 — Tracks all contract dependencies and version compatibility.
 #
 # Format:
@@ -12,7 +12,7 @@
 #   notes        = human-readable notes (optional)
 
 [[contract]]
-name    = "quorum_proof"
+name    = "trustora"
 version = "0.1.0"
 
   [[contract.deps]]
@@ -43,13 +43,13 @@ version = "0.1.0"
 
 # Cross-contract call dependencies
 [[cross_contract]]
-caller   = "quorum_proof"
+caller   = "trustora"
 callee   = "sbt_registry"
 method   = "mint"
-notes    = "quorum_proof calls sbt_registry.mint after threshold attestation."
+notes    = "trustora calls sbt_registry.mint after threshold attestation."
 
 [[cross_contract]]
-caller   = "quorum_proof"
+caller   = "trustora"
 callee   = "zk_verifier"
 method   = "verify_claim"
 notes    = "Admin-gated; stub only until v1.1."

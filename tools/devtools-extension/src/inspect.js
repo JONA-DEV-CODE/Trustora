@@ -1,4 +1,4 @@
-// tools/devtools-extension/src/inspect.js — pure helpers for the QuorumProof DevTools panel (#1674).
+// tools/devtools-extension/src/inspect.js — pure helpers for the Trustora DevTools panel (#1674).
 //
 // Nothing in this file touches the Chrome APIs, so it can be unit-tested with `node --test`.
 // The panel (panel.js) feeds it HAR-style entries from chrome.devtools.network.

@@ -22,7 +22,7 @@
  *                       │
  *                       ▼
  *   ┌──────────────────────────────────────────────────────────────┐
- *   │  QuorumProof Soroban Contract                                │
+ *   │  Trustora Soroban Contract                                │
  *   │  CrossChainAnchor stored on-chain                            │
  *   └──────────────────────────────────────────────────────────────┘
  *
@@ -81,7 +81,7 @@ export { HeaderVerificationError, ReceiptProofError, UnrecognizedLogError };
 export type { CheckpointHeaderInput, CheckpointedHeader, ReceiptProof, DecodedCredentialEvent };
 
 export interface AnchorRequest {
-  /** Local QuorumProof credential ID */
+  /** Local Trustora credential ID */
   credentialId: number;
   foreignEvent: ForeignChainEvent;
   proofType?: ProofType;

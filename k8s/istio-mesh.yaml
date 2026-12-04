@@ -1,41 +1,41 @@
-# Service Mesh — Istio configuration for QuorumProof
+# Service Mesh — Istio configuration for Trustora
 #
 # Issue #1660 — Implement Service Mesh for Observability
 #
 # This file contains all Istio resources needed to add service-mesh
-# observability to the quorumproof-api-server:
+# observability to the trustora-api-server:
 #
-#   1. PeerAuthentication  — mTLS STRICT mode for the quorumproof namespace
-#   2. DestinationRule     — enforce mTLS for quorumproof-api-server
+#   1. PeerAuthentication  — mTLS STRICT mode for the trustora namespace
+#   2. DestinationRule     — enforce mTLS for trustora-api-server
 #   3. VirtualService      — traffic management, retries, circuit-breaking
 #   4. ServiceEntry        — allow egress to Stellar RPC endpoints
 #   5. Telemetry           — Prometheus metrics, access logging, tracing
 #
 # Prerequisites:
 #   istioctl install --set profile=default
-#   kubectl label namespace quorumproof istio-injection=enabled
-#   kubectl rollout restart deployment/quorumproof-api-server -n quorumproof
+#   kubectl label namespace trustora istio-injection=enabled
+#   kubectl rollout restart deployment/trustora-api-server -n trustora
 #
 # Apply:
 #   kubectl apply -f k8s/istio-mesh.yaml
 #
 # Verify mTLS:
-#   istioctl authn tls-check quorumproof-api-server.quorumproof.svc.cluster.local
+#   istioctl authn tls-check trustora-api-server.trustora.svc.cluster.local
 #
 # Visualise traffic (Kiali):
 #   istioctl dashboard kiali
 
 ---
 # ── 1. mTLS: enforce STRICT mode namespace-wide ───────────────────────────────
-# All pods in the quorumproof namespace must present a valid workload
+# All pods in the trustora namespace must present a valid workload
 # certificate. Plaintext requests from un-injected pods are rejected.
 apiVersion: security.istio.io/v1beta1
 kind: PeerAuthentication
 metadata:
-  name: quorumproof-mtls
-  namespace: quorumproof
+  name: trustora-mtls
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: service-mesh
 spec:
   mtls:
@@ -43,18 +43,18 @@ spec:
 
 ---
 # ── 2. DestinationRule: mTLS client settings for api-server ──────────────────
-# Outbound connections from any pod to quorumproof-api-server must also use
+# Outbound connections from any pod to trustora-api-server must also use
 # ISTIO_MUTUAL (workload certificate-based mTLS).
 apiVersion: networking.istio.io/v1alpha3
 kind: DestinationRule
 metadata:
-  name: quorumproof-api-server
-  namespace: quorumproof
+  name: trustora-api-server
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: service-mesh
 spec:
-  host: quorumproof-api-server.quorumproof.svc.cluster.local
+  host: trustora-api-server.trustora.svc.cluster.local
   trafficPolicy:
     tls:
       mode: ISTIO_MUTUAL
@@ -87,14 +87,14 @@ spec:
 apiVersion: networking.istio.io/v1alpha3
 kind: VirtualService
 metadata:
-  name: quorumproof-api-server
-  namespace: quorumproof
+  name: trustora-api-server
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: service-mesh
 spec:
   hosts:
-    - quorumproof-api-server.quorumproof.svc.cluster.local
+    - trustora-api-server.trustora.svc.cluster.local
   http:
     # ── Credential verification (read-heavy, retryable) ─────────────────────
     - match:
@@ -104,7 +104,7 @@ spec:
             exact: GET
       route:
         - destination:
-            host: quorumproof-api-server.quorumproof.svc.cluster.local
+            host: trustora-api-server.trustora.svc.cluster.local
             port:
               number: 80
       timeout: 10s
@@ -116,7 +116,7 @@ spec:
     # ── Write path (non-retryable) ───────────────────────────────────────────
     - route:
         - destination:
-            host: quorumproof-api-server.quorumproof.svc.cluster.local
+            host: trustora-api-server.trustora.svc.cluster.local
             port:
               number: 80
       timeout: 30s
@@ -129,9 +129,9 @@ apiVersion: networking.istio.io/v1alpha3
 kind: ServiceEntry
 metadata:
   name: stellar-rpc-egress
-  namespace: quorumproof
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: service-mesh
 spec:
   hosts:
@@ -157,10 +157,10 @@ spec:
 apiVersion: telemetry.istio.io/v1alpha1
 kind: Telemetry
 metadata:
-  name: quorumproof-telemetry
-  namespace: quorumproof
+  name: trustora-telemetry
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: service-mesh
 spec:
   # ── Metrics ─────────────────────────────────────────────────────────────────
@@ -168,13 +168,13 @@ spec:
     - providers:
         - name: prometheus
       overrides:
-        # Add the quorumproof namespace label to every Istio metric so
+        # Add the trustora namespace label to every Istio metric so
         # Prometheus queries can filter by service without regex hacks.
         - match:
             metric: ALL_METRICS
           tagOverrides:
-            quorumproof_namespace:
-              value: "quorumproof"
+            trustora_namespace:
+              value: "trustora"
 
   # ── Access logging ───────────────────────────────────────────────────────────
   accessLogging:

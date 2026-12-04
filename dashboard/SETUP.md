@@ -1,4 +1,4 @@
-# QuorumProof Dashboard - Setup & Installation Guide
+# Trustora Dashboard - Setup & Installation Guide
 
 ## Prerequisites
 

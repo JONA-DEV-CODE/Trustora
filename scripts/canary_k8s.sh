@@ -2,7 +2,7 @@
 # scripts/canary_k8s.sh — Issue #1654: Kubernetes canary deployment management.
 #
 # Manages the full lifecycle of a Kubernetes-level canary deployment for the
-# QuorumProof API server:
+# Trustora API server:
 #
 #   deploy   — Launch canary at a given traffic percentage
 #   monitor  — Monitor metrics for the soak period and promote/rollback
@@ -14,26 +14,26 @@
 #   canary_pct ≈ canary_replicas / (stable_replicas + canary_replicas)
 #
 # Usage:
-#   ./scripts/canary_k8s.sh deploy   --image quorumproof/api-server:v1.2.0 [--pct 10]
+#   ./scripts/canary_k8s.sh deploy   --image trustora/api-server:v1.2.0 [--pct 10]
 #   ./scripts/canary_k8s.sh monitor  [--soak 300] [--error-threshold 0.05] [--p95-ms 2000]
-#   ./scripts/canary_k8s.sh promote  --image quorumproof/api-server:v1.2.0
+#   ./scripts/canary_k8s.sh promote  --image trustora/api-server:v1.2.0
 #   ./scripts/canary_k8s.sh rollback
 #   ./scripts/canary_k8s.sh status
 #
 # Environment variables:
-#   NAMESPACE          — Kubernetes namespace (default: quorumproof)
+#   NAMESPACE          — Kubernetes namespace (default: trustora)
 #   PROMETHEUS_URL     — Prometheus base URL for metric queries
 #   NOTIFY_WEBHOOK     — Slack/Teams webhook for failure notifications
 #   STABLE_REPLICAS    — Number of stable replicas (default: auto-detected)
 
 set -euo pipefail
 
-NAMESPACE="${NAMESPACE:-quorumproof}"
+NAMESPACE="${NAMESPACE:-trustora}"
 PROMETHEUS_URL="${PROMETHEUS_URL:-http://prometheus.monitoring.svc.cluster.local:9090}"
 NOTIFY_WEBHOOK="${NOTIFY_WEBHOOK:-}"
 KUBECTL="${KUBECTL:-kubectl}"
-STABLE_DEPLOYMENT="quorumproof-api-server"
-CANARY_DEPLOYMENT="quorumproof-api-server-canary"
+STABLE_DEPLOYMENT="trustora-api-server"
+CANARY_DEPLOYMENT="trustora-api-server-canary"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -44,7 +44,7 @@ notify() {
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -sf -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "{\"text\":\"[QuorumProof K8s Canary] $msg\"}" || true
+      -d "{\"text\":\"[Trustora K8s Canary] $msg\"}" || true
   fi
 }
 hr() { printf '%0.s─' {1..70}; echo; }
@@ -163,11 +163,11 @@ cmd_monitor() {
 
     # Error rate for canary track
     ERROR_RATE=$(query_prometheus \
-      'rate(quorumproof_api_errors_total{track="canary"}[1m])')
+      'rate(trustora_api_errors_total{track="canary"}[1m])')
 
     # p95 latency for canary track (convert s → ms)
     P95_S=$(query_prometheus \
-      'histogram_quantile(0.95, rate(quorumproof_contract_invocation_duration_seconds_bucket{track="canary"}[1m]))')
+      'histogram_quantile(0.95, rate(trustora_contract_invocation_duration_seconds_bucket{track="canary"}[1m]))')
     P95_MS=$(awk "BEGIN{printf \"%.0f\", $P95_S * 1000}")
 
     # Canary pod restarts (sign of OOM or crash-loop)
@@ -240,7 +240,7 @@ cmd_promote() {
   # Delete canary (stable is now serving 100%)
   log "Deleting canary deployment..."
   $KUBECTL delete deployment "$CANARY_DEPLOYMENT" -n "$NAMESPACE" --ignore-not-found=true
-  $KUBECTL delete service quorumproof-api-server-canary-direct -n "$NAMESPACE" --ignore-not-found=true
+  $KUBECTL delete service trustora-api-server-canary-direct -n "$NAMESPACE" --ignore-not-found=true
 
   log "Promotion complete. Stable is now running ${image}."
   notify "Canary promoted: ${image} is now stable in ${NAMESPACE}."
@@ -251,7 +251,7 @@ cmd_rollback() {
 
   if canary_exists; then
     $KUBECTL delete deployment "$CANARY_DEPLOYMENT" -n "$NAMESPACE" --ignore-not-found=true
-    $KUBECTL delete service quorumproof-api-server-canary-direct -n "$NAMESPACE" --ignore-not-found=true
+    $KUBECTL delete service trustora-api-server-canary-direct -n "$NAMESPACE" --ignore-not-found=true
     log "Canary deleted. Stable deployment is now serving 100% of traffic."
     notify "Canary rolled back in ${NAMESPACE}. Stable deployment restored to 100%."
   else
@@ -262,7 +262,7 @@ cmd_rollback() {
 cmd_status() {
   echo ""
   hr
-  echo "  QuorumProof Canary Deployment Status  —  namespace: ${NAMESPACE}"
+  echo "  Trustora Canary Deployment Status  —  namespace: ${NAMESPACE}"
   hr
   echo ""
 
@@ -315,7 +315,7 @@ Commands:
   status                                     Show current canary state
 
 Examples:
-  ./scripts/canary_k8s.sh deploy --image quorumproof/api-server:v1.2.0 --pct 10
+  ./scripts/canary_k8s.sh deploy --image trustora/api-server:v1.2.0 --pct 10
   ./scripts/canary_k8s.sh monitor --soak 300 --error-threshold 0.05 --p95-ms 2000
   ./scripts/canary_k8s.sh promote
   ./scripts/canary_k8s.sh rollback

@@ -298,7 +298,7 @@ fn save_backup_locally(
     data: &[u8],
     network: &str,
 ) -> Result<String, BackupError> {
-    let path = format!("backups/daily/quorumproof-{}-{}.json", network, backup_date);
+    let path = format!("backups/daily/trustora-{}-{}.json", network, backup_date);
     if let Some(parent) = Path::new(&path).parent() {
         std::fs::create_dir_all(parent).map_err(|err| BackupError::IoError(err.to_string()))?;
     }
@@ -619,7 +619,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         std::env::temp_dir()
-            .join(format!("quorumproof-{}-{}.backup", name, unique))
+            .join(format!("trustora-{}-{}.backup", name, unique))
             .to_string_lossy()
             .into_owned()
     }
@@ -770,7 +770,7 @@ mod tests {
 
         let payload = br#"{"backup":"ok","credentials":42}"#;
         let temp_path = std::env::temp_dir().join(format!(
-            "quorumproof-test-backup-{}.json",
+            "trustora-test-backup-{}.json",
             Utc::now().timestamp_nanos_opt().unwrap_or(0)
         ));
         tokio::fs::write(&temp_path, payload)
@@ -787,7 +787,7 @@ mod tests {
         let result = upload_to_s3_with_client(
             &client,
             &path_str,
-            "quorumproof-backups",
+            "trustora-backups",
             "testnet",
             "CABC123",
         )
@@ -798,7 +798,7 @@ mod tests {
         assert!(result.is_ok(), "expected S3 upload to succeed, got {:?}", result);
 
         let captured = rx.await.expect("mock S3 server did not receive request");
-        let expected_path = format!("/quorumproof-backups/backups/testnet/CABC123/{}", file_name);
+        let expected_path = format!("/trustora-backups/backups/testnet/CABC123/{}", file_name);
         assert!(
             captured.request_line.starts_with(&format!("PUT {} ", expected_path)),
             "unexpected request line: {}",
@@ -822,7 +822,7 @@ mod tests {
         let client = build_mock_s3_client(&endpoint);
 
         let temp_path = std::env::temp_dir().join(format!(
-            "quorumproof-test-fail-{}.json",
+            "trustora-test-fail-{}.json",
             Utc::now().timestamp_nanos_opt().unwrap_or(0)
         ));
         tokio::fs::write(&temp_path, b"{}")
@@ -832,7 +832,7 @@ mod tests {
         let result = upload_to_s3_with_client(
             &client,
             temp_path.to_str().unwrap(),
-            "quorumproof-backups",
+            "trustora-backups",
             "testnet",
             "CABC123",
         )
@@ -852,8 +852,8 @@ mod tests {
         let client = build_mock_s3_client("http://127.0.0.1:1");
         let result = upload_to_s3_with_client(
             &client,
-            "/nonexistent/path/quorumproof-backup.json",
-            "quorumproof-backups",
+            "/nonexistent/path/trustora-backup.json",
+            "trustora-backups",
             "testnet",
             "CABC123",
         )

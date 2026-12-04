@@ -7,7 +7,7 @@ export const walletAuthPaths: PathsFragment = {
       summary: 'Link a Stellar wallet to the authenticated account',
       description:
         'Requires a signature by the Stellar address over the exact UTF-8 message ' +
-        '`QuorumProof Wallet Link\\nuser_id:<authenticated user id>\\naddress:<stellar address>`.',
+        '`Trustora Wallet Link\\nuser_id:<authenticated user id>\\naddress:<stellar address>`.',
       security: [{ bearerAuth: [] }],
       requestBody: {
         required: true,

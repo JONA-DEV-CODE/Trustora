@@ -1,6 +1,6 @@
 # Multi-language code examples
 
-The same QuorumProof REST scenario — fetch a credential, batch-verify claims,
+The same Trustora REST scenario — fetch a credential, batch-verify claims,
 handle a missing credential — implemented in four languages. Every
 implementation prints identical output, so they are tested against a single
 expected-output file.
@@ -12,7 +12,7 @@ expected-output file.
 | Rust | [`rust/src/main.rs`](./rust/src/main.rs) | Rust 1.70+ | `cargo run --quiet` |
 | Go | [`go/main.go`](./go/main.go) | Go 1.21+ | `go run .` |
 
-All examples read `QP_API_URL` (default `http://localhost:3000`) and, if set,
+All examples read `TRUSTORA_API_URL` (default `http://localhost:3000`) and, if set,
 send `QP_API_KEY` as the `x-api-key` header.
 
 ## Files

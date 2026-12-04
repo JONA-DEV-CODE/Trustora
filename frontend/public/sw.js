@@ -1,5 +1,5 @@
 /**
- * QuorumProof Service Worker — offline-first with background sync.
+ * Trustora Service Worker — offline-first with background sync.
  *
  * Strategy:
  *  - App shell (HTML/JS/CSS/fonts): Cache-first, update in background.
@@ -7,8 +7,8 @@
  *  - Background sync:               Queue failed mutations and replay on reconnect.
  */
 
-const CACHE_NAME = 'qp-shell-v1';
-const RUNTIME_CACHE = 'qp-runtime-v1';
+const CACHE_NAME = 'trustora-shell-v1';
+const RUNTIME_CACHE = 'trustora-runtime-v1';
 
 const PRECACHE_URLS = [
   '/',

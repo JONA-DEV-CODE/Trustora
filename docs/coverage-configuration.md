@@ -1,6 +1,6 @@
 # Coverage Configuration Guide
 
-This document explains the code coverage configuration for QuorumProof.
+This document explains the code coverage configuration for Trustora.
 
 ## Configuration Files
 

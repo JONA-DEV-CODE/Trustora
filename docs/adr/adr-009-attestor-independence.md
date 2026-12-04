@@ -5,7 +5,7 @@ Accepted
 
 ## Context
 
-QuorumProof models trust through *quorum slices* — a set of independent third-party attestors whose
+Trustora models trust through *quorum slices* — a set of independent third-party attestors whose
 combined weight must meet a threshold before a credential is considered verified. The security
 argument relies on every attestor being **independent**: they have no financial, organisational, or
 identity conflict with the credential being attested.
@@ -95,8 +95,8 @@ Changes introduced in this PR:
 |---|---|
 | `ContractError` | Added `SubjectIsAttestor = 96` and `IssuerIsAttestor = 97` |
 | `DataKey10` | Added `AttestorIndependenceEnabled` variant |
-| `QuorumProofContract` | Added `enable_attestor_independence(admin)`, `disable_attestor_independence(admin)`, `is_attestor_independence_enabled()` public functions |
-| `QuorumProofContract` | Added private `require_attestor_independence(env, attestor, credential)` helper |
+| `TrustoraContract` | Added `enable_attestor_independence(admin)`, `disable_attestor_independence(admin)`, `is_attestor_independence_enabled()` public functions |
+| `TrustoraContract` | Added private `require_attestor_independence(env, attestor, credential)` helper |
 | `attest()` | Calls `require_attestor_independence` immediately after credential validity checks |
 | `docs/error-codes.md` | Documents new error codes 96 and 97 |
 | Tests | Five new unit tests covering the default-off, blocked-subject, blocked-issuer, allowed-third-party, and disable-reverts scenarios |
@@ -134,4 +134,4 @@ Changes introduced in this PR:
 - Issue [#1510](https://github.com/cryptonautt/QuorumProof/issues/1510) — original issue report
 - ADR-001 — Federated Byzantine Agreement Trust Model
 - ADR-006 — Economic Security Model
-- `contracts/quorum_proof/src/lib.rs` — implementation
+- `contracts/trustora/src/lib.rs` — implementation

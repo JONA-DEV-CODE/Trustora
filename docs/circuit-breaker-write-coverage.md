@@ -16,7 +16,7 @@ slot, so calling both would charge one logical operation twice.
 
 ## Coverage
 
-Every `pub fn` in `contracts/quorum_proof/src/lib.rs` that writes to storage
+Every `pub fn` in `contracts/trustora/src/lib.rs` that writes to storage
 passes through one of the two guards, except the entry points listed below.
 `circuit_breaker::tests::every_mutating_entry_point_is_write_limited` parses
 `lib.rs` and fails CI if a new mutating entry point is added without a guard or

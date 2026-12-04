@@ -35,7 +35,7 @@ const ENUM_VARIANTS = new Set([
 ])
 
 if (!RPC_URL) {
-  console.warn('[QuorumProof] VITE_STELLAR_RPC_URL is not set.')
+  console.warn('[Trustora] VITE_STELLAR_RPC_URL is not set.')
 }
 
 export interface InvokeParams {

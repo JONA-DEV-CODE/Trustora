@@ -1,7 +1,7 @@
 {
   // GitHub Codespaces / VS Code Dev Containers configuration (#1671).
   // See docs/codespaces.md for the full workflow.
-  "name": "QuorumProof",
+  "name": "Trustora",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-22.04",
 
   "features": {

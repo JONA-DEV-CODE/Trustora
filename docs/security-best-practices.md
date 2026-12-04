@@ -2,7 +2,7 @@
 
 ## Overview
 
-This guide provides comprehensive security best practices for using QuorumProof, including common attack vectors, mitigation strategies, and code examples.
+This guide provides comprehensive security best practices for using Trustora, including common attack vectors, mitigation strategies, and code examples.
 
 ## Common Attack Vectors
 
@@ -529,7 +529,7 @@ async function rotateKeys(userId: string): Promise<void> {
 
 ### Current Topology (v1.0)
 
-Each of the three deployed contracts — `quorum_proof`, `sbt_registry`, and
+Each of the three deployed contracts — `trustora`, `sbt_registry`, and
 `zk_verifier` — stores a single `DataKey::Admin` address checked with a direct
 equality assertion on every sensitive operation:
 
@@ -543,7 +543,7 @@ Operations gated by this pattern include:
 
 | Contract | Gated operations |
 |---|---|
-| `quorum_proof` | `upgrade`, `set_admin`, `pause`/`resume`, `emergency_pause`/`emergency_degrade` |
+| `trustora` | `upgrade`, `set_admin`, `pause`/`resume`, `emergency_pause`/`emergency_degrade` |
 | `sbt_registry` | `upgrade`, `set_admin`, `pause`/`unpause`, `revoke_credential` |
 | `zk_verifier` | `upgrade`, `set_admin`, `pause`/`unpause`, `rotate_verifying_key` |
 
@@ -624,7 +624,7 @@ both in a single transaction.
 ### Wiring to Existing Infrastructure
 
 - The monitoring exporter (`monitoring/exporter/exporter.py`) should expose a
-  `quorumproof_pending_admin_proposal{contract="..."}` gauge once the v1.1
+  `trustora_pending_admin_proposal{contract="..."}` gauge once the v1.1
   `AdminProposal` storage entry is available, so `monitoring/prometheus/alerts.yml`
   can fire an alert whenever a proposal is queued.
 - The `docs/disaster-recovery.md` key-rotation runbook (§1.1 and the new
@@ -646,7 +646,7 @@ Until v1.1 lands, the following controls reduce the single-key risk:
 ## Security Requirements, Checklist, Threat Modeling, and Tooling
 
 > Added by issue #1637. This section turns the guidance above into concrete,
-> enforceable requirements for QuorumProof contributors and operators. The
+> enforceable requirements for Trustora contributors and operators. The
 > generic checklist earlier in this file still applies; the items below are
 > specific to this codebase and are the ones reviewers will ask about.
 
@@ -769,14 +769,14 @@ Run the process below (it takes 30–60 minutes for most features) when a change
    flowchart LR
      V[Verifier] -- HTTPS --> API[API server]
      API -- RPC --> RPC[(Soroban RPC)]
-     RPC --> QP[quorum_proof contract]
+     RPC --> QP[trustora contract]
      H[Holder wallet] -- signed tx --> QP
      subgraph Trust boundary: ledger
        QP
      end
    ```
 
-2. **List assets.** What would an attacker want? For QuorumProof the usual
+2. **List assets.** What would an attacker want? For Trustora the usual
    list is: admin/deployer keys, attestor keys, credential integrity,
    revocation status, holder privacy (link between address and identity),
    API keys and webhook secrets, audit-log integrity, availability of
@@ -784,7 +784,7 @@ Run the process below (it takes 30–60 minutes for most features) when a change
 
 3. **Enumerate threats with STRIDE** per element crossing a boundary:
 
-   | STRIDE | Question | QuorumProof example |
+   | STRIDE | Question | Trustora example |
    |---|---|---|
    | **S**poofing | Can someone act as another principal? | Forged attestor signature; stolen API key |
    | **T**ampering | Can data be modified in transit or at rest? | Altered metadata hash; edited audit-log rows |

@@ -1,7 +1,7 @@
 # Staging — single region, cost-reduced mirror of production (#1652).
 
 locals {
-  name = "quorumproof-staging"
+  name = "trustora-staging"
 }
 
 provider "aws" {
@@ -9,10 +9,10 @@ provider "aws" {
 
   default_tags {
     tags = {
-      Project     = "quorumproof"
+      Project     = "trustora"
       Environment = "staging"
       ManagedBy   = "terraform"
-      Repository  = "QuorumProof/QuorumProof"
+      Repository  = "Trustora/Trustora"
       Region      = var.region
     }
   }

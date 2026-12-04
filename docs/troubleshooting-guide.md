@@ -1,6 +1,6 @@
 # Troubleshooting Guide
 
-A guide for diagnosing problems encountered while using QuorumProof —
+A guide for diagnosing problems encountered while using Trustora —
 whether you're an issuer, a verifier, or an end user whose credential
 isn't behaving as expected — as well as for operators running the API
 server and infrastructure. It's organized as: common errors and fixes,
@@ -9,7 +9,7 @@ right fix quickly, and a guide to reading the logs you'll be looking at
 along the way.
 
 For integration-specific failures (SDK/RPC-level issues hit while
-*building* against QuorumProof), see
+*building* against Trustora), see
 [Integration Patterns Guide §5](integration-patterns-guide.md#5-troubleshooting)
 instead — this document is about diagnosing a problem with a specific
 credential, transaction, or deployment.
@@ -37,7 +37,7 @@ credential, transaction, or deployment.
 
 | Error / Symptom | What it means | Solution |
 |---|---|---|
-| `Error(Contract, #1)` — `CredentialNotFound` | The credential ID doesn't exist on this contract/network | Confirm you're pointed at the right `CONTRACT_QUORUM_PROOF` address and network (testnet vs mainnet); confirm the ID was actually returned by a prior `issue_credential` call |
+| `Error(Contract, #1)` — `CredentialNotFound` | The credential ID doesn't exist on this contract/network | Confirm you're pointed at the right `CONTRACT_TRUSTORA` address and network (testnet vs mainnet); confirm the ID was actually returned by a prior `issue_credential` call |
 | `Error(Contract, #3)` — `ContractPaused` | An admin has paused the contract (usually during an incident or upgrade) | Wait for `unpause`; check the project status page or ask the issuer when service will resume |
 | `Error(Contract, #4)` — `DuplicateCredential` | A credential already exists for this subject + issuer + type | Not necessarily a bug — look up the existing credential instead of re-issuing; see [Integration Patterns Guide](integration-patterns-guide.md#key-practices) for the idempotency pattern |
 | Verification says "not attested" but you were told it was approved | The quorum slice threshold hasn't been met yet, or you're checking against the wrong `slice_id` | Confirm the `slice_id` used at attestation time and check `get_attestation_count` against the slice's threshold |
@@ -71,8 +71,8 @@ authoritative recovery steps.
 
 | Error / Symptom | What it means | Solution |
 |---|---|---|
-| API server reads succeed but return "not found" for everything | `CONTRACT_QUORUM_PROOF` points at a contract on a different network than `STELLAR_RPC_URL` | Run `./scripts/validate_env.sh` — it checks that `STELLAR_NETWORK`, the RPC URL and contract addresses agree with `environments.toml` |
-| `sbt_registry.mint` fails for a credential that exists | `sbt_registry` was initialized with the wrong `quorum_proof` contract ID | Contracts must be deployed/initialized in the order in [Architecture — Deployment Order](architecture.md#deployment-order); redeploy `sbt_registry` pointing at the correct ID |
+| API server reads succeed but return "not found" for everything | `CONTRACT_TRUSTORA` points at a contract on a different network than `STELLAR_RPC_URL` | Run `./scripts/validate_env.sh` — it checks that `STELLAR_NETWORK`, the RPC URL and contract addresses agree with `environments.toml` |
+| `sbt_registry.mint` fails for a credential that exists | `sbt_registry` was initialized with the wrong `trustora` contract ID | Contracts must be deployed/initialized in the order in [Architecture — Deployment Order](architecture.md#deployment-order); redeploy `sbt_registry` pointing at the correct ID |
 | CI testnet deploy failed and the manifest rolled back | `testnet_smoke_test.sh` failed after `deploy_testnet.sh`, so `testnet_rollback.sh` restored the previous manifest | Expected safety behaviour. Read the smoke-test step output in the workflow run to find the failing call; fix and re-run |
 | Contract upgrade rolled back automatically | `upgrade_rollback.sh` post-upgrade smoke tests failed and the previous WASM hash was restored | See [Rollback Runbook](runbook-rollback.md); run `./scripts/pre_upgrade_checks.sh` against the new WASM before retrying |
 | `StateVersionMismatch` / `MigrationStalled` alert | A contract upgrade left state at an older schema version, or migration didn't finish | Follow [Contract Upgrade Guide](contract-upgrade-guide.md) and [Migration Invariants](migration-invariants.md); do not unpause until the migration verifier passes |
@@ -96,7 +96,7 @@ authoritative recovery steps.
 Each procedure is a short, ordered checklist. Run the steps in order and stop
 at the first one that explains the symptom. Commands assume the environment
 variables from `.env` (`STELLAR_NETWORK`, `STELLAR_RPC_URL`,
-`CONTRACT_QUORUM_PROOF`, …) are exported.
+`CONTRACT_TRUSTORA`, …) are exported.
 
 ### D1. Credential verification returns the wrong result
 
@@ -106,13 +106,13 @@ variables from `.env` (`STELLAR_NETWORK`, `STELLAR_RPC_URL`,
    ```
 2. **Read the credential directly from the contract** (bypasses API caches):
    ```bash
-   stellar contract invoke --network "$STELLAR_NETWORK" --contract "$CONTRACT_QUORUM_PROOF" \
+   stellar contract invoke --network "$STELLAR_NETWORK" --contract "$CONTRACT_TRUSTORA" \
      -- get_credential --credential_id <ID>
    ```
    Check `revoked`, `suspended` and expiry fields.
 3. **Check attestation status against the slice** used at attestation time:
    `get_attestation_count` vs. the slice's threshold (`get_slice`).
-4. **Check the SBT** — `quorum_proof.verify_engineer` requires the subject to
+4. **Check the SBT** — `trustora.verify_engineer` requires the subject to
    hold an SBT for the credential (see [Architecture](architecture.md#cross-contract-call-map)).
 5. **Compare with the API response.** If the contract is right but the API is
    wrong, the verification cache is stale — see
@@ -130,7 +130,7 @@ variables from `.env` (`STELLAR_NETWORK`, `STELLAR_RPC_URL`,
    few seconds apart — the sequence should advance every ~5–6s. A stuck
    sequence means the node is lagging.
 3. **Is the API server's circuit breaker open?** Check the
-   `quorumproof_rpc_circuit_breaker_state` metric (`2` = open).
+   `trustora_rpc_circuit_breaker_state` metric (`2` = open).
 4. **Fail over** to a secondary RPC provider by changing `STELLAR_RPC_URL` and
    rolling the deployment if the primary stays unhealthy for more than 5
    minutes; record it in the incident log.
@@ -140,7 +140,7 @@ variables from `.env` (`STELLAR_NETWORK`, `STELLAR_RPC_URL`,
 1. `curl -s <api>/health | jq` — which check is failing?
 2. `curl -s <api>/health/ready` and `/health/live` — is it not ready (startup /
    config), or not live (process wedged)?
-3. `kubectl -n <ns> get pods -l app=quorumproof-api-server` — restarts,
+3. `kubectl -n <ns> get pods -l app=trustora-api-server` — restarts,
    `CrashLoopBackOff`, `OOMKilled`?
 4. `kubectl -n <ns> logs <pod> --previous` — the last crash's logs.
 5. Check the latency / error dashboards: a spike in `HighP95Latency` with
@@ -264,7 +264,7 @@ Something isn't working. What are you seeing?
 
 ## 4. Logs Interpretation Guide
 
-QuorumProof produces two kinds of logs you'll typically be reading:
+Trustora produces two kinds of logs you'll typically be reading:
 on-chain contract events (the authoritative record) and your own
 application/service logs (network calls, retries, RPC responses).
 

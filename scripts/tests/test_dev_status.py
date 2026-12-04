@@ -56,8 +56,8 @@ class ContractSizeTests(unittest.TestCase):
     def test_reports_size_and_marks_unbuilt(self):
         with tempfile.TemporaryDirectory() as tmp:
             wasm_dir = Path(tmp)
-            (wasm_dir / "quorum_proof.wasm").write_bytes(b"x" * 2048)
-            sizes = dev_status.collect_contract_sizes(wasm_dir, ["quorum_proof", "sbt_registry"])
+            (wasm_dir / "trustora.wasm").write_bytes(b"x" * 2048)
+            sizes = dev_status.collect_contract_sizes(wasm_dir, ["trustora", "sbt_registry"])
         self.assertEqual(sizes[0].size_bytes, 2048)
         self.assertIsNone(sizes[1].size_bytes)
 

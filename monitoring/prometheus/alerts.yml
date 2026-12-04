@@ -1,38 +1,38 @@
 groups:
-  - name: quorumproof
+  - name: trustora
     rules:
       - alert: HighErrorRate
-        expr: rate(quorumproof_api_errors_total[5m]) > 0.1
+        expr: rate(trustora_api_errors_total[5m]) > 0.1
         for: 2m
         labels:
           severity: critical
         annotations:
-          summary: "High error rate on QuorumProof API"
+          summary: "High error rate on Trustora API"
           description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes."
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#high-error-rate"
 
       - alert: APIDown
-        expr: up{job="quorumproof-exporter"} == 0
+        expr: up{job="trustora-exporter"} == 0
         for: 1m
         labels:
           severity: critical
         annotations:
-          summary: "QuorumProof exporter is down"
-          description: "The quorumproof-exporter has been unreachable for more than 1 minute."
+          summary: "Trustora exporter is down"
+          description: "The trustora-exporter has been unreachable for more than 1 minute."
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#api-down"
 
       - alert: ContractPaused
-        expr: quorumproof_contract_paused == 1
+        expr: trustora_contract_paused == 1
         for: 0m
         labels:
           severity: warning
         annotations:
-          summary: "QuorumProof contract is paused"
+          summary: "Trustora contract is paused"
           description: "The contract has been paused by an admin. Investigate before unpausing."
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#contract-paused"
 
       - alert: LowAttestationRate
-        expr: quorumproof_attestation_success_rate < 0.5
+        expr: trustora_attestation_success_rate < 0.5
         for: 10m
         labels:
           severity: warning
@@ -42,7 +42,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#low-attestation-rate"
 
       - alert: RateLimitSpike
-        expr: rate(quorumproof_rate_limit_hits_total[5m]) > 5
+        expr: rate(trustora_rate_limit_hits_total[5m]) > 5
         for: 2m
         labels:
           severity: warning
@@ -53,7 +53,7 @@ groups:
 
       # #587 — Contract health dashboard alerts
       - alert: ContractErrorBurst
-        expr: increase(quorumproof_api_errors_total[10m]) > 20
+        expr: increase(trustora_api_errors_total[10m]) > 20
         for: 0m
         labels:
           severity: critical
@@ -64,7 +64,7 @@ groups:
 
       # #599 — Backup verification alerts
       - alert: BackupMissing
-        expr: time() - quorumproof_backup_last_success_timestamp > 90000
+        expr: time() - trustora_backup_last_success_timestamp > 90000
         for: 0m
         labels:
           severity: critical
@@ -74,7 +74,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#backup-missing"
 
       - alert: BackupVerificationFailed
-        expr: quorumproof_backup_verification_status == 0
+        expr: trustora_backup_verification_status == 0
         for: 0m
         labels:
           severity: critical
@@ -86,7 +86,7 @@ groups:
       # #846 — Automated performance regression detection
       - alert: QuerySLABreach
         expr: >
-          rate(quorumproof_query_sla_violations_total[5m]) > 0
+          rate(trustora_query_sla_violations_total[5m]) > 0
         for: 1m
         labels:
           severity: warning
@@ -96,7 +96,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#query-sla-breach"
 
       - alert: PerformanceRegressionDetected
-        expr: quorumproof_performance_regression_detected == 1
+        expr: trustora_performance_regression_detected == 1
         for: 5m
         labels:
           severity: warning
@@ -108,8 +108,8 @@ groups:
       - alert: HighP95Latency
         expr: >
           histogram_quantile(0.95,
-            rate(quorumproof_contract_invocation_duration_seconds_bucket[10m])
-          ) > on(operation) quorumproof_query_sla_threshold_seconds
+            rate(trustora_contract_invocation_duration_seconds_bucket[10m])
+          ) > on(operation) trustora_query_sla_threshold_seconds
         for: 5m
         labels:
           severity: critical
@@ -121,7 +121,7 @@ groups:
       # Operator health snapshot (get_state_metrics) — docs/operator-health-metrics.md
       - alert: StorageGrowthAnomaly
         expr: >
-          rate(quorumproof_storage_entries_estimate[1h]) > 500
+          rate(trustora_storage_entries_estimate[1h]) > 500
         for: 15m
         labels:
           severity: warning
@@ -132,9 +132,9 @@ groups:
 
       - alert: HighCredentialRevocationRate
         expr: >
-          (increase(quorumproof_credentials_revoked_snapshot_total[1h]) /
-           clamp_min(increase(quorumproof_credentials_active_total[1h]) +
-                     increase(quorumproof_credentials_revoked_snapshot_total[1h]), 1)) > 0.3
+          (increase(trustora_credentials_revoked_snapshot_total[1h]) /
+           clamp_min(increase(trustora_credentials_active_total[1h]) +
+                     increase(trustora_credentials_revoked_snapshot_total[1h]), 1)) > 0.3
         for: 10m
         labels:
           severity: warning
@@ -145,20 +145,20 @@ groups:
 
       - alert: StateVersionMismatch
         expr: >
-          count(count by (state_version) (quorumproof_state_version)) > 1
+          count(count by (state_version) (trustora_state_version)) > 1
         for: 5m
         labels:
           severity: critical
         annotations:
           summary: "Multiple contract state versions observed"
-          description: "More than one distinct quorumproof_state_version value is being reported. This usually means an upgrade partially rolled out or a stale exporter is scraping an old deployment."
+          description: "More than one distinct trustora_state_version value is being reported. This usually means an upgrade partially rolled out or a stale exporter is scraping an old deployment."
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#state-version-mismatch"
 
       # Paginated/chunked migration protocol (docs/contract-upgrade-strategy.md)
       - alert: MigrationStalled
         expr: >
-          quorumproof_migration_status == 0
-          and time() - quorumproof_migration_last_progress_timestamp > 1800
+          trustora_migration_status == 0
+          and time() - trustora_migration_last_progress_timestamp > 1800
         for: 5m
         labels:
           severity: warning
@@ -173,7 +173,7 @@ groups:
       # alertChannels.ts, independent of these scrape-interval rules. See
       # docs/critical-event-alerting.md for interpretation of every alert below.
       - alert: RevocationSpike
-        expr: increase(quorumproof_critical_events_total{category="revocation"}[15m]) > 10
+        expr: increase(trustora_critical_events_total{category="revocation"}[15m]) > 10
         for: 0m
         labels:
           severity: warning
@@ -183,7 +183,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#revocation-spike"
 
       - alert: DisputeRaised
-        expr: increase(quorumproof_critical_events_total{category="dispute"}[5m]) > 0
+        expr: increase(trustora_critical_events_total{category="dispute"}[5m]) > 0
         for: 0m
         labels:
           severity: critical
@@ -193,7 +193,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#dispute-raised"
 
       - alert: ContractUpgradeDetected
-        expr: increase(quorumproof_critical_events_total{category="upgrade"}[5m]) > 0
+        expr: increase(trustora_critical_events_total{category="upgrade"}[5m]) > 0
         for: 0m
         labels:
           severity: critical
@@ -203,7 +203,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#contract-upgrade-detected"
 
       - alert: CriticalEventAlertingDegraded
-        expr: increase(quorumproof_critical_event_alert_failures_total[15m]) > 0
+        expr: increase(trustora_critical_event_alert_failures_total[15m]) > 0
         for: 0m
         labels:
           severity: warning
@@ -214,7 +214,7 @@ groups:
 
       # #1434 — Sustained WebSocket message drop alerting
       - alert: SustainedWsMessageDrops
-        expr: rate(quorumproof_ws_messages_dropped_total[5m]) > 0.1
+        expr: rate(trustora_ws_messages_dropped_total[5m]) > 0.1
         for: 2m
         labels:
           severity: warning
@@ -225,7 +225,7 @@ groups:
 
       # #1650 — Multi-region failover
       - alert: RegionFailoverActive
-        expr: quorumproof_region_failover_active == 1
+        expr: trustora_region_failover_active == 1
         for: 0m
         labels:
           severity: critical
@@ -235,7 +235,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#region-failover-active"
 
       - alert: RegionPeerUnreachable
-        expr: quorumproof_region_peer_up == 0
+        expr: trustora_region_peer_up == 0
         for: 5m
         labels:
           severity: warning
@@ -246,10 +246,10 @@ groups:
 
   # Issue #1646: performance alerts. Thresholds and the tuning response to
   # each are documented in docs/performance-tuning-guide.md (section 4).
-  - name: quorumproof-performance
+  - name: trustora-performance
     rules:
       - alert: ApiLatencyP95High
-        expr: histogram_quantile(0.95, sum by (le) (rate(quorumproof_api_request_duration_seconds_bucket[5m]))) > 0.5
+        expr: histogram_quantile(0.95, sum by (le) (rate(trustora_api_request_duration_seconds_bucket[5m]))) > 0.5
         for: 10m
         labels:
           severity: warning
@@ -259,7 +259,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#api-latency-p95-high"
 
       - alert: ApiLatencyP99Critical
-        expr: histogram_quantile(0.99, sum by (le) (rate(quorumproof_api_request_duration_seconds_bucket[5m]))) > 2
+        expr: histogram_quantile(0.99, sum by (le) (rate(trustora_api_request_duration_seconds_bucket[5m]))) > 2
         for: 5m
         labels:
           severity: critical
@@ -269,7 +269,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#api-latency-p99-critical"
 
       - alert: RpcCircuitBreakerOpen
-        expr: quorumproof_rpc_circuit_breaker_state == 2
+        expr: trustora_rpc_circuit_breaker_state == 2
         for: 1m
         labels:
           severity: critical
@@ -279,7 +279,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#rpc-circuit-breaker-open"
 
       - alert: DbPoolSaturated
-        expr: quorumproof_db_pool_utilization_pct > 90 or quorumproof_db_pool_waiting > 0
+        expr: trustora_db_pool_utilization_pct > 90 or trustora_db_pool_waiting > 0
         for: 5m
         labels:
           severity: warning
@@ -289,7 +289,7 @@ groups:
           runbook_url: "https://github.com/cryptonautt/QuorumProof/blob/main/docs/operational-runbook.md#db-pool-saturated"
 
       - alert: WsMessagesDropping
-        expr: rate(quorumproof_ws_messages_dropped_total[5m]) > 1
+        expr: rate(trustora_ws_messages_dropped_total[5m]) > 1
         for: 5m
         labels:
           severity: warning
@@ -305,28 +305,28 @@ groups:
   # Metrics are emitted by the api-server's /metrics/costs endpoint and
   # scraped directly by Prometheus (api-server-costs job).
   #
-  # quorumproof_cost_total_stroops_24h   — rolling 24-hour total gas cost (stroops)
-  # quorumproof_cost_operation_stroops   — per-operation cumulative cost (stroops)
-  # quorumproof_cost_daily_budget_stroops — operator-configured daily budget
+  # trustora_cost_total_stroops_24h   — rolling 24-hour total gas cost (stroops)
+  # trustora_cost_operation_stroops   — per-operation cumulative cost (stroops)
+  # trustora_cost_daily_budget_stroops — operator-configured daily budget
   #
   # 1 XLM = 10,000,000 stroops. Default daily budget: 10 XLM = 100,000,000 stroops.
-  # Adjust quorumproof_cost_daily_budget_stroops in the exporter or via env var
+  # Adjust trustora_cost_daily_budget_stroops in the exporter or via env var
   # COST_DAILY_BUDGET_STROOPS. See docs/cost-alert-thresholds.md §Tuning.
-  - name: quorumproof-cost
+  - name: trustora-cost
     rules:
       # ── Recording rule: rolling 24-hour total gas cost ──────────────────────
       # Precomputes the daily spend so the alert expressions stay readable.
-      - record: quorumproof_cost_total_stroops_24h
+      - record: trustora_cost_total_stroops_24h
         expr: >
-          increase(quorumproof_cost_operation_stroops_total[24h])
+          increase(trustora_cost_operation_stroops_total[24h])
 
       # ── Warning: 80 % of daily budget consumed ───────────────────────────────
       # Fires when the rolling 24 h cost exceeds 80 % of the configured budget.
       # Gives operators time to review top spenders before the critical threshold.
       - alert: CostBudgetWarning
         expr: >
-          quorumproof_cost_total_stroops_24h
-            > (quorumproof_cost_daily_budget_stroops * 0.80)
+          trustora_cost_total_stroops_24h
+            > (trustora_cost_daily_budget_stroops * 0.80)
         for: 15m
         labels:
           severity: warning
@@ -345,8 +345,8 @@ groups:
       # a runaway integration, an unexpected traffic spike, or a pricing change.
       - alert: CostBudgetCritical
         expr: >
-          quorumproof_cost_total_stroops_24h
-            > quorumproof_cost_daily_budget_stroops
+          trustora_cost_total_stroops_24h
+            > trustora_cost_daily_budget_stroops
         for: 5m
         labels:
           severity: critical
@@ -368,8 +368,8 @@ groups:
       # rolling window triggering first.
       - alert: CostOperationSpike
         expr: >
-          increase(quorumproof_cost_operation_stroops_total[1h])
-            > (quorumproof_cost_daily_budget_stroops / 48)
+          increase(trustora_cost_operation_stroops_total[1h])
+            > (trustora_cost_daily_budget_stroops / 48)
         for: 10m
         labels:
           severity: warning

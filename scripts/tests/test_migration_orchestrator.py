@@ -4,7 +4,7 @@ Tests for scripts/migration_orchestrator.py.
 
 The key property under test: the orchestrator is crash-safe because it treats
 on-chain state as the only source of truth. `FakeChainState` below plays the
-role of the contract (mirroring contracts/quorum_proof/src/migration.rs's
+role of the contract (mirroring contracts/trustora/src/migration.rs's
 cursor semantics exactly: start_job is idempotent, migrate_next_chunk always
 resumes from the currently-stored cursor regardless of what the caller
 assumes). `CrashyClientView` plays the role of one orchestrator process's view

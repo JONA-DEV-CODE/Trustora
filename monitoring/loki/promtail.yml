@@ -5,12 +5,12 @@ clients:
   - url: http://loki:3100/loki/api/v1/push
 
 scrape_configs:
-  - job_name: quorumproof-api
+  - job_name: trustora-api
     static_configs:
       - targets: [localhost]
         labels:
-          job: quorumproof-api
-          __path__: /var/log/quorumproof/*.log
+          job: trustora-api
+          __path__: /var/log/trustora/*.log
     # #1653 — promote `level` and an `audit` flag to labels so Loki's
     # per-stream retention (loki.yml → retention_stream) can apply different
     # periods. Keep label cardinality low: only these two are extracted.

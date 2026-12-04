@@ -2,7 +2,7 @@
  * Credential factory (Issue #1677).
  *
  * Produces JSON-shaped credential records matching the `Credential` struct in
- * `contracts/quorum_proof/src/lib.rs`. Enum fields use the contract's numeric
+ * `contracts/trustora/src/lib.rs`. Enum fields use the contract's numeric
  * discriminants.
  */
 

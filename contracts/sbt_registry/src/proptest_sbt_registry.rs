@@ -3,7 +3,7 @@
 /// Covers mint/burn/query operation sequences and asserts the core soulbound
 /// invariant — non-transferability — holds under randomised orderings.
 ///
-/// A minimal mock `quorum_proof` is embedded so these tests are self-contained
+/// A minimal mock `trustora` is embedded so these tests are self-contained
 /// and do not depend on the rest of the workspace.
 #[cfg(test)]
 mod proptest_sbt_registry {
@@ -13,7 +13,7 @@ mod proptest_sbt_registry {
         contract, contractimpl, contracttype, testutils::Address as _, Address, Bytes, Env,
     };
 
-    // ── Minimal mock quorum_proof ────────────────────────────────────────────
+    // ── Minimal mock trustora ────────────────────────────────────────────
 
     #[contracttype]
     enum MockQpKey {

@@ -1,4 +1,4 @@
-# HPA — Horizontal Pod Autoscaler for quorumproof-api-server
+# HPA — Horizontal Pod Autoscaler for trustora-api-server
 #
 # Issue #1658 — Automated Scaling
 #
@@ -30,17 +30,17 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: quorumproof-api-server
-  namespace: quorumproof
+  name: trustora-api-server
+  namespace: trustora
   labels:
-    app: quorumproof-api-server
-    app.kubernetes.io/part-of: quorumproof
+    app: trustora-api-server
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: autoscaling
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: quorumproof-api-server
+    name: trustora-api-server
 
   minReplicas: 2
   maxReplicas: 10
@@ -67,15 +67,15 @@ spec:
           averageUtilization: 70
 
     # ── HTTP request rate (custom metric via Prometheus Adapter) ─────────────
-    # quorumproof_http_requests_per_second is derived from the Prometheus
-    # counter quorumproof_api_requests_total (see monitoring/prometheus/
+    # trustora_http_requests_per_second is derived from the Prometheus
+    # counter trustora_api_requests_total (see monitoring/prometheus/
     # prometheus.yml and the recording rules in alerts.yml).
     # Target: 200 req/s per replica — above this the p95 latency rises
     # above the 500 ms SLO (see load test results in docs/autoscaling-guide.md).
     - type: Pods
       pods:
         metric:
-          name: quorumproof_http_requests_per_second
+          name: trustora_http_requests_per_second
         target:
           type: AverageValue
           averageValue: "200"

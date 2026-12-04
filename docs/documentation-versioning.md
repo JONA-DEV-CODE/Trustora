@@ -27,7 +27,7 @@ checks, and drift the moment someone forgets to update both.
 | Version | Git ref | What it documents |
 |---|---|---|
 | `latest` | `main` | Unreleased work on `main`. Always the default. |
-| `MAJOR.MINOR` (e.g. `1.0`) | branch `docs/vMAJOR.MINOR` | The release line with that contract version (see `contracts/quorum_proof/src/version.rs`). |
+| `MAJOR.MINOR` (e.g. `1.0`) | branch `docs/vMAJOR.MINOR` | The release line with that contract package version (see `contracts/trustora/Cargo.toml`). |
 
 Patch releases (`1.0.1`, `1.0.2`) share their minor version's docs. A patch
 never changes a public interface, so it doesn't need a separate docs version.
@@ -62,8 +62,8 @@ https://github.com/QuorumProof/QuorumProof/blob/docs/v1.0/docs/deployment-guide.
 
 ```bash
 git fetch upstream
-git worktree add ../quorumproof-docs-v1.0 upstream/docs/v1.0
-# read ../quorumproof-docs-v1.0/docs/
+git worktree add ../trustora-docs-v1.0 upstream/docs/v1.0
+# read ../trustora-docs-v1.0/docs/
 ```
 
 ---

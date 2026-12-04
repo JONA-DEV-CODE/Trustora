@@ -8,7 +8,6 @@ export interface WalletState {
   /** BIP-44 account index persisted alongside the active wallet type. */
   accountIndex: number;
   activeIndex: number;
-  accountIndex: number;
   isConnected: boolean;
   hasFreighter: boolean;
   isInitializing: boolean;

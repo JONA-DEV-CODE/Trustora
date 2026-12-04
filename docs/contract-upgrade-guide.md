@@ -1,6 +1,6 @@
 # Contract Upgrade Guide
 
-Step-by-step guidance for upgrading QuorumProof contracts, with a focus on identifying breaking changes, planning migration paths, and transforming stored data safely.
+Step-by-step guidance for upgrading Trustora contracts, with a focus on identifying breaking changes, planning migration paths, and transforming stored data safely.
 
 For the general upgrade mechanism and CLI procedures, see [contract-upgrade-strategy.md](./contract-upgrade-strategy.md).
 

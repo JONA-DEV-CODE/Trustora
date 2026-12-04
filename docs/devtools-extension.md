@@ -1,6 +1,6 @@
-# QuorumProof DevTools Extension
+# Trustora DevTools Extension
 
-The QuorumProof DevTools extension adds a **QuorumProof** panel to Chrome DevTools. It records
+The Trustora DevTools extension adds a **Trustora** panel to Chrome DevTools. It records
 the Soroban RPC calls the page makes (simulations, submissions, transaction lookups, event
 queries) and shows their status, timing and key results, so you can debug contract
 interactions without reading raw network logs.
@@ -14,8 +14,8 @@ Source: [`tools/devtools-extension/`](../tools/devtools-extension/). Tracking is
 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Click **Load unpacked** and select the `tools/devtools-extension/` directory.
-3. Open QuorumProof in a tab, then open DevTools (`F12` / `Cmd+Option+I`).
-4. Select the **QuorumProof** tab. If you don't see it, reopen DevTools after loading.
+3. Open Trustora in a tab, then open DevTools (`F12` / `Cmd+Option+I`).
+4. Select the **Trustora** tab. If you don't see it, reopen DevTools after loading.
 
 Recording starts when the panel is open. Calls made before DevTools was opened are not
 captured, so reload the page after opening the panel to record its startup calls.

@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Example QuorumProof plugin — issue #1647.
+ * Example Trustora plugin — issue #1647.
  *
  * - Counts broadcast events per type (credential_issued, credential_revoked, ...)
  * - Exposes GET /api/plugins/event-stats/stats
@@ -8,22 +8,22 @@
  * - Reports a health check that degrades when forwarding keeps failing
  *
  * Enable with:
- *   QUORUMPROOF_PLUGINS=../examples/plugins/event-stats/index.js
- *   QUORUMPROOF_PLUGIN_CONFIG='{"../examples/plugins/event-stats/index.js":{"forwardUrl":"https://example.com/hook"}}'
+ *   TRUSTORA_PLUGINS=../examples/plugins/event-stats/index.js
+ *   TRUSTORA_PLUGIN_CONFIG='{"../examples/plugins/event-stats/index.js":{"forwardUrl":"https://example.com/hook"}}'
  *
- * @typedef {import('../../../api-server/src/plugins/types.js').QuorumProofPlugin} QuorumProofPlugin
+ * @typedef {import('../../../api-server/src/plugins/types.js').TrustoraPlugin} TrustoraPlugin
  * @typedef {import('../../../api-server/src/plugins/types.js').PluginContext} PluginContext
  * @typedef {import('../../../api-server/src/plugins/types.js').PluginEvent} PluginEvent
  */
 
 /**
  * Factory export: the host calls this with the plugin's config and expects a
- * QuorumProofPlugin back. Using a factory keeps state per instance, which
+ * TrustoraPlugin back. Using a factory keeps state per instance, which
  * makes the plugin trivially testable.
  *
  * @param {Readonly<Record<string, unknown>>} [config]
  * @param {{ fetch?: typeof fetch }} [deps] injectable for tests
- * @returns {QuorumProofPlugin}
+ * @returns {TrustoraPlugin}
  */
 export function createEventStatsPlugin(config = {}, deps = {}) {
   const doFetch = deps.fetch ?? globalThis.fetch;

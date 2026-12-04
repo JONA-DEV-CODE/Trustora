@@ -13,7 +13,7 @@ dependencies beyond Python 3.
 (cd dashboard && npx vitest --run --coverage)
 
 # 2. Build the contracts so their sizes are measured (optional)
-cargo build --release --target wasm32-unknown-unknown -p quorum_proof -p sbt_registry -p zk_verifier
+cargo build --release --target wasm32-unknown-unknown -p trustora -p sbt_registry -p zk_verifier
 
 # 3. Generate the dashboard
 python3 scripts/dev_status.py              # writes reports/dev-status/

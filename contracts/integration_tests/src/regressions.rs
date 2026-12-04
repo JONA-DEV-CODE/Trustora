@@ -1,4 +1,4 @@
-// Regression test suite for QuorumProof.
+// Regression test suite for Trustora.
 //
 // Convention:
 //   Every test in this file is pinned to a specific closed bug or issue via
@@ -36,16 +36,16 @@ mod regression_1362 {
     //
     // These tests must fail if either (a) or (b) is reverted.
 
-    use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use trustora::{TrustoraContract, TrustoraContractClient};
     use soroban_sdk::{
         testutils::Address as _,
         vec, Address, Bytes, Env,
     };
 
-    fn setup(env: &Env) -> QuorumProofContractClient<'_> {
+    fn setup(env: &Env) -> TrustoraContractClient<'_> {
         env.mock_all_auths();
-        let id = env.register_contract(None, QuorumProofContract);
-        let client = QuorumProofContractClient::new(env, &id);
+        let id = env.register_contract(None, TrustoraContract);
+        let client = TrustoraContractClient::new(env, &id);
         let admin = Address::generate(env);
         client.initialize(&admin);
         client
@@ -154,7 +154,7 @@ mod regression_1362 {
     /// This is the positive path: a valid certificate must not be rejected.
     #[test]
     fn regression_1362_check_quorum_intersection_valid_certificate_accepted() {
-        use quorum_proof::QuorumIntersectionCertificate;
+        use trustora::QuorumIntersectionCertificate;
 
         let env = Env::default();
         let client = setup(&env);
@@ -213,7 +213,7 @@ mod regression_1362 {
     #[test]
     #[should_panic]
     fn regression_1362_check_quorum_intersection_rejects_invalid_safe_nodes() {
-        use quorum_proof::QuorumIntersectionCertificate;
+        use trustora::QuorumIntersectionCertificate;
 
         let env = Env::default();
         let client = setup(&env);
@@ -270,7 +270,7 @@ mod regression_1362 {
     #[test]
     #[should_panic]
     fn regression_1362_intersection_check_validates_every_slice_not_just_first() {
-        use quorum_proof::QuorumIntersectionCertificate;
+        use trustora::QuorumIntersectionCertificate;
 
         let env = Env::default();
         let client = setup(&env);

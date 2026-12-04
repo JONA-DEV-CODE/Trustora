@@ -49,7 +49,7 @@ Exit code `0` means compatible, `1` means breaking changes were found.
 
 When a breaking change really is necessary:
 
-1. Add a new `migrate_state` arm in `contracts/quorum_proof/src/lib.rs` that
+1. Add a new `migrate_state` arm in `contracts/trustora/src/lib.rs` that
    rewrites the affected entries.
 2. Add a simulation test in `upgrade_simulation.rs` that writes data in the old
    shape, runs the migration and checks the new shape.
@@ -98,7 +98,7 @@ All three contracts expose an admin-only `upgrade(admin, new_wasm_hash)`:
 
 | Contract | Stored admin check | Zero-hash guard | Blocked while paused |
 |---|---|---|---|
-| `quorum_proof` | ✅ | ✅ (`validate_upgrade`) | ✅ |
+| `trustora` | ✅ | ✅ (`validate_upgrade`) | ✅ |
 | `sbt_registry` | ✅ | ✅ | n/a |
 | `zk_verifier` | ✅ | ✅ | n/a |
 

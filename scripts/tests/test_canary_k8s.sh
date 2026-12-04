@@ -50,12 +50,12 @@ if [[ "$subcommand" == "get" ]]; then
   flag="${5:-}"
 
   # canary deployment existence check
-  if [[ "$dep" == "deployment" && "$3" == "quorumproof-api-server-canary" ]]; then
+  if [[ "$dep" == "deployment" && "$3" == "trustora-api-server-canary" ]]; then
     [[ "${STUB_CANARY_EXISTS:-0}" == "1" ]] && exit 0 || exit 1
   fi
 
   # stable replicas
-  if [[ "$dep" == "deployment" && "$3" == "quorumproof-api-server" ]]; then
+  if [[ "$dep" == "deployment" && "$3" == "trustora-api-server" ]]; then
     # jsonpath query for replicas
     if [[ "$*" == *"spec.replicas"* ]]; then
       echo "${STUB_STABLE_REPLICAS:-9}"
@@ -63,7 +63,7 @@ if [[ "$subcommand" == "get" ]]; then
     fi
     # jsonpath query for canary image
     if [[ "$*" == *"containers[0].image"* ]]; then
-      echo "${STUB_CANARY_IMAGE:-quorumproof/api-server:v1.0.0}"
+      echo "${STUB_CANARY_IMAGE:-trustora/api-server:v1.0.0}"
       exit 0
     fi
     exit 0
@@ -72,7 +72,7 @@ if [[ "$subcommand" == "get" ]]; then
   # canary deployment — image and replicas
   if [[ "$dep" == "deployment" ]]; then
     if [[ "$*" == *"containers[0].image"* ]]; then
-      echo "${STUB_CANARY_IMAGE:-quorumproof/api-server:v1.0.0}"
+      echo "${STUB_CANARY_IMAGE:-trustora/api-server:v1.0.0}"
       exit 0
     fi
     if [[ "$*" == *"spec.replicas"* ]]; then
@@ -156,7 +156,7 @@ run_canary() {
   shift 4
   (
     PATH="$kubectl_dir:$curl_dir:$python_dir:$PATH" \
-    NAMESPACE="quorumproof" \
+    NAMESPACE="trustora" \
     PROMETHEUS_URL="http://prometheus.test:9090" \
     NOTIFY_WEBHOOK="" \
     KUBECTL="kubectl" \
@@ -297,13 +297,13 @@ curl_dir=$(make_curl_stub "t5")
 python_dir=$(make_python3_stub "t5")
 STUB_CANARY_EXISTS=0 \
   run_canary "deploy" "$kubectl_dir" "$curl_dir" "$python_dir" \
-    --image "quorumproof/api-server:v1.2.0" --pct 10
+    --image "trustora/api-server:v1.2.0" --pct 10
 t5_exit=$?
 out=$(cat "$WORK_DIR/stdout.log" "$WORK_DIR/stderr.log" 2>/dev/null)
 assert_exit "deploy exits 0 when no existing canary is present" "0" "$t5_exit"
 assert_contains \
   "deploy output names the image" \
-  "quorumproof/api-server:v1.2.0" \
+  "trustora/api-server:v1.2.0" \
   "$out"
 assert_contains \
   "deploy output states the traffic percentage" \

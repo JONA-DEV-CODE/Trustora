@@ -1,6 +1,6 @@
-# @quorumproof/plugin-event-stats
+# @trustora/plugin-event-stats
 
-Example plugin for the QuorumProof API server (issue #1647). Start here when
+Example plugin for the Trustora API server (issue #1647). Start here when
 writing your own — the full walkthrough is in
 [docs/plugin-development-guide.md](../../../docs/plugin-development-guide.md).
 
@@ -17,8 +17,8 @@ writing your own — the full walkthrough is in
 From `api-server/`:
 
 ```bash
-QUORUMPROOF_PLUGINS=../examples/plugins/event-stats/index.js \
-QUORUMPROOF_PLUGIN_CONFIG='{"../examples/plugins/event-stats/index.js":{"forwardUrl":"https://example.com/hook","failureThreshold":5}}' \
+TRUSTORA_PLUGINS=../examples/plugins/event-stats/index.js \
+TRUSTORA_PLUGIN_CONFIG='{"../examples/plugins/event-stats/index.js":{"forwardUrl":"https://example.com/hook","failureThreshold":5}}' \
 npm run dev
 ```
 

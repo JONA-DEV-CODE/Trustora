@@ -104,7 +104,7 @@ function App() {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>QuorumProof Dashboard</h1>
+        <h1>Trustora Dashboard</h1>
         <p>CredentialCard Component Showcase</p>
       </header>
 

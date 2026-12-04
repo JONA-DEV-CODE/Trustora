@@ -155,7 +155,7 @@ out=$(RPC_TESTNET_BACKUP="https://fake-horizon.test" \
 assert_contains "connection failure reported unreachable" "✗ testnet-backup: https://fake-horizon.test (unreachable)" "$out"
 
 # ── Test 4: --verify reports Consistent when both endpoints agree ────────────
-out=$(CONTRACT_QUORUM_PROOF_TESTNET="CONTRACTID" \
+out=$(CONTRACT_TRUSTORA_TESTNET="CONTRACTID" \
       RPC_TESTNET="https://fake-a.test" RPC_TESTNET_BACKUP="https://fake-b.test" \
       STUB_RPC_A="https://fake-a.test" STUB_RPC_B="https://fake-b.test" \
       STUB_COUNT_A=10 STUB_COUNT_B=10 \
@@ -166,7 +166,7 @@ assert_not_contains "matching counts do not report Inconsistent" "Inconsistent s
 # ── Test 5: --verify reports Inconsistent when counts genuinely diverge ──────
 # Fails today: the state query always resolved to 0 on both sides via
 # `jq ... || echo "0"`, so this could never be detected.
-out=$(CONTRACT_QUORUM_PROOF_TESTNET="CONTRACTID" \
+out=$(CONTRACT_TRUSTORA_TESTNET="CONTRACTID" \
       RPC_TESTNET="https://fake-a.test" RPC_TESTNET_BACKUP="https://fake-b.test" \
       STUB_RPC_A="https://fake-a.test" STUB_RPC_B="https://fake-b.test" \
       STUB_COUNT_A=10 STUB_COUNT_B=17 \
@@ -176,7 +176,7 @@ assert_not_contains "diverging counts do not report Consistent" "✓ Consistent"
 
 # ── Test 6: --verify surfaces an RPC failure as "could not verify", never as
 # a matching count of 0 that reads as consistent ─────────────────────────────
-out=$(CONTRACT_QUORUM_PROOF_TESTNET="CONTRACTID" \
+out=$(CONTRACT_TRUSTORA_TESTNET="CONTRACTID" \
       RPC_TESTNET="https://fake-a.test" RPC_TESTNET_BACKUP="https://fake-b.test" \
       STUB_RPC_A="https://fake-a.test" STUB_RPC_B="https://fake-b.test" \
       STUB_COUNT_A=10 STUB_FAIL_B=1 \
@@ -189,7 +189,7 @@ assert_not_contains "RPC failure never reads as a false 0-count inconsistency la
 # ── Test 7: with both networks configured, each network's result only
 # reflects its own two endpoints — no cross-network leakage or stale data
 # carried over from the previous iteration ───────────────────────────────────
-out=$(CONTRACT_QUORUM_PROOF_TESTNET="TESTCONTRACT" CONTRACT_QUORUM_PROOF_MAINNET="MAINCONTRACT" \
+out=$(CONTRACT_TRUSTORA_TESTNET="TESTCONTRACT" CONTRACT_TRUSTORA_MAINNET="MAINCONTRACT" \
       RPC_TESTNET="https://fake-t.test" RPC_TESTNET_BACKUP="https://fake-tb.test" \
       RPC_MAINNET="https://fake-m.test" RPC_MAINNET_BACKUP="https://fake-mb.test" \
       STUB_RPC_A="https://fake-t.test" STUB_RPC_B="https://fake-tb.test" \

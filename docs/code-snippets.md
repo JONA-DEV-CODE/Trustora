@@ -1,6 +1,6 @@
 # Code Snippets for Common Patterns
 
-This guide documents the QuorumProof Code Snippet Library, designed to accelerate development, eliminate repetitive boilerplate, and enforce best practices across Soroban smart contracts and client SDK integrations.
+This guide documents the Trustora Code Snippet Library, designed to accelerate development, eliminate repetitive boilerplate, and enforce best practices across Soroban smart contracts and client SDK integrations.
 
 ---
 
@@ -16,7 +16,7 @@ When developing smart contracts and decentralized services on Stellar/Soroban, c
 - Verifying verifiable credentials off-chain.
 - Invoking smart contracts via the Stellar SDK.
 
-The QuorumProof snippet library encapsulates these patterns into standardized triggers available in popular IDEs.
+The Trustora snippet library encapsulates these patterns into standardized triggers available in popular IDEs.
 
 ---
 
@@ -26,23 +26,23 @@ The QuorumProof snippet library encapsulates these patterns into standardized tr
 
 | Prefix | Name | Description | Key Elements |
 |---|---|---|---|
-| `qp-contract` | Soroban Contract Boilerplate | Scaffold struct, `initialize`, and `contractimpl` | `#[contract]`, `#[contractimpl]`, `Env`, `DataKey` |
-| `qp-error-enum` | Contract Error Enum | Typed contract errors with error codes | `#[contracterror]`, `#[repr(u32)]` |
-| `qp-require-auth` | Require Auth | Authentication verification | `caller.require_auth()` |
-| `qp-storage-get` | Instance Storage Get | Read instance storage with error handling | `env.storage().instance().get()`, `ok_or` |
-| `qp-storage-set` | Persistent Storage Set | Write persistent storage and extend TTL | `env.storage().persistent().extend_ttl()` |
-| `qp-event-publish` | Publish Event | Emit typed Soroban event with topics | `env.events().publish()` |
-| `qp-contract-test` | Contract Unit Test | Scaffold test module with mock environment | `Env::default()`, `mock_all_auths()`, `register_contract` |
-| `qp-quorum-slice` | Quorum Slice Validation | Sum attestor weights and check threshold | `iter().map(\|a\| a.weight).sum()`, `InvalidThreshold` |
-| `qp-zk-verify` | ZK Proof Verification | Cross-contract call to ZK verifier | `zk_verifier::Client::new()`, `verify_proof()` |
+| `trustora-contract` | Soroban Contract Boilerplate | Scaffold struct, `initialize`, and `contractimpl` | `#[contract]`, `#[contractimpl]`, `Env`, `DataKey` |
+| `trustora-error-enum` | Contract Error Enum | Typed contract errors with error codes | `#[contracterror]`, `#[repr(u32)]` |
+| `trustora-require-auth` | Require Auth | Authentication verification | `caller.require_auth()` |
+| `trustora-storage-get` | Instance Storage Get | Read instance storage with error handling | `env.storage().instance().get()`, `ok_or` |
+| `trustora-storage-set` | Persistent Storage Set | Write persistent storage and extend TTL | `env.storage().persistent().extend_ttl()` |
+| `trustora-event-publish` | Publish Event | Emit typed Soroban event with topics | `env.events().publish()` |
+| `trustora-contract-test` | Contract Unit Test | Scaffold test module with mock environment | `Env::default()`, `mock_all_auths()`, `register_contract` |
+| `trustora-quorum-slice` | Quorum Slice Validation | Sum attestor weights and check threshold | `iter().map(\|a\| a.weight).sum()`, `InvalidThreshold` |
+| `trustora-zk-verify` | ZK Proof Verification | Cross-contract call to ZK verifier | `zk_verifier::Client::new()`, `verify_proof()` |
 
 ### TypeScript & Client SDK
 
 | Prefix | Name | Description | Key Elements |
 |---|---|---|---|
-| `qp-invoke-contract` | Contract Invocation | Stellar SDK contract call | `Contract`, `TransactionBuilder`, `submitTransaction` |
-| `qp-verify-credential` | Credential Verification | Off-chain credential validation | Timestamp expiration, signature validation |
-| `qp-ws-subscribe` | WebSocket Event Stream | Real-time event listener with reconnect | `WebSocket`, `credentials` topic, auto-reconnect |
+| `trustora-invoke-contract` | Contract Invocation | Stellar SDK contract call | `Contract`, `TransactionBuilder`, `submitTransaction` |
+| `trustora-verify-credential` | Credential Verification | Off-chain credential validation | Timestamp expiration, signature validation |
+| `trustora-ws-subscribe` | WebSocket Event Stream | Real-time event listener with reconnect | `WebSocket`, `credentials` topic, auto-reconnect |
 
 ---
 
@@ -50,11 +50,11 @@ The QuorumProof snippet library encapsulates these patterns into standardized tr
 
 ### 1. Visual Studio Code & Cursor (Default / Recommended)
 
-The repository includes workspace-level snippets in `.vscode/quorumproof.code-snippets`. 
+The repository includes workspace-level snippets in `.vscode/trustora.code-snippets`.
 
-When you open the `QuorumProof` workspace in VS Code or Cursor:
+When you open the `Trustora` workspace in VS Code or Cursor:
 1. Open any `.rs`, `.ts`, or `.js` file.
-2. Type any prefix (e.g., `qp-contract` or `qp-invoke-contract`).
+2. Type any prefix (e.g., `trustora-contract` or `trustora-invoke-contract`).
 3. Press `Tab` or `Enter` to expand the snippet.
 4. Press `Tab` to navigate between placeholders and tab stops.
 
@@ -71,13 +71,13 @@ In `.vscode/settings.json`, ensure snippet suggestions appear at the top:
 
 ### 2. JetBrains IDEs (RustRover, CLion, WebStorm, IntelliJ)
 
-The repository provides ready-to-import Live Templates in `snippets/jetbrains/QuorumProof.xml`.
+The repository provides ready-to-import Live Templates in `snippets/jetbrains/Trustora.xml`.
 
 #### Installation:
 1. Open **Settings / Preferences** (`Cmd + ,` on macOS, `Ctrl + Alt + S` on Linux/Windows).
 2. Navigate to **Editor > Live Templates**.
 3. Click the gear icon (**Manage**) or `+` and choose **Import Templates**.
-4. Select `snippets/jetbrains/QuorumProof.xml` from the repository root.
+4. Select `snippets/jetbrains/Trustora.xml` from the repository root.
 5. Click **Apply** and **OK**.
 
 Triggers will now auto-complete in Rust and TypeScript files.
@@ -93,7 +93,7 @@ UltiSnips format snippets are provided in:
 #### UltiSnips Setup:
 Add the snippet directory to your `~/.vimrc` or `init.vim`:
 ```vim
-let g:UltiSnipsSnippetDirectories=["UltiSnips", "/path/to/QuorumProof/snippets/ultisnips"]
+let g:UltiSnipsSnippetDirectories=["UltiSnips", "/path/to/Trustora/snippets/ultisnips"]
 ```
 
 #### LuaSnip Setup:
@@ -110,7 +110,7 @@ require("luasnip.loaders.from_vscode").lazy_load({
 
 ### Pattern 1: Authoring a New Soroban Attestation Contract
 
-1. In a new `.rs` file, type `qp-contract` and press `Tab`. Enter your contract name:
+1. In a new `.rs` file, type `trustora-contract` and press `Tab`. Enter your contract name:
 ```rust
 #![no_std]
 use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, Env, String, Symbol, Vec};
@@ -119,7 +119,7 @@ use soroban_sdk::{contract, contractimpl, contracttype, symbol_short, Address, E
 pub struct ComplianceRegistry;
 ```
 
-2. Add custom error codes by typing `qp-error-enum`:
+2. Add custom error codes by typing `trustora-error-enum`:
 ```rust
 use soroban_sdk::contracterror;
 
@@ -134,12 +134,12 @@ pub enum RegistryError {
 }
 ```
 
-3. Inside your method, enforce authentication by typing `qp-require-auth`:
+3. Inside your method, enforce authentication by typing `trustora-require-auth`:
 ```rust
 admin.require_auth();
 ```
 
-4. Retrieve stored parameters using `qp-storage-get`:
+4. Retrieve stored parameters using `trustora-storage-get`:
 ```rust
 let threshold: u32 = env
     .storage()
@@ -148,7 +148,7 @@ let threshold: u32 = env
     .ok_or(RegistryError::NotInitialized)?;
 ```
 
-5. Validate quorum weight using `qp-quorum-slice`:
+5. Validate quorum weight using `trustora-quorum-slice`:
 ```rust
 let total_weight: u32 = attestations
     .iter()
@@ -160,7 +160,7 @@ if total_weight < threshold {
 }
 ```
 
-6. Persist results and emit an on-chain event using `qp-storage-set` and `qp-event-publish`:
+6. Persist results and emit an on-chain event using `trustora-storage-set` and `trustora-event-publish`:
 ```rust
 env.storage().persistent().set(&key, &total_weight);
 env.storage().persistent().extend_ttl(&key, 100_000, 200_000);
@@ -175,7 +175,7 @@ env.events().publish(
 
 ### Pattern 2: Writing a Soroban Contract Test
 
-Type `qp-contract-test` to scaffold a complete test harness:
+Type `trustora-contract-test` to scaffold a complete test harness:
 ```rust
 #[cfg(test)]
 mod test {

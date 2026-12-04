@@ -3,7 +3,7 @@
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::{testutils::Address as _, Address, Bytes, Env, Vec, String};
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient, ContractError};
+use trustora::{TrustoraContract, TrustoraContractClient, ContractError};
 
 /// Fuzz input targeting contract entry points not covered by other fuzz targets.
 ///
@@ -26,8 +26,8 @@ fuzz_target!(|input: FuzzInput| {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register_contract(None, QuorumProofContract);
-    let client = QuorumProofContractClient::new(&env, &contract_id);
+    let contract_id = env.register_contract(None, TrustoraContract);
+    let client = TrustoraContractClient::new(&env, &contract_id);
     let admin = Address::generate(&env);
     client.initialize(&admin);
 

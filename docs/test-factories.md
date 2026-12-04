@@ -32,8 +32,8 @@ it('flags a revoked credential', () => {
 
 | Factory | Builds | Matches | Batch helper |
 |---|---|---|---|
-| `buildCredential(overrides?)` | `CredentialFixture` | `Credential` in `contracts/quorum_proof/src/lib.rs` | `buildCredentials(n, overrides?)` |
-| `buildSlice(overrides?)` | `SliceFixture` | `QuorumSlice` in `contracts/quorum_proof/src/lib.rs` | `buildSlices(n, overrides?)` |
+| `buildCredential(overrides?)` | `CredentialFixture` | `Credential` in `contracts/trustora/src/lib.rs` | `buildCredentials(n, overrides?)` |
+| `buildSlice(overrides?)` | `SliceFixture` | `QuorumSlice` in `contracts/trustora/src/lib.rs` | `buildSlices(n, overrides?)` |
 | `buildSbt(overrides?)` | `SbtFixture` | `SoulboundToken` in `contracts/sbt_registry/src/lib.rs` | `buildSbts(n, overrides?)` |
 | `stellarAddressFor(i)` | valid `G...` address | StrKey ed25519 public key | — |
 | `resetFactorySequences()` | — | resets every id and address counter | — |

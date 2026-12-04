@@ -1,13 +1,13 @@
 # Environment Parity Guide
 
-This guide explains QuorumProof's environment parity tooling, how to use it,
+This guide explains Trustora's environment parity tooling, how to use it,
 and how to remediate common configuration drift.
 
 ---
 
 ## Why environment parity matters
 
-QuorumProof deploys three Soroban contracts to Stellar networks. Each
+Trustora deploys three Soroban contracts to Stellar networks. Each
 deployment environment (testnet, mainnet, futurenet, standalone) has its own:
 
 - RPC endpoint
@@ -68,7 +68,7 @@ Compares two environment files and reports drift across six categories.
    else indicates a stale or truncated value.
 
 6. **Required variables** — Ensures `STELLAR_NETWORK`, `STELLAR_RPC_URL`,
-   `CONTRACT_QUORUM_PROOF`, `CONTRACT_SBT_REGISTRY`, and
+   `CONTRACT_TRUSTORA`, `CONTRACT_SBT_REGISTRY`, and
    `CONTRACT_ZK_VERIFIER` are set and not placeholders.
 
 ### Examples
@@ -191,7 +191,7 @@ Cross-snapshot:
 ### Text format (default stdout)
 
 ```
-QuorumProof Environment Parity Checker
+Trustora Environment Parity Checker
   env1 (primary):   .env
   env2 (reference): .env.example
 
@@ -202,7 +202,7 @@ QuorumProof Environment Parity Checker
   ⚠ EXTRA: MY_LOCAL_DEBUG_FLAG  (present in .env, absent from .env.example)
 
 [3/6] Placeholder values
-  ⚠ PLACEHOLDER: CONTRACT_QUORUM_PROOF="<your-contract-id>"
+  ⚠ PLACEHOLDER: CONTRACT_TRUSTORA="<your-contract-id>"
 
 [4/6] Network consistency
   ✓ Network configuration is consistent
@@ -213,7 +213,7 @@ QuorumProof Environment Parity Checker
   ✓ All contract address formats look valid
 
 [6/6] Required variables
-  ✗ REQUIRED MISSING: CONTRACT_QUORUM_PROOF (contains placeholder: "<your-contract-id>")
+  ✗ REQUIRED MISSING: CONTRACT_TRUSTORA (contains placeholder: "<your-contract-id>")
 
 ━━━ Summary ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   ✗ 2 drift issue(s) found
@@ -230,16 +230,16 @@ Symbols:
 ```json
 {
   "generated_at": "2026-09-28T07:28:00Z",
-  "env1": "/workspaces/QuorumProof/.env",
-  "env2": "/workspaces/QuorumProof/.env.example",
+  "env1": "/workspaces/Trustora/.env",
+  "env2": "/workspaces/Trustora/.env.example",
   "drift_count": 2,
   "warning_count": 1,
   "missing_keys": ["WS_INSTANCE_ID"],
   "extra_keys": ["MY_LOCAL_DEBUG_FLAG"],
-  "placeholder_vars": ["CONTRACT_QUORUM_PROOF=<your-contract-id>"],
+  "placeholder_vars": ["CONTRACT_TRUSTORA=<your-contract-id>"],
   "network_issues": [],
   "contract_issues": [],
-  "required_missing": ["CONTRACT_QUORUM_PROOF (contains placeholder: \"<your-contract-id>\")"]
+  "required_missing": ["CONTRACT_TRUSTORA (contains placeholder: \"<your-contract-id>\")"]
 }
 ```
 
@@ -322,7 +322,7 @@ or `<your-contract-id>`.
 
 # Or set manually:
 CONTRACT_ID=$(stellar contract deploy ...)
-sed -i "s/CONTRACT_QUORUM_PROOF=.*/CONTRACT_QUORUM_PROOF=$CONTRACT_ID/" .env
+sed -i "s/CONTRACT_TRUSTORA=.*/CONTRACT_TRUSTORA=$CONTRACT_ID/" .env
 ```
 
 **Remediation — HMAC secrets:**
@@ -355,12 +355,12 @@ jobs:
           cat > .env <<EOF
           STELLAR_NETWORK=${{ vars.STELLAR_NETWORK }}
           STELLAR_RPC_URL=${{ vars.STELLAR_RPC_URL }}
-          CONTRACT_QUORUM_PROOF=${{ secrets.CONTRACT_QUORUM_PROOF }}
+          CONTRACT_TRUSTORA=${{ secrets.CONTRACT_TRUSTORA }}
           CONTRACT_SBT_REGISTRY=${{ secrets.CONTRACT_SBT_REGISTRY }}
           CONTRACT_ZK_VERIFIER=${{ secrets.CONTRACT_ZK_VERIFIER }}
           VITE_STELLAR_NETWORK=${{ vars.STELLAR_NETWORK }}
           VITE_STELLAR_RPC_URL=${{ vars.STELLAR_RPC_URL }}
-          VITE_CONTRACT_QUORUM_PROOF=${{ secrets.CONTRACT_QUORUM_PROOF }}
+          VITE_CONTRACT_TRUSTORA=${{ secrets.CONTRACT_TRUSTORA }}
           VITE_CONTRACT_SBT_REGISTRY=${{ secrets.CONTRACT_SBT_REGISTRY }}
           VITE_CONTRACT_ZK_VERIFIER=${{ secrets.CONTRACT_ZK_VERIFIER }}
           EOF

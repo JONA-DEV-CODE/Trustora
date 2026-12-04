@@ -2,13 +2,13 @@
 
 ## Executive Summary
 
-This document formalizes the cost-of-attack model for QuorumProof's federated trust model. It quantifies the economic barriers to two primary attack strategies: corrupting existing attestors and launching Sybil attacks. The reputation-tied weighting mitigation increases attack costs by penalizing low-reputation attestors through reduced effective weight, creating continuous economic incentives against malicious behavior.
+This document formalizes the cost-of-attack model for Trustora's federated trust model. It quantifies the economic barriers to two primary attack strategies: corrupting existing attestors and launching Sybil attacks. The reputation-tied weighting mitigation increases attack costs by penalizing low-reputation attestors through reduced effective weight, creating continuous economic incentives against malicious behavior.
 
 **Key Results**: With mitigation enabled, measured attack costs increase 2-10x across representative slice configurations, making consensus capture economically unfeasible for most adversaries.
 
 ## Threat Model
 
-QuorumProof slices are vulnerable to two fundamental attack strategies:
+Trustora slices are vulnerable to two fundamental attack strategies:
 
 ### 1. Corrupt-Existing Attack
 

@@ -1,6 +1,6 @@
 # Multi-Region Failover (Issue #1650)
 
-QuorumProof's off-chain services (api-server, its Aurora PostgreSQL database
+Trustora's off-chain services (api-server, its Aurora PostgreSQL database
 and S3 data) run **active/passive across two AWS regions**. The on-chain
 contracts are already replicated by the Stellar network; this document covers
 everything else.
@@ -48,7 +48,7 @@ Detection happens at two independent layers:
    `/health/ready` over HTTPS from three checker locations. After 3
    consecutive failures from a majority of checkers the PRIMARY record is
    withdrawn and DNS answers with the SECONDARY. A CloudWatch alarm per region
-   publishes to the `quorumproof-prod-region-failover` SNS topic.
+   publishes to the `trustora-prod-region-failover` SNS topic.
 2. **In-application peer detector** (`api-server/src/services/regionFailover.ts`).
    Each region polls the other region's readiness URL
    (`PEER_REGION_HEALTH_URL`) every `FAILOVER_CHECK_INTERVAL_MS` (10 s) with
@@ -56,9 +56,9 @@ Detection happens at two independent layers:
    default 3). It exposes:
 
    * `GET /health/region` — role, peer state, `failoverActive`
-   * `GET /health/region/metrics` — `quorumproof_region_peer_up`,
-     `quorumproof_region_failover_active`, `quorumproof_region_failovers_total`,
-     `quorumproof_region_peer_probe_latency_ms`
+   * `GET /health/region/metrics` — `trustora_region_peer_up`,
+     `trustora_region_failover_active`, `trustora_region_failovers_total`,
+     `trustora_region_peer_probe_latency_ms`
    * optional Slack-compatible webhook (`FAILOVER_ALERT_WEBHOOK_URL`) on every transition
 
    Prometheus rules `RegionFailoverActive` and `RegionPeerUnreachable`

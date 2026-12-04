@@ -109,7 +109,7 @@ jobs:
             context: services/tts
             dockerfile: services/tts/Dockerfile
     env:
-      IMAGE_REF: quorumproof/${{ matrix.image.name }}:scan-${{ github.sha }}
+      IMAGE_REF: trustora/${{ matrix.image.name }}:scan-${{ github.sha }}
       REPORT_DIR: scan-reports/${{ matrix.image.name }}
     steps:
       - uses: actions/checkout@v4

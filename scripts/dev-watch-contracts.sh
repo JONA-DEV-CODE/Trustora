@@ -6,8 +6,8 @@
 # restarting the loop by hand.
 #
 # Usage:
-#   ./scripts/dev-watch-contracts.sh                 # watch + build quorum_proof (debug)
-#   CONTRACT_PACKAGES="quorum_proof sbt_registry" ./scripts/dev-watch-contracts.sh
+#   ./scripts/dev-watch-contracts.sh                 # watch + build trustora (debug)
+#   CONTRACT_PACKAGES="trustora sbt_registry" ./scripts/dev-watch-contracts.sh
 #   WATCH_PROFILE=release ./scripts/dev-watch-contracts.sh   # match deployed artifacts
 #   WATCH_INTERVAL=2 ./scripts/dev-watch-contracts.sh        # poll every 2 seconds
 #
@@ -25,7 +25,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PACKAGES="${CONTRACT_PACKAGES:-quorum_proof}"
+PACKAGES="${CONTRACT_PACKAGES:-trustora}"
 PROFILE="${WATCH_PROFILE:-dev}"
 INTERVAL="${WATCH_INTERVAL:-2}"
 TARGET="wasm32-unknown-unknown"

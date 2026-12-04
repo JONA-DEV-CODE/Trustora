@@ -31,8 +31,8 @@ declare -A RPC_ENDPOINTS=(
 
 # Contract IDs
 declare -A CONTRACT_IDS=(
-  ["testnet"]="${CONTRACT_QUORUM_PROOF_TESTNET:-}"
-  ["mainnet"]="${CONTRACT_QUORUM_PROOF_MAINNET:-}"
+  ["testnet"]="${CONTRACT_TRUSTORA_TESTNET:-}"
+  ["mainnet"]="${CONTRACT_TRUSTORA_MAINNET:-}"
 )
 
 # Strip a leading "--" so the documented --check/--switch/--verify flags

@@ -1,10 +1,10 @@
 # infra/terraform/modules/cost-tracking/main.tf
 # Issue #1657: Cost tracking — AWS Cost Allocation Tags, Budgets, and
-# Anomaly Detection for QuorumProof infrastructure resources.
+# Anomaly Detection for Trustora infrastructure resources.
 #
 # This module does not create EC2/ECS/RDS resources directly; it creates the
 # governance layer (budget alerts, anomaly monitors, tag policies) that makes
-# costs visible and controllable across all QuorumProof resources.
+# costs visible and controllable across all Trustora resources.
 #
 # Usage: add to environments/production/main.tf:
 #   module "cost_tracking" {

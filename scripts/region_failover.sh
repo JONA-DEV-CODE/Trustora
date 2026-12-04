@@ -39,7 +39,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TF_DIR="$ROOT_DIR/infra/terraform/environments/production"
-GLOBAL_CLUSTER="${GLOBAL_CLUSTER:-quorumproof-prod-global}"
+GLOBAL_CLUSTER="${GLOBAL_CLUSTER:-trustora-prod-global}"
 SECONDARY_SCALE_TO="${SECONDARY_SCALE_TO:-3}"
 
 CMD="${1:-}"; shift || true

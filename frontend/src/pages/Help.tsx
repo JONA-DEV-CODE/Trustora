@@ -11,8 +11,8 @@ interface FAQItem {
 const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'what-is-quorum',
-    question: 'What is QuorumProof?',
-    answer: 'QuorumProof is a decentralized professional credential verification platform built on Stellar Soroban. It allows engineers to create portable, tamper-proof credentials verified by a personal trust network (quorum slice) of universities, licensing bodies, and employers.',
+    question: 'What is Trustora?',
+    answer: 'Trustora is a decentralized professional credential verification platform built on Stellar Soroban. It allows engineers to create portable, tamper-proof credentials verified by a personal trust network (quorum slice) of universities, licensing bodies, and employers.',
     category: 'General',
   },
   {
@@ -66,7 +66,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'privacy',
     question: 'Is my data private?',
-    answer: 'QuorumProof is privacy-first. You control what information is revealed and to whom. Credentials are stored on-chain but you decide what metadata to include.',
+    answer: 'Trustora is privacy-first. You control what information is revealed and to whom. Credentials are stored on-chain but you decide what metadata to include.',
     category: 'Security',
   },
   {
@@ -78,7 +78,7 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'supported-networks',
     question: 'What networks are supported?',
-    answer: 'QuorumProof supports Stellar testnet, mainnet, and futurenet. You can switch networks in your wallet settings.',
+    answer: 'Trustora supports Stellar testnet, mainnet, and futurenet. You can switch networks in your wallet settings.',
     category: 'General',
   },
 ];
@@ -98,7 +98,7 @@ export default function Help() {
       <main className="container help-main">
         <header className="help-header">
           <h1 className="help-title">Help & FAQ</h1>
-          <p className="help-subtitle">Find answers to common questions about QuorumProof</p>
+          <p className="help-subtitle">Find answers to common questions about Trustora</p>
         </header>
 
         <div className="help-content">
@@ -188,7 +188,7 @@ export default function Help() {
           </a>{' '}
           ·{' '}
           <a href="https://github.com/QuorumProof/QuorumProof" target="_blank" rel="noopener">
-            QuorumProof
+            Trustora
           </a>
         </div>
       </footer>

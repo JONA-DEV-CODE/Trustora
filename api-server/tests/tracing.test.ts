@@ -185,7 +185,7 @@ describe('Tracing Routes (/api/tracing)', () => {
 
       const childSpan = distributedTracer.startSpan('soroban_rpc', {
         traceId,
-        contract: 'QuorumProof',
+        contract: 'Trustora',
       }, rootSpan.spanId);
 
       distributedTracer.endSpan(traceId, childSpan.spanId, 'completed');

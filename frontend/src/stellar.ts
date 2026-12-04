@@ -1,5 +1,5 @@
 /**
- * stellar.ts — Soroban RPC read-only wrapper for QuorumProof.
+ * stellar.ts — Soroban RPC read-only wrapper for Trustora.
  *
  * All functions simulate contract calls without a wallet (no auth needed
  * for read-only methods).  Results are parsed from XDR ScVal.
@@ -16,14 +16,14 @@ import {
 } from '@stellar/stellar-sdk';
 import {
   STELLAR_NETWORK,
-  CONTRACT_QUORUM_PROOF,
+  CONTRACT_TRUSTORA,
   CONTRACT_ZK_VERIFIER,
   STELLAR_RPC_URL,
 } from './config/env';
 import { getRpcClient } from './lib/rpcClient';
 import { handleContractError } from './lib/handleContractError';
 import { onNetworkChange } from './lib/networkConfig';
-import type { Credential, QuorumSlice } from './lib/contracts/quorumProof';
+import type { Credential, QuorumSlice } from './lib/contracts/trustora';
 
 /** Stellar network passphrase map */
 const PASSPHRASES: Record<string, string> = {
@@ -45,7 +45,7 @@ onNetworkChange((config) => {
 async function simulate(contractId: string, method: string, args: xdr.ScVal[] = []): Promise<unknown> {
   if (!contractId) {
     throw new Error(
-      'Contract ID not configured. Set VITE_CONTRACT_QUORUM_PROOF in .env'
+      'Contract ID not configured. Set VITE_CONTRACT_TRUSTORA in .env'
     );
   }
 
@@ -93,7 +93,7 @@ async function simulate(contractId: string, method: string, args: xdr.ScVal[] = 
 export async function getCredential(credentialId: string | number | bigint): Promise<Credential> {
   try {
     const idVal = nativeToScVal(BigInt(credentialId), { type: 'u64' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'get_credential', [idVal])) as Credential;
+    return (await simulate(CONTRACT_TRUSTORA, 'get_credential', [idVal])) as Credential;
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -106,7 +106,7 @@ export async function getCredential(credentialId: string | number | bigint): Pro
 export async function getCredentialsBySubject(stellarAddress: string): Promise<bigint[]> {
   try {
     const addressVal = new Address(stellarAddress).toScVal();
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'get_credentials_by_subject', [addressVal])) as bigint[];
+    return (await simulate(CONTRACT_TRUSTORA, 'get_credentials_by_subject', [addressVal])) as bigint[];
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -119,7 +119,7 @@ export async function isAttested(credentialId: string | number | bigint, sliceId
   try {
     const credVal = nativeToScVal(BigInt(credentialId), { type: 'u64' });
     const sliceVal = nativeToScVal(BigInt(sliceId), { type: 'u64' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'is_attested', [credVal, sliceVal])) as boolean;
+    return (await simulate(CONTRACT_TRUSTORA, 'is_attested', [credVal, sliceVal])) as boolean;
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -131,7 +131,7 @@ export async function isAttested(credentialId: string | number | bigint, sliceId
 export async function getAttestors(credentialId: string | number | bigint): Promise<string[]> {
   try {
     const credVal = nativeToScVal(BigInt(credentialId), { type: 'u64' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'get_attestors', [credVal])) as string[];
+    return (await simulate(CONTRACT_TRUSTORA, 'get_attestors', [credVal])) as string[];
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -143,7 +143,7 @@ export async function getAttestors(credentialId: string | number | bigint): Prom
 export async function isExpired(credentialId: string | number | bigint): Promise<boolean> {
   try {
     const credVal = nativeToScVal(BigInt(credentialId), { type: 'u64' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'is_expired', [credVal])) as boolean;
+    return (await simulate(CONTRACT_TRUSTORA, 'is_expired', [credVal])) as boolean;
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -156,7 +156,7 @@ export async function isExpired(credentialId: string | number | bigint): Promise
 export async function getSlice(sliceId: string | number | bigint): Promise<QuorumSlice> {
   try {
     const sliceVal = nativeToScVal(BigInt(sliceId), { type: 'u64' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'get_slice', [sliceVal])) as QuorumSlice;
+    return (await simulate(CONTRACT_TRUSTORA, 'get_slice', [sliceVal])) as QuorumSlice;
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -202,7 +202,7 @@ export async function generateShareLink(subject: string, credentialId: string | 
     const subjectVal = new Address(subject).toScVal();
     const credVal = nativeToScVal(BigInt(credentialId), { type: 'u64' });
     const hoursVal = nativeToScVal(expiryHours, { type: 'u32' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'generate_share_link', [subjectVal, credVal, hoursVal])) as Uint8Array;
+    return (await simulate(CONTRACT_TRUSTORA, 'generate_share_link', [subjectVal, credVal, hoursVal])) as Uint8Array;
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -215,7 +215,7 @@ export async function generateShareLink(subject: string, credentialId: string | 
 export async function validateShareToken(token: Uint8Array | ArrayLike<number>): Promise<bigint> {
   try {
     const tokenVal = xdr.ScVal.scvBytes(token instanceof Uint8Array ? token : new Uint8Array(token));
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'validate_share_token', [tokenVal])) as bigint;
+    return (await simulate(CONTRACT_TRUSTORA, 'validate_share_token', [tokenVal])) as bigint;
   } catch (error) {
     throw new Error(handleContractError(error));
   }
@@ -258,7 +258,7 @@ function uint8ArrayToHex(arr: Uint8Array): string {
 }
 
 // Export aliases for backward compatibility
-export { STELLAR_NETWORK as NETWORK, CONTRACT_QUORUM_PROOF as CONTRACT_ID, STELLAR_RPC_URL as RPC_URL };
+export { STELLAR_NETWORK as NETWORK, CONTRACT_TRUSTORA as CONTRACT_ID, STELLAR_RPC_URL as RPC_URL };
 
 /**
  * Get proof/verification requests for a credential (returns empty array if none).
@@ -266,7 +266,7 @@ export { STELLAR_NETWORK as NETWORK, CONTRACT_QUORUM_PROOF as CONTRACT_ID, STELL
 export async function getProofRequests(credentialId: string | number | bigint): Promise<unknown[]> {
   try {
     const credVal = nativeToScVal(BigInt(credentialId), { type: 'u64' });
-    return (await simulate(CONTRACT_QUORUM_PROOF, 'get_proof_requests', [credVal])) as unknown[];
+    return (await simulate(CONTRACT_TRUSTORA, 'get_proof_requests', [credVal])) as unknown[];
   } catch {
     return [];
   }

@@ -1,4 +1,4 @@
-import type { Credential, QuorumSlice } from './contracts/quorumProof';
+import type { Credential, QuorumSlice } from './contracts/trustora';
 import type { SearchFilters } from '../components/CredentialSearchFilter';
 
 export type AttestationStatus = 'attested' | 'pending' | 'revoked' | 'expired';

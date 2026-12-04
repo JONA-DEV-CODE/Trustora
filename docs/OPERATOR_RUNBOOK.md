@@ -2,7 +2,7 @@
 
 ## Overview
 
-This runbook provides step-by-step procedures for responding to operational incidents in the QuorumProof platform. It covers common scenarios, decision trees, escalation paths, and remediation procedures for both technical and security-related incidents.
+This runbook provides step-by-step procedures for responding to operational incidents in the Trustora platform. It covers common scenarios, decision trees, escalation paths, and remediation procedures for both technical and security-related incidents.
 
 **Use this guide when**: Something is broken, performance is degraded, or a security incident occurs.
 
@@ -192,16 +192,16 @@ Use this tree to determine incident severity and initial response:
 
 ```bash
 # Check service status
-kubectl get pods -n quorumproof | grep api-server
+kubectl get pods -n trustora | grep api-server
 
 # Check service logs
-kubectl logs -n quorumproof -l app=api-server --tail=50
+kubectl logs -n trustora -l app=api-server --tail=50
 
 # Check resource usage
-kubectl top pods -n quorumproof
+kubectl top pods -n trustora
 
 # Check recent deployments
-kubectl rollout history deployment/api-server -n quorumproof
+kubectl rollout history deployment/api-server -n trustora
 ```
 
 #### Response Decision Tree
@@ -229,22 +229,22 @@ API Service Down?
 **Immediate** (0-5 min):
 ```bash
 # Check pod status
-kubectl describe pod -n quorumproof <pod-name>
+kubectl describe pod -n trustora <pod-name>
 
 # Check for recent errors
-kubectl logs -n quorumproof -l app=api-server --since=5m | grep -i error
+kubectl logs -n trustora -l app=api-server --since=5m | grep -i error
 
 # If pod is stuck, force restart
-kubectl delete pod -n quorumproof <pod-name>
+kubectl delete pod -n trustora <pod-name>
 
 # Watch pod recovery
-kubectl get pods -n quorumproof -w
+kubectl get pods -n trustora -w
 ```
 
 **If restart doesn't help** (5-10 min):
 ```bash
 # Rollback to last known good version
-kubectl rollout undo deployment/api-server -n quorumproof
+kubectl rollout undo deployment/api-server -n trustora
 
 # Verify it's working
 curl -s https://api.quorumproof.io/health | jq .
@@ -254,7 +254,7 @@ curl -s https://api.quorumproof.io/health | jq .
 ```bash
 # Check if database is reachable
 kubectl run -it --rm debug --image=postgres:latest -- \
-  psql -h postgres-service -U quorumproof -c "SELECT 1"
+  psql -h postgres-service -U trustora -c "SELECT 1"
 
 # Check Stellar RPC availability
 curl -s https://soroban-testnet.stellar.org/health | jq .
@@ -441,7 +441,7 @@ they confirm their systems are secure.
 
 Questions: security@quorumproof.io
 
-- The QuorumProof Team
+- The Trustora Team
 ```
 
 #### Escalation
@@ -596,7 +596,7 @@ Resources:
 - Support: help@quorumproof.io
 
 We're here to help.
-- QuorumProof Support
+- Trustora Support
 ```
 
 #### Escalation
@@ -688,7 +688,7 @@ ORDER BY idx_scan DESC;
 docker restart pgbouncer
 
 # Verify connections
-psql -h localhost -U postgres -d quorumproof -c "SELECT count(*) as active_connections FROM pg_stat_activity;"
+psql -h localhost -U postgres -d trustora -c "SELECT count(*) as active_connections FROM pg_stat_activity;"
 ```
 
 **Option 4: Scale Vertically** (if resource exhaustion)
@@ -832,7 +832,7 @@ What we're doing to prevent this:
 
 We'll publish a detailed postmortem in 48 hours.
 
-- QuorumProof Team
+- Trustora Team
 ```
 
 ### Post-Mortem Summary

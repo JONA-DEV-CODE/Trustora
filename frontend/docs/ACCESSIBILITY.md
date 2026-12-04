@@ -1,6 +1,6 @@
 # Accessibility Guidelines — Issue #1251
 
-This document outlines the accessibility requirements and testing practices for the QuorumProof frontend.
+This document outlines the accessibility requirements and testing practices for the Trustora frontend.
 
 ## Standards
 

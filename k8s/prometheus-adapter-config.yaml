@@ -24,19 +24,19 @@ metadata:
   name: prometheus-adapter-config
   namespace: monitoring
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/component: autoscaling
 data:
   config.yaml: |
     rules:
       # ── Per-pod HTTP request rate ──────────────────────────────────────────
-      # Exposed as: quorumproof_http_requests_per_second
+      # Exposed as: trustora_http_requests_per_second
       # Used by:    k8s/hpa.yaml (Pods metric, target 200 req/s per pod)
       #
-      # Derived from quorumproof_api_requests_total (Counter) by computing
+      # Derived from trustora_api_requests_total (Counter) by computing
       # a 2-minute rate and associating it with the Kubernetes pod via the
       # exported_pod label set by Prometheus scrape re-labelling.
-      - seriesQuery: 'quorumproof_api_requests_total{namespace!="",pod!=""}'
+      - seriesQuery: 'trustora_api_requests_total{namespace!="",pod!=""}'
         seriesFilters: []
         resources:
           overrides:
@@ -45,15 +45,15 @@ data:
             pod:
               resource: pod
         name:
-          matches: "^quorumproof_api_requests_total$"
-          as: "quorumproof_http_requests_per_second"
-        metricsQuery: 'rate(quorumproof_api_requests_total{<<.LabelMatchers>>}[2m])'
+          matches: "^trustora_api_requests_total$"
+          as: "trustora_http_requests_per_second"
+        metricsQuery: 'rate(trustora_api_requests_total{<<.LabelMatchers>>}[2m])'
 
       # ── Per-pod error rate ─────────────────────────────────────────────────
-      # Exposed as: quorumproof_error_rate_per_second
+      # Exposed as: trustora_error_rate_per_second
       # Not used by the HPA directly, but available for ExternalMetric-based
       # alerting and manual kubectl get --raw queries.
-      - seriesQuery: 'quorumproof_api_errors_total{namespace!="",pod!=""}'
+      - seriesQuery: 'trustora_api_errors_total{namespace!="",pod!=""}'
         seriesFilters: []
         resources:
           overrides:
@@ -62,14 +62,14 @@ data:
             pod:
               resource: pod
         name:
-          matches: "^quorumproof_api_errors_total$"
-          as: "quorumproof_error_rate_per_second"
-        metricsQuery: 'rate(quorumproof_api_errors_total{<<.LabelMatchers>>}[2m])'
+          matches: "^trustora_api_errors_total$"
+          as: "trustora_error_rate_per_second"
+        metricsQuery: 'rate(trustora_api_errors_total{<<.LabelMatchers>>}[2m])'
 
       # ── Per-pod attestation queue depth ───────────────────────────────────
-      # Exposed as: quorumproof_pending_attestations
+      # Exposed as: trustora_pending_attestations
       # Allows scaling on backlog depth when attestation requests are queued.
-      - seriesQuery: 'quorumproof_pending_attestations{namespace!="",pod!=""}'
+      - seriesQuery: 'trustora_pending_attestations{namespace!="",pod!=""}'
         seriesFilters: []
         resources:
           overrides:
@@ -78,6 +78,6 @@ data:
             pod:
               resource: pod
         name:
-          matches: "^quorumproof_pending_attestations$"
-          as: "quorumproof_pending_attestations"
-        metricsQuery: 'quorumproof_pending_attestations{<<.LabelMatchers>>}'
+          matches: "^trustora_pending_attestations$"
+          as: "trustora_pending_attestations"
+        metricsQuery: 'trustora_pending_attestations{<<.LabelMatchers>>}'

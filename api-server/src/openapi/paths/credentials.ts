@@ -137,7 +137,7 @@ export const credentialsPaths: PathsFragment = {
       summary: 'Export the revocation list (CRL)',
       description: 'X.509-compatible JSON structure; `format=pem` wraps it as base64 in a PEM envelope.',
       parameters: [
-        { name: 'issuer', in: 'query', schema: { type: 'string', default: 'QuorumProof' } },
+        { name: 'issuer', in: 'query', schema: { type: 'string', default: 'Trustora' } },
         { name: 'format', in: 'query', schema: { type: 'string', enum: ['json', 'pem'], default: 'json' } },
       ],
       responses: {

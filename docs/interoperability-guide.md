@@ -1,8 +1,8 @@
-# QuorumProof Interoperability Guide
+# Trustora Interoperability Guide
 
 ## Overview
 
-QuorumProof is designed for cross-border credential verification and can integrate with national licensing bodies, professional associations, and other credential issuers. This guide documents the API contracts and integration patterns for connecting external credential systems.
+Trustora is designed for cross-border credential verification and can integrate with national licensing bodies, professional associations, and other credential issuers. This guide documents the API contracts and integration patterns for connecting external credential systems.
 
 ---
 
@@ -35,7 +35,7 @@ QuorumProof is designed for cross-border credential verification and can integra
                  │
                  ▼
 ┌──────────────────────────────────────┐
-│   QuorumProof API Gateway            │
+│   Trustora API Gateway            │
 │   (Issue, Verify, Revoke)            │
 └────────────────┬─────────────────────┘
                  │
@@ -302,7 +302,7 @@ POST /issuers/register
 
 ### Pattern 1: Periodic Sync (Pull)
 
-**Use Case:** National licensing body has a database that's periodically synced to QuorumProof.
+**Use Case:** National licensing body has a database that's periodically synced to Trustora.
 
 ```bash
 #!/bin/bash
@@ -318,7 +318,7 @@ done
 
 ### Pattern 2: Real-time Events (Push)
 
-**Use Case:** Licensing body pushes credential updates to QuorumProof via webhooks.
+**Use Case:** Licensing body pushes credential updates to Trustora via webhooks.
 
 ```json
 POST /webhooks/credential-events
@@ -331,7 +331,7 @@ POST /webhooks/credential-events
 
 ### Pattern 3: Query-on-Demand
 
-**Use Case:** QuorumProof queries national databases in real-time during verification.
+**Use Case:** Trustora queries national databases in real-time during verification.
 
 ```bash
 GET /verify/license?license_number=MD123456&issuer=california_medical_board
@@ -339,7 +339,7 @@ GET /verify/license?license_number=MD123456&issuer=california_medical_board
 
 ### Pattern 4: Distributed Ledger Bridge
 
-**Use Case:** Cross-chain credential verification between QuorumProof and other blockchain networks.
+**Use Case:** Cross-chain credential verification between Trustora and other blockchain networks.
 
 ```rust
 pub fn bridge_external_credential(
@@ -465,4 +465,4 @@ For integration support, contact:
 - **Email:** integrations@quorumproof.io
 - **Documentation:** https://docs.quorumproof.io
 - **Issues:** https://github.com/QuorumProof/QuorumProof/issues
-- **Slack:** #integrations channel on QuorumProof Slack workspace
+- **Slack:** #integrations channel on Trustora Slack workspace

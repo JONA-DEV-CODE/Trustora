@@ -45,13 +45,8 @@ import { privilegeEscalationPaths } from './paths/privilegeEscalation.js';
 import { tracingPaths } from './paths/tracing.js';
 import { metricsPaths } from './paths/metrics.js';
 import { costsPaths } from './paths/costs.js';
-import { bridgePaths } from './paths/bridge.js';
-import { auditPaths } from './paths/audit.js';
-import { authAuditPaths } from './paths/authAudit.js';
 import { graphqlPaths } from './paths/graphql.js';
-import { passwordlessAuthPaths } from './paths/passwordlessAuth.js';
 import { walletAuthPaths } from './paths/walletAuth.js';
-import { reportsPaths } from './paths/reports.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf-8')) as { version: string };
@@ -110,15 +105,10 @@ export function buildOpenApiSpec(): OpenAPIObject {
     tracingPaths,
     metricsPaths,
     costsPaths,
-    bridgePaths,
-    auditPaths,
-    authAuditPaths,
     graphqlPaths,
-    passwordlessAuthPaths,
     walletAuthPaths,
     remount(walletAuthPaths, '/api/auth', '/api/v1/auth'),
     remount(walletAuthPaths, '/api/auth', '/api/v2/auth'),
-    reportsPaths,
   );
 
   const baseUrl = (process.env.PUBLIC_APP_BASE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
@@ -126,15 +116,15 @@ export function buildOpenApiSpec(): OpenAPIObject {
   return {
     openapi: '3.1.0',
     info: {
-      title: 'QuorumProof API',
+      title: 'Trustora API',
       version: pkg.version,
       description:
-        'REST API for the QuorumProof credential issuance, attestation and verification ' +
+        'REST API for the Trustora credential issuance, attestation and verification ' +
         'platform, backed by Soroban smart contracts on Stellar.\n\n' +
         'This document is generated from typed operation definitions in ' +
         '`api-server/src/openapi/paths/*` — see `docs/API_DOCUMENTATION.md` for how to ' +
         'regenerate it and the TypeScript client after changing a route.',
-      contact: { name: 'QuorumProof', url: 'https://github.com/QuorumProof/QuorumProof' },
+      contact: { name: 'Trustora', url: 'https://github.com/QuorumProof/QuorumProof' },
     },
     servers: [
       { url: baseUrl, description: 'Configured server (PUBLIC_APP_BASE_URL)' },

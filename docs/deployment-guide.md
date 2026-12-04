@@ -1,6 +1,6 @@
-# Production Deployment Guide — QuorumProof
+# Production Deployment Guide — Trustora
 
-This guide covers deploying QuorumProof to Stellar mainnet. Follow every section in order. Do not skip the security checklist.
+This guide covers deploying Trustora to Stellar mainnet. Follow every section in order. Do not skip the security checklist.
 
 ---
 
@@ -28,14 +28,14 @@ STELLAR_NETWORK=mainnet
 STELLAR_RPC_URL=https://mainnet.sorobanrpc.com
 
 # Populated after deployment (step 3)
-CONTRACT_QUORUM_PROOF=
+CONTRACT_TRUSTORA=
 CONTRACT_SBT_REGISTRY=
 CONTRACT_ZK_VERIFIER=
 
 # Frontend
 VITE_STELLAR_NETWORK=mainnet
 VITE_STELLAR_RPC_URL=https://mainnet.sorobanrpc.com
-VITE_CONTRACT_QUORUM_PROOF=
+VITE_CONTRACT_TRUSTORA=
 VITE_CONTRACT_SBT_REGISTRY=
 VITE_CONTRACT_ZK_VERIFIER=
 ```
@@ -71,7 +71,7 @@ Verify the WASM artifacts exist:
 ls -lh target/wasm32-unknown-unknown/release/*.wasm
 ```
 
-Expected output: `quorum_proof.wasm`, `sbt_registry.wasm`, `zk_verifier.wasm`.
+Expected output: `trustora.wasm`, `sbt_registry.wasm`, `zk_verifier.wasm`.
 
 Run the full test suite before deploying:
 
@@ -88,12 +88,12 @@ All tests must pass. Do not deploy with failing tests.
 Deploy each contract in order. The deployer key pays the deployment fees.
 
 ```bash
-# Deploy quorum_proof
-CONTRACT_QUORUM_PROOF=$(stellar contract deploy \
-  --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \
+# Deploy trustora
+CONTRACT_TRUSTORA=$(stellar contract deploy \
+  --wasm target/wasm32-unknown-unknown/release/trustora.wasm \
   --source deployer \
   --network mainnet)
-echo "CONTRACT_QUORUM_PROOF=$CONTRACT_QUORUM_PROOF"
+echo "CONTRACT_TRUSTORA=$CONTRACT_TRUSTORA"
 
 # Deploy sbt_registry
 CONTRACT_SBT_REGISTRY=$(stellar contract deploy \
@@ -120,13 +120,13 @@ Record all three contract IDs immediately. Update `.env` with the values.
 
 Initialize each contract with the admin address. Use a dedicated admin account — not the deployer.
 
-The `quorum_proof` and `sbt_registry` `initialize` calls require the admin's signature (`admin.require_auth()`), so they must be signed with the admin key, not the deployer key. The `admin` identity below must resolve to `$ADMIN_ADDRESS` (`stellar keys address admin` must print it). `zk_verifier` `initialize` does not currently require the admin's signature; it is still signed with the admin identity so the admin is recorded from a key the team controls.
+The `trustora` and `sbt_registry` `initialize` calls require the admin's signature (`admin.require_auth()`), so they must be signed with the admin key, not the deployer key. The `admin` identity below must resolve to `$ADMIN_ADDRESS` (`stellar keys address admin` must print it). `zk_verifier` `initialize` does not currently require the admin's signature; it is still signed with the admin identity so the admin is recorded from a key the team controls.
 
 ```bash
 ADMIN_ADDRESS=<your-admin-stellar-address>
 
 stellar contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --source admin \
   --network mainnet \
   -- initialize \
@@ -138,7 +138,7 @@ stellar contract invoke \
   --network mainnet \
   -- initialize \
   --admin $ADMIN_ADDRESS \
-  --quorum-proof-id $CONTRACT_QUORUM_PROOF
+  --quorum-proof-id $CONTRACT_TRUSTORA
 
 stellar contract invoke \
   --id $CONTRACT_ZK_VERIFIER \
@@ -178,7 +178,7 @@ Confirm `med_threshold` and `high_threshold` are both `2` and three signers are 
 ```bash
 # Confirm admin is set correctly on each contract
 stellar contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --network mainnet \
   -- get_admin
 ```
@@ -241,7 +241,7 @@ stellar contract install \
 
 # Invoke upgrade with the previous hash (requires admin multisig)
 stellar contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --source admin \
   --network mainnet \
   -- upgrade \
@@ -257,7 +257,7 @@ If a critical vulnerability is discovered, pause the contract immediately:
 
 ```bash
 stellar contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --source admin \
   --network mainnet \
   -- pause \
@@ -308,7 +308,7 @@ After deployment, run these checks to confirm everything is working:
 ```bash
 # Issue a test credential (requires an issuer account)
 stellar contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --source issuer \
   --network mainnet \
   -- issue_credential \
@@ -318,7 +318,7 @@ stellar contract invoke \
 
 # Verify the credential was stored
 stellar contract invoke \
-  --id $CONTRACT_QUORUM_PROOF \
+  --id $CONTRACT_TRUSTORA \
   --network mainnet \
   -- get_credential \
   --credential-id 1

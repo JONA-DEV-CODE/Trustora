@@ -1,6 +1,6 @@
 # Video Tutorials
 
-> Issue #1634. Index of QuorumProof video tutorials for common tasks, with the
+> Issue #1634. Index of Trustora video tutorials for common tasks, with the
 > script, captions, and recording status for each. Text-only docs remain the
 > reference; the videos are a guided on-ramp.
 

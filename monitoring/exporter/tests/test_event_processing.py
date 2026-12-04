@@ -1,4 +1,4 @@
-"""Tests for event processing in the QuorumProof exporter."""
+"""Tests for event processing in the Trustora exporter."""
 
 import sys
 import os

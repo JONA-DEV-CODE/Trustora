@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { filterAndSortCards } from '../lib/credentialUtils';
 import type { CredCardData } from '../lib/credentialUtils';
 import type { SearchFilters } from '../components/CredentialSearchFilter';
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 
 function makeCard(overrides: Partial<Credential> & { attested?: boolean; expired?: boolean }): CredCardData {
   const { attested = false, expired = false, ...credOverrides } = overrides;

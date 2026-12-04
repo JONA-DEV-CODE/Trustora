@@ -207,7 +207,7 @@ fn verify_enhanced_vk_binding(env: &Env, vk_hash: &BytesN<32>, proof: &Bytes) ->
 /// Early versions of this contract shipped a structural/hash-binding heuristic
 /// (not real elliptic-curve pairing math) under the `verify_claim` /
 /// `verify_proof_cached` / `verify_claim_anonymous` entry points so that
-/// in-flight test fixtures from `quorum_proof` kept working while the real
+/// in-flight test fixtures from `trustora` kept working while the real
 /// BLS12-381 verifier ([`groth16`] module, 192-byte proofs) was being developed.
 ///
 /// # What is here
@@ -508,11 +508,11 @@ fn verify_bulletproof_range(_proof: &BulletproofRangeProof) -> bool {
 
 /// Supported claim types for ZK verification.
 ///
-/// Must stay wire-compatible with `quorum_proof::ClaimType`: cross-contract
-/// calls (e.g. `QuorumProofContract::verify_engineer` -> `verify_claim`)
+/// Must stay wire-compatible with `trustora::ClaimType`: cross-contract
+/// calls (e.g. `TrustoraContract::verify_engineer` -> `verify_claim`)
 /// serialize a `ClaimType` value on one side and deserialize it as the
 /// other crate's `ClaimType` on the other. Without `#[repr(u32)]` and
-/// explicit discriminants matching quorum_proof's, `#[contracttype]`
+/// explicit discriminants matching trustora's, `#[contracttype]`
 /// encodes a plain unit-variant enum differently (symbol-tagged rather than
 /// a bare u32), which fails with a ConversionError at the contract
 /// boundary — every cross-contract verification call was broken by this.
@@ -1087,7 +1087,7 @@ impl ZkVerifierContract {
     pub fn verify_claim(
         env: Env,
         admin: Address,
-        _quorum_proof_id: Address,
+        _trustora_id: Address,
         credential_id: u64,
         claim_type: ClaimType,
         proof: Bytes,
@@ -1614,7 +1614,7 @@ impl ZkVerifierContract {
     /// Performs a genuine BLS12-381 pairing check (not a structural/hash
     /// placeholder) — see [`groth16::verify`] for the verification equation.
     /// (The legacy `groth16_verify`/`verify_claim` path used by
-    /// `quorum_proof`'s cross-contract calls is unaffected by this — see
+    /// `trustora`'s cross-contract calls is unaffected by this — see
     /// [`GROTH16_PROOF_LEN`]'s doc comment for why that path was left
     /// on its structural/hash-binding heuristic.)
     ///

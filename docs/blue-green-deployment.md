@@ -7,7 +7,7 @@
 
 ## Why
 
-The single `quorumproof-api-server` Deployment in
+The single `trustora-api-server` Deployment in
 `k8s/api-server-deployment.yaml` upgrades in place. A bad image, a failed
 startup migration, or a config mismatch takes live pods down with it, and
 recovery means another full rollout. Blue-green keeps the previous release
@@ -22,15 +22,15 @@ Manifests live in [`k8s/blue-green/`](../k8s/blue-green/):
 
 | File | Purpose |
 |---|---|
-| `deployment-blue.yaml` | `quorumproof-api-server-blue` — slot `blue` (2 replicas at install). |
-| `deployment-green.yaml` | `quorumproof-api-server-green` — slot `green` (0 replicas at install). |
-| `service.yaml` | Live `quorumproof-api-server` Service; `selector.slot` decides who gets traffic. Annotated with `quorumproof.io/active-slot`, `previous-slot`, `switched-at`. |
-| `service-preview.yaml` | `quorumproof-api-server-preview` — always the idle slot, for in-cluster validation before the switch. |
+| `deployment-blue.yaml` | `trustora-api-server-blue` — slot `blue` (2 replicas at install). |
+| `deployment-green.yaml` | `trustora-api-server-green` — slot `green` (0 replicas at install). |
+| `service.yaml` | Live `trustora-api-server` Service; `selector.slot` decides who gets traffic. Annotated with `quorumproof.io/active-slot`, `previous-slot`, `switched-at`. |
+| `service-preview.yaml` | `trustora-api-server-preview` — always the idle slot, for in-cluster validation before the switch. |
 | `kustomization.yaml` | `kubectl apply -k k8s/blue-green/` |
 
 ```
-                ┌──────────── Service: quorumproof-api-server ───────────┐
- Ingress ─────▶ │ selector: app=quorumproof-api-server, slot=<active>    │
+                ┌──────────── Service: trustora-api-server ───────────┐
+ Ingress ─────▶ │ selector: app=trustora-api-server, slot=<active>    │
                 └───────────────┬────────────────────────────────────────┘
                                 │
            ┌────────────────────┴───────────┐
@@ -52,12 +52,12 @@ Each slot is identical to the original Deployment plus:
 ### First-time setup
 
 ```bash
-kubectl create namespace quorumproof           # if not present
-# create quorumproof-api-server-env Secret (see k8s/api-server-deployment.yaml)
+kubectl create namespace trustora           # if not present
+# create trustora-api-server-env Secret (see k8s/api-server-deployment.yaml)
 
 # Migrating from the single Deployment: remove it and its Service first,
 # otherwise the old Service (selector without `slot`) would hit both slots.
-kubectl -n quorumproof delete deploy/quorumproof-api-server svc/quorumproof-api-server
+kubectl -n trustora delete deploy/trustora-api-server svc/trustora-api-server
 
 kubectl apply -k k8s/blue-green/
 ./scripts/blue_green_deploy.sh status
@@ -71,7 +71,7 @@ kubectl apply -k k8s/blue-green/
 ## Releasing
 
 ```bash
-./scripts/blue_green_deploy.sh deploy ghcr.io/quorumproof/api-server:1.4.0
+./scripts/blue_green_deploy.sh deploy ghcr.io/trustora/api-server:1.4.0
 ```
 
 or run the **Blue-Green Deploy** workflow
@@ -111,14 +111,14 @@ uses:
 
 | Variable | Default | Notes |
 |---|---|---|
-| `BG_NAMESPACE` | `quorumproof` | |
+| `BG_NAMESPACE` | `trustora` | |
 | `BG_REPLICAS` | active slot's count, min 2 | |
 | `BG_ROLLOUT_TIMEOUT` | `300s` | Increase if startup migrations are slow. |
 | `BG_HEALTH_RETRIES` / `BG_HEALTH_INTERVAL` | `10` / `6` | ~60 s per endpoint. |
 | `BG_POST_SWITCH_SOAK` | `60` | Seconds of monitoring after the switch. |
 | `BG_ERROR_THRESHOLD` | `0.05` | Max 5xx ratio during soak. |
 | `BG_KEEP_PREVIOUS` | `true` | `false` scales the old slot to 0 after success. |
-| `PROMETHEUS_URL` | — | Enables the error-rate gate. Uses `quorumproof_api_errors_total` / `quorumproof_api_request_duration_seconds_count` from `GET /metrics/api`; requires a `slot` label on them (add via relabelling from the pod's `slot` label). |
+| `PROMETHEUS_URL` | — | Enables the error-rate gate. Uses `trustora_api_errors_total` / `trustora_api_request_duration_seconds_count` from `GET /metrics/api`; requires a `slot` label on them (add via relabelling from the pod's `slot` label). |
 | `NOTIFY_WEBHOOK` | — | Slack/Teams notifications. |
 
 ---
@@ -141,7 +141,7 @@ Reads `quorumproof.io/previous-slot` from the live Service and switches back.
 Equivalent raw command if the script is unavailable:
 
 ```bash
-kubectl -n quorumproof patch svc quorumproof-api-server \
+kubectl -n trustora patch svc trustora-api-server \
   --type merge -p '{"spec":{"selector":{"slot":"blue"}}}'   # or "green"
 ```
 
@@ -157,7 +157,7 @@ Only one previous release is kept warm. For older releases, deploy the known
 good image tag as a normal release:
 
 ```bash
-./scripts/blue_green_deploy.sh deploy ghcr.io/quorumproof/api-server:1.3.2
+./scripts/blue_green_deploy.sh deploy ghcr.io/trustora/api-server:1.3.2
 ```
 
 ### Database migrations
@@ -177,6 +177,6 @@ follow [database-migrations.md](./database-migrations.md) instead.
 
 1. `./scripts/blue_green_deploy.sh status` — confirm the live slot and image.
 2. Capture logs from the failed slot before scaling it down:
-   `kubectl -n quorumproof logs -l app=quorumproof-api-server,slot=<failed> --tail=500`.
+   `kubectl -n trustora logs -l app=trustora-api-server,slot=<failed> --tail=500`.
 3. `./scripts/blue_green_deploy.sh scale-down-idle` once investigation is done.
 4. Record the incident per [OPERATOR_RUNBOOK.md](./OPERATOR_RUNBOOK.md).

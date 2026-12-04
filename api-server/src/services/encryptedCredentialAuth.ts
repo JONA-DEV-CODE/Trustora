@@ -25,7 +25,7 @@ export function buildDecryptionApprovalMessage(
   requesterAddress: string,
   issuedAt: number,
 ): string {
-  return `QuorumProof Decryption Approval\ncredentialId:${credentialId}\nrequester:${requesterAddress}\nissuedAt:${issuedAt}`;
+  return `Trustora Decryption Approval\ncredentialId:${credentialId}\nrequester:${requesterAddress}\nissuedAt:${issuedAt}`;
 }
 
 export function buildDecryptionChallengeMessage(
@@ -33,7 +33,7 @@ export function buildDecryptionChallengeMessage(
   requesterAddress: string,
   nonce: string,
 ): string {
-  return `QuorumProof Decryption Request\ncredentialId:${credentialId}\nrequester:${requesterAddress}\nnonce:${nonce}`;
+  return `Trustora Decryption Request\ncredentialId:${credentialId}\nrequester:${requesterAddress}\nnonce:${nonce}`;
 }
 
 /**

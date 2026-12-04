@@ -22,7 +22,7 @@ describe('buildOpenApiSpec', () => {
   });
 
   it('has info.title and info.version', () => {
-    expect(spec.info.title).toBe('QuorumProof API');
+    expect(spec.info.title).toBe('Trustora API');
     expect(typeof spec.info.version).toBe('string');
     expect(spec.info.version.length).toBeGreaterThan(0);
   });
@@ -91,17 +91,14 @@ describe('buildOpenApiSpec', () => {
   });
 
   it('does not document routers that are not actually mounted in index.ts', () => {
-    // #925/#1301 audit routers, and the auth / passwordless-auth / bridge /
-    // graphql / reports / costs / verification routers, exist in the
-    // codebase but are never app.use()'d in src/index.ts — only exercised
-    // directly by their own unit tests. Documenting them would describe
-    // endpoints that 404 on the real server.
+    // These routers have no corresponding mount in the deployed API.
     const paths = Object.keys(spec.paths ?? {});
     expect(paths.some((p) => p.startsWith('/api/audit'))).toBe(false);
     expect(paths.some((p) => p.startsWith('/api/bridge'))).toBe(false);
     expect(paths.some((p) => p.startsWith('/api/reports'))).toBe(false);
-    expect(paths.some((p) => p.startsWith('/api/costs'))).toBe(false);
-    expect(paths.some((p) => p.startsWith('/api/graphql'))).toBe(false);
+    expect(paths.some((p) => p.startsWith('/api/auth/passwordless'))).toBe(false);
+    expect(paths.some((p) => p.startsWith('/api/costs'))).toBe(true);
+    expect(paths.some((p) => p.startsWith('/api/graphql'))).toBe(true);
   });
 });
 

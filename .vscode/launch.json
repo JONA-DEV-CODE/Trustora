@@ -5,18 +5,18 @@
     {
       "type": "lldb",
       "request": "launch",
-      "name": "Debug Rust Tests (quorum_proof)",
+      "name": "Debug Rust Tests (trustora)",
       "cargo": {
         "args": [
           "test",
           "--no-run",
           "--package",
-          "quorum_proof",
+          "trustora",
           "--target",
           "x86_64-unknown-linux-gnu"
         ],
         "filter": {
-          "name": "quorum_proof",
+          "name": "trustora",
           "kind": "lib"
         }
       },

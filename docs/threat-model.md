@@ -1,10 +1,10 @@
-# Threat Model & Security Analysis — QuorumProof
+# Threat Model & Security Analysis — Trustora
 
 ## Executive Summary
 
-QuorumProof is a decentralized credential verification platform built on Stellar Soroban. This threat model identifies attack vectors, mitigations, and operational recommendations for the core contracts and dispute resolution system.
+Trustora is a decentralized credential verification platform built on Stellar Soroban. This threat model identifies attack vectors, mitigations, and operational recommendations for the core contracts and dispute resolution system.
 
-**Scope**: `quorum_proof`, `sbt_registry`, `zk_verifier` contracts and their interactions.
+**Scope**: `trustora`, `sbt_registry`, `zk_verifier` contracts and their interactions.
 
 **Last Updated**: August 29, 2026
 
@@ -237,12 +237,12 @@ QuorumProof is a decentralized credential verification platform built on Stellar
 
 ### 3.10 Revocation-Cache Staleness in `sbt_registry` (Issue #1509)
 
-**Attack**: A credential is revoked in `quorum_proof`, but `sbt_registry.mint`
+**Attack**: A credential is revoked in `trustora`, but `sbt_registry.mint`
 uses a cached `revoked = false` result to allow minting a new SBT before the
 cache entry expires.
 
 **Vector**:
-1. Issuer revokes credential in `quorum_proof`.
+1. Issuer revokes credential in `trustora`.
 2. Within the same `CREDENTIAL_CACHE_TTL_LEDGERS` window, an attacker calls
    `sbt_registry.mint` for a **new** owner/credential pair.
 3. `mint` reads the still-valid cache entry (`revoked = false`) and skips the
@@ -273,7 +273,7 @@ relying parties for whom this staleness is unacceptable have two options:
 - ✅ Staleness window is bounded and documented (see table above)
 - ✅ Test `test_stale_cache_allows_mint_within_ttl` documents this as expected behaviour
 - ✅ Test `test_stale_cache_rejected_after_ttl_expires` verifies that setting TTL = 0 re-enables liveness
-- ⚠️ No proactive cross-contract event invalidation: revocation events emitted by `quorum_proof` are not currently consumed by `sbt_registry` to eagerly flush the cache (cross-contract event-driven invalidation requires Soroban host support not yet stable)
+- ⚠️ No proactive cross-contract event invalidation: revocation events emitted by `trustora` are not currently consumed by `sbt_registry` to eagerly flush the cache (cross-contract event-driven invalidation requires Soroban host support not yet stable)
 
 **Residual Risk**: Medium for time-critical revocations. Default TTL ≈ 1 hour staleness. Mitigated by governance TTL parameter.
 
@@ -897,7 +897,7 @@ BBS+ signatures (`contracts/bbs_plus_v1`) allow a credential holder to derive a 
 
 ## 6. Atomic Saga Operations (Issue #913)
 
-**Feature**: Cross-contract operations use a 3-phase saga pattern (quorum_proof → sbt_registry → zk_verifier) with automatic rollback on failure.
+**Feature**: Cross-contract operations use a 3-phase saga pattern (trustora → sbt_registry → zk_verifier) with automatic rollback on failure.
 
 **New Attack Vectors**:
 
@@ -906,7 +906,7 @@ BBS+ signatures (`contracts/bbs_plus_v1`) allow a credential holder to derive a 
 **Attack**: A saga fails partway through (e.g., Phase 2 succeeds but Phase 3 fails) and manual rollback is not triggered, leaving the system in an inconsistent state.
 
 **Vector**:
-- Phase 1 (quorum_proof): Credential issued ✓
+- Phase 1 (trustora): Credential issued ✓
 - Phase 2 (sbt_registry): SBT minted ✓
 - Phase 3 (zk_verifier): Proof verification fails ✗
 - Rollback event listener crashes before triggering `initiate_rollback()`
@@ -968,10 +968,10 @@ BBS+ signatures (`contracts/bbs_plus_v1`) allow a credential holder to derive a 
 
 ## 7. Per-Contract Admin Key Topology
 
-**Feature**: Each contract (quorum_proof, sbt_registry, zk_verifier) has an independent admin key that controls pause/unpause and key rotation.
+**Feature**: Each contract (trustora, sbt_registry, zk_verifier) has an independent admin key that controls pause/unpause and key rotation.
 
 **Current Topology**:
-- ✅ **quorum_proof**: Admin controls pause, key rotation, slice configuration
+- ✅ **trustora**: Admin controls pause, key rotation, slice configuration
 - ✅ **sbt_registry**: Admin controls pause, metadata updates
 - ✅ **zk_verifier**: Admin controls pause, verifying key registration
 
@@ -1000,7 +1000,7 @@ If a single admin key is compromised, an attacker can:
 ## 8. Known Limitations & Future Work
 
 1. **No circuit-breaker degraded mode on sbt_registry/zk_verifier**: Pause is binary (on/off). Rate limiting under load is not yet supported. Planned for v2.1.
-2. **Revocation cache staleness (Issue #1509)**: `sbt_registry.mint` caches the result of the cross-contract `is_revoked` call for `CREDENTIAL_CACHE_TTL_LEDGERS` ledgers (default 720 ≈ 1 hour at 5 s/ledger). A credential revoked in `quorum_proof` can still produce a new SBT within this window. The TTL is now governance-tunable via `set_credential_cache_ttl`; setting it to 0 disables caching. See §3.10 for the full accepted-risk analysis.
+2. **Revocation cache staleness (Issue #1509)**: `sbt_registry.mint` caches the result of the cross-contract `is_revoked` call for `CREDENTIAL_CACHE_TTL_LEDGERS` ledgers (default 720 ≈ 1 hour at 5 s/ledger). A credential revoked in `trustora` can still produce a new SBT within this window. The TTL is now governance-tunable via `set_credential_cache_ttl`; setting it to 0 disables caching. See §3.10 for the full accepted-risk analysis.
 3. **Saga rollback auto-recovery**: If rollback fails (network partition), manual operator intervention is required. Planned for v2.2: automatic retry with exponential backoff.
 
 ---

@@ -27,13 +27,13 @@ FIXTURE_REPO="$WORK_DIR/repo"
 reset_repo() {
   rm -rf "$FIXTURE_REPO"
   mkdir -p "$FIXTURE_REPO/scripts" \
-           "$FIXTURE_REPO/contracts/quorum_proof"
+           "$FIXTURE_REPO/contracts/trustora"
   cp "$CHECK_DEPS_SCRIPT" "$FIXTURE_REPO/scripts/check_deps.sh"
   chmod +x "$FIXTURE_REPO/scripts/check_deps.sh"
 
   cat > "$FIXTURE_REPO/Cargo.toml" <<'TOML'
 [workspace]
-members = ["contracts/quorum_proof"]
+members = ["contracts/trustora"]
 
 [workspace.dependencies]
 soroban-sdk = { version = "21.7" }
@@ -41,7 +41,7 @@ TOML
 
   cat > "$FIXTURE_REPO/contracts/dependencies.toml" <<'TOML'
 [[contract]]
-name    = "quorum_proof"
+name    = "trustora"
 version = "0.1.0"
 
   [[contract.deps]]
@@ -50,9 +50,9 @@ version = "0.1.0"
   breaking_at = ">=22"
 TOML
 
-  cat > "$FIXTURE_REPO/contracts/quorum_proof/Cargo.toml" <<'TOML'
+  cat > "$FIXTURE_REPO/contracts/trustora/Cargo.toml" <<'TOML'
 [package]
-name = "quorum_proof"
+name = "trustora"
 version = "0.1.0"
 
 [dependencies]
@@ -121,9 +121,9 @@ assert_contains "manifest mismatch counted as failure" "1 failed" "$out"
 
 # ── Test 3: a contract-local pin that differs from the manifest fails ───────
 reset_repo
-cat > "$FIXTURE_REPO/contracts/quorum_proof/Cargo.toml" <<'TOML'
+cat > "$FIXTURE_REPO/contracts/trustora/Cargo.toml" <<'TOML'
 [package]
-name = "quorum_proof"
+name = "trustora"
 version = "0.1.0"
 
 [dependencies]
@@ -134,7 +134,7 @@ status=$?
 out=$(cat "$WORK_DIR/stdout.log")
 assert_status "local pin mismatch exits non-zero" 1 "$status"
 assert_contains "local pin mismatch is reported" \
-  "[FAIL] quorum_proof soroban-sdk version — local pin 20.0 differs from manifest 21.7" "$out"
+  "[FAIL] trustora soroban-sdk version — local pin 20.0 differs from manifest 21.7" "$out"
 
 # ── Test 4: an SDK at or above the breaking threshold fails ─────────────────
 reset_repo

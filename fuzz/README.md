@@ -1,6 +1,6 @@
 # Fuzz testing
 
-Issue #1487. QuorumProof uses [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html)
+Issue #1487. Trustora uses [cargo-fuzz](https://rust-fuzz.github.io/book/cargo-fuzz.html)
 (libFuzzer) to fuzz the core cryptographic and credential-handling paths.
 A broader guide to the fuzz suite — including corpus management and reproducing
 historical findings — is at [`docs/fuzz-testing-guide.md`](../docs/fuzz-testing-guide.md).

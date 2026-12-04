@@ -23,7 +23,7 @@ be read again.
 
 ## Problem Statement
 
-Which storage type should QuorumProof use for credentials, slices and
+Which storage type should Trustora use for credentials, slices and
 attestations, and how are TTLs kept alive?
 
 ## Alternatives Considered
@@ -55,7 +55,7 @@ archived and need a restore. More code paths.
 
 For the current (testnet / early-adopter) phase:
 
-- `quorum_proof` and `zk_verifier` keep their state in **instance** storage.
+- `trustora` and `zk_verifier` keep their state in **instance** storage.
   Every state-changing call runs
   `extend_ttl(STANDARD_TTL = 16_384, EXTENDED_TTL = 524_288)` ledgers.
 - `sbt_registry` already uses **persistent** storage for token records, because
@@ -95,7 +95,7 @@ reached.
 
 ## Related Code
 
-- `contracts/quorum_proof/src/lib.rs`: `STANDARD_TTL`, `EXTENDED_TTL`, `DataKey`, `DataKey2`
+- `contracts/trustora/src/lib.rs`: `STANDARD_TTL`, `EXTENDED_TTL`, `DataKey`, `DataKey2`
 - `contracts/sbt_registry/src/lib.rs`: persistent token storage
 - `contracts/zk_verifier/src/lib.rs`: `DataKey`
 

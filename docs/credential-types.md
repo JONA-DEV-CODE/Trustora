@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof uses a **credential type registry** to organize and categorize different kinds of professional credentials. Each credential type is identified by a unique 32-bit integer (`u32`) and can have human-readable metadata (name and description) registered on-chain.
+Trustora uses a **credential type registry** to organize and categorize different kinds of professional credentials. Each credential type is identified by a unique 32-bit integer (`u32`) and can have human-readable metadata (name and description) registered on-chain.
 
 This document describes the credential type hierarchy, design patterns, and best practices for defining custom types.
 
@@ -318,7 +318,7 @@ To register a new credential type on-chain:
 
 ```rust
 let env = Env::default();
-let client = QuorumProofContractClient::new(&env, &contract_id);
+let client = TrustoraContractClient::new(&env, &contract_id);
 let admin = Address::generate(&env);
 
 // Register a root custom type (no parent)

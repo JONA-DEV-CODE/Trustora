@@ -2,7 +2,7 @@
 
 ## Overview
 
-QuorumProof includes an automated backup system that creates daily encrypted snapshots of contract state and stores them in S3 for disaster recovery.
+Trustora includes an automated backup system that creates daily encrypted snapshots of contract state and stores them in S3 for disaster recovery.
 
 ---
 
@@ -34,10 +34,10 @@ Store these as GitHub secrets:
 ```bash
 # GitHub Settings → Secrets and variables → Actions
 
-BACKUP_S3_BUCKET=quorumproof-backups
+BACKUP_S3_BUCKET=trustora-backups
 BACKUP_ENCRYPTION_KEY=<strong-random-key>
-CONTRACT_QUORUM_PROOF_TESTNET=<testnet-contract-id>
-CONTRACT_QUORUM_PROOF_MAINNET=<mainnet-contract-id>
+CONTRACT_TRUSTORA_TESTNET=<testnet-contract-id>
+CONTRACT_TRUSTORA_MAINNET=<mainnet-contract-id>
 ```
 
 ### 2. Manual Backup
@@ -51,13 +51,13 @@ export BACKUP_ENCRYPTION_KEY="your-encryption-key"
 ./scripts/backup.sh --encrypt
 
 # Backup and upload to S3
-./scripts/backup.sh --encrypt --upload quorumproof-backups
+./scripts/backup.sh --encrypt --upload trustora-backups
 ```
 
 ### 3. Verify Backup
 
 ```bash
-./scripts/verify_snapshot.sh backups/daily/quorumproof-2026-05-29_14-30-00.json
+./scripts/verify_snapshot.sh backups/daily/trustora-2026-05-29_14-30-00.json
 ```
 
 ---
@@ -113,7 +113,7 @@ Backups include SHA256 checksums for integrity verification:
 ```bash
 # Verify backup checksum
 ./scripts/verify_backup_integrity.sh \
-  --backup backups/daily/quorumproof-2026-05-29.json.enc \
+  --backup backups/daily/trustora-2026-05-29.json.enc \
   --checksum abc123def456...
 
 # Output:
@@ -161,7 +161,7 @@ export BACKUP_ENCRYPTION_KEY="your-strong-key"
 
 ```bash
 export BACKUP_ENCRYPTION_KEY="your-strong-key"
-./scripts/restore_from_backup.sh --backup backups/daily/quorumproof-2026-05-29.json.enc
+./scripts/restore_from_backup.sh --backup backups/daily/trustora-2026-05-29.json.enc
 ```
 
 ---
@@ -172,16 +172,16 @@ export BACKUP_ENCRYPTION_KEY="your-strong-key"
 
 ```bash
 # Create bucket
-aws s3 mb s3://quorumproof-backups
+aws s3 mb s3://trustora-backups
 
 # Enable versioning
 aws s3api put-bucket-versioning \
-  --bucket quorumproof-backups \
+  --bucket trustora-backups \
   --versioning-configuration Status=Enabled
 
 # Enable encryption
 aws s3api put-bucket-encryption \
-  --bucket quorumproof-backups \
+  --bucket trustora-backups \
   --server-side-encryption-configuration '{
     "Rules": [{
       "ApplyServerSideEncryptionByDefault": {
@@ -192,13 +192,13 @@ aws s3api put-bucket-encryption \
 
 # Set lifecycle policy (retain 90 days)
 aws s3api put-bucket-lifecycle-configuration \
-  --bucket quorumproof-backups \
+  --bucket trustora-backups \
   --lifecycle-configuration '{
     "Rules": [{
       "Id": "DeleteOldBackups",
       "Status": "Enabled",
       "Expiration": {"Days": 90},
-      "Filter": {"Prefix": "quorumproof/"}
+      "Filter": {"Prefix": "trustora/"}
     }]
   }'
 ```
@@ -207,13 +207,13 @@ aws s3api put-bucket-lifecycle-configuration \
 
 ```bash
 # List all backups
-aws s3 ls s3://quorumproof-backups/quorumproof/ --recursive
+aws s3 ls s3://trustora-backups/trustora/ --recursive
 
 # List testnet backups
-aws s3 ls s3://quorumproof-backups/quorumproof/testnet/
+aws s3 ls s3://trustora-backups/trustora/testnet/
 
 # Download a backup
-aws s3 cp s3://quorumproof-backups/quorumproof/testnet/quorumproof-2026-05-29.json.enc .
+aws s3 cp s3://trustora-backups/trustora/testnet/trustora-2026-05-29.json.enc .
 ```
 
 ---
@@ -226,7 +226,7 @@ aws s3 cp s3://quorumproof-backups/quorumproof/testnet/quorumproof-2026-05-29.js
 # Restore from encrypted backup
 export BACKUP_ENCRYPTION_KEY="your-encryption-key"
 ./scripts/restore_from_backup.sh \
-  --backup backups/daily/quorumproof-2026-05-29.json.enc \
+  --backup backups/daily/trustora-2026-05-29.json.enc \
   --contract CAAAAAAA... \
   --network testnet
 ```
@@ -235,12 +235,12 @@ export BACKUP_ENCRYPTION_KEY="your-encryption-key"
 
 ```bash
 # Download backup from S3
-aws s3 cp s3://quorumproof-backups/quorumproof/testnet/quorumproof-2026-05-29.json.enc .
+aws s3 cp s3://trustora-backups/trustora/testnet/trustora-2026-05-29.json.enc .
 
 # Restore
 export BACKUP_ENCRYPTION_KEY="your-encryption-key"
 ./scripts/restore_from_backup.sh \
-  --backup quorumproof-2026-05-29.json.enc \
+  --backup trustora-2026-05-29.json.enc \
   --contract CAAAAAAA... \
   --network testnet
 ```
@@ -253,7 +253,7 @@ export BACKUP_ENCRYPTION_KEY="your-encryption-key"
 
 ```bash
 # Verify backup structure
-./scripts/verify_snapshot.sh backups/daily/quorumproof-2026-05-29.json
+./scripts/verify_snapshot.sh backups/daily/trustora-2026-05-29.json
 
 # Output:
 # ✓ JSON is well-formed
@@ -290,7 +290,7 @@ soroban contract invoke \
 
 ## On-Chain State Snapshots
 
-In addition to the off-chain S3 backup pipeline above, the `quorum_proof`
+In addition to the off-chain S3 backup pipeline above, the `trustora`
 contract itself supports lightweight on-chain snapshots of its aggregate
 counters (credential, slice, and dispute counts). These act as a fast
 integrity checkpoint and a way to recover the aggregate counters without
@@ -411,7 +411,7 @@ gh run view --log $(gh run list --workflow backup.yml --limit 1 --json databaseI
    ```bash
    export BACKUP_ENCRYPTION_KEY="your-key"
    ./scripts/restore_from_backup.sh \
-     --backup backups/daily/quorumproof-2026-05-29.json.enc \
+     --backup backups/daily/trustora-2026-05-29.json.enc \
      --contract <NEW_CONTRACT_ID> \
      --network testnet
    ```
@@ -441,11 +441,11 @@ gh run view --log $(gh run list --workflow backup.yml --limit 1 --json databaseI
 
 ## Troubleshooting
 
-### Backup fails with "CONTRACT_QUORUM_PROOF not set"
+### Backup fails with "CONTRACT_TRUSTORA not set"
 
 ```bash
 # Set environment variable
-export CONTRACT_QUORUM_PROOF=CAAAAAAA...
+export CONTRACT_TRUSTORA=CAAAAAAA...
 ./scripts/backup.sh
 ```
 

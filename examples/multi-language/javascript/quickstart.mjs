@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// QuorumProof REST quickstart — JavaScript (Node 18+, built-in fetch).
+// Trustora REST quickstart — JavaScript (Node 18+, built-in fetch).
 //
 // Implements the scenario in ../SPEC.md. Run:
-//   QP_API_URL=http://localhost:3000 node quickstart.mjs
+//   TRUSTORA_API_URL=http://localhost:3000 node quickstart.mjs
 
-const BASE_URL = (process.env.QP_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+const BASE_URL = (process.env.TRUSTORA_API_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
 const API_KEY = process.env.QP_API_KEY;
 
 /** Send a JSON request; return { status, body }. */

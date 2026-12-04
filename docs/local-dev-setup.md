@@ -1,6 +1,6 @@
 # Local Development Setup
 
-This guide walks you through setting up a fully functional QuorumProof development
+This guide walks you through setting up a fully functional Trustora development
 environment on your local machine. You can run everything with Docker Compose for
 the closest approximation to production, or run individual services natively for
 faster feedback loops.
@@ -269,7 +269,7 @@ cargo build --release --target wasm32-unknown-unknown
 cargo test
 
 # Run tests for a single contract
-cargo test -p quorum_proof
+cargo test -p trustora
 cargo test -p sbt_registry
 cargo test -p zk_verifier
 
@@ -328,12 +328,12 @@ After the standalone Stellar node is running and your contracts are built:
 ```bash
 WASM_DIR="target/wasm32-unknown-unknown/release"
 
-# Deploy quorum_proof
-CONTRACT_QUORUM_PROOF=$(stellar contract deploy \
-  --wasm "$WASM_DIR/quorum_proof.wasm" \
+# Deploy trustora
+CONTRACT_TRUSTORA=$(stellar contract deploy \
+  --wasm "$WASM_DIR/trustora.wasm" \
   --source dev \
   --network standalone)
-echo "CONTRACT_QUORUM_PROOF=$CONTRACT_QUORUM_PROOF"
+echo "CONTRACT_TRUSTORA=$CONTRACT_TRUSTORA"
 
 # Deploy sbt_registry
 CONTRACT_SBT_REGISTRY=$(stellar contract deploy \
@@ -353,7 +353,7 @@ echo "CONTRACT_ZK_VERIFIER=$CONTRACT_ZK_VERIFIER"
 ### Write addresses to .env
 
 ```bash
-sed -i "s|CONTRACT_QUORUM_PROOF=.*|CONTRACT_QUORUM_PROOF=$CONTRACT_QUORUM_PROOF|" .env
+sed -i "s|CONTRACT_TRUSTORA=.*|CONTRACT_TRUSTORA=$CONTRACT_TRUSTORA|" .env
 sed -i "s|CONTRACT_SBT_REGISTRY=.*|CONTRACT_SBT_REGISTRY=$CONTRACT_SBT_REGISTRY|" .env
 sed -i "s|CONTRACT_ZK_VERIFIER=.*|CONTRACT_ZK_VERIFIER=$CONTRACT_ZK_VERIFIER|" .env
 ```
@@ -362,7 +362,7 @@ sed -i "s|CONTRACT_ZK_VERIFIER=.*|CONTRACT_ZK_VERIFIER=$CONTRACT_ZK_VERIFIER|" .
 
 ```bash
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source dev \
   --network standalone \
   -- issue_credential \
@@ -389,7 +389,7 @@ every variable used in local development.
 
 | Variable | Description |
 |----------|-------------|
-| `CONTRACT_QUORUM_PROOF` | On-chain address of the `quorum_proof` contract |
+| `CONTRACT_TRUSTORA` | On-chain address of the `trustora` contract |
 | `CONTRACT_SBT_REGISTRY` | On-chain address of the `sbt_registry` contract |
 | `CONTRACT_ZK_VERIFIER` | On-chain address of the `zk_verifier` contract |
 
@@ -398,7 +398,7 @@ every variable used in local development.
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `PORT` | `3000` | API server listen port |
-| `DATABASE_URL` | — | PostgreSQL connection string, e.g. `postgres://qp:devpassword@localhost:5432/quorumproof` |
+| `DATABASE_URL` | — | PostgreSQL connection string, e.g. `postgres://qp:devpassword@localhost:5432/trustora` |
 | `RATE_LIMIT_WINDOW_MS` | `60000` | Rate limit window in ms |
 | `RATE_LIMIT_MAX` | `100` | Max requests per window |
 | `TRUST_PROXY_HOPS` | `1` | Number of trusted reverse-proxy hops; set to the exact ingress/load-balancer hop count |
@@ -422,7 +422,7 @@ a trusted proxy, or set the actual hop count for your deployment.
 |----------|---------|-------------|
 | `VITE_STELLAR_NETWORK` | `testnet` | Network used by the frontend |
 | `VITE_STELLAR_RPC_URL` | `https://soroban-testnet.stellar.org` | Soroban RPC for frontend queries |
-| `VITE_CONTRACT_QUORUM_PROOF` | — | Contract address for frontend |
+| `VITE_CONTRACT_TRUSTORA` | — | Contract address for frontend |
 | `VITE_CONTRACT_SBT_REGISTRY` | — | Contract address for frontend |
 | `VITE_CONTRACT_ZK_VERIFIER` | — | Contract address for frontend |
 
@@ -523,7 +523,7 @@ docker compose -f docker-compose.dev.yml ps   # confirm "healthy"
 Then set `DATABASE_URL` in your `.env`:
 
 ```env
-DATABASE_URL=postgres://qp:devpassword@localhost:5432/quorumproof
+DATABASE_URL=postgres://qp:devpassword@localhost:5432/trustora
 ```
 
 ### npm ci fails with ENOENT or integrity error
@@ -593,7 +593,7 @@ docker compose -f docker-compose.dev.yml up
 ## See Also
 
 - [Architecture Overview](architecture.md)
-- [Contract Module Index](../contracts/quorum_proof/README.md)
+- [Contract Module Index](../contracts/trustora/README.md)
 - [Testnet Deployment](ci-testnet-deployment.md)
 - [Troubleshooting Guide](troubleshooting-guide.md)
 - [Error Code Reference](error-codes.md)

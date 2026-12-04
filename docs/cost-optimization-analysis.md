@@ -2,11 +2,11 @@
 
 **Issue #1657** — Infrastructure costs aren't analyzed. This document covers cost
 tracking, attribution, reporting, and concrete optimization opportunities for
-QuorumProof's Soroban smart-contract operations and supporting infrastructure.
+Trustora's Soroban smart-contract operations and supporting infrastructure.
 
 ## Overview
 
-QuorumProof tracks on-chain gas costs (Soroban `minResourceFee` in stroops) for
+Trustora tracks on-chain gas costs (Soroban `minResourceFee` in stroops) for
 every contract operation via `api-server/src/services/gasCostTracker.ts` (see the
 existing `docs/cost-optimization-guide.md` for the API-level description). This
 document extends that foundation with:
@@ -60,7 +60,7 @@ org structure. Unattributed operations are flagged at report runtime.
 
 ### `infra/terraform/modules/cost-tracking/`
 
-Terraform module that adds AWS Cost Allocation Tags to all QuorumProof resources
+Terraform module that adds AWS Cost Allocation Tags to all Trustora resources
 (ECS tasks, RDS, S3, CloudWatch) so costs are visible in AWS Cost Explorer broken
 down by `Project`, `Environment`, `Team`, and `Component`.
 
@@ -172,13 +172,13 @@ cost panels. Add the following PromQL queries:
 
 ```promql
 # Average fee per operation (stroops)
-avg by (operation) (quorumproof_contract_fee_stroops)
+avg by (operation) (trustora_contract_fee_stroops)
 
 # Total daily cost (XLM)
-sum(increase(quorumproof_contract_fee_stroops[24h])) / 10000000
+sum(increase(trustora_contract_fee_stroops[24h])) / 10000000
 
 # Top 5 cost contributors
-topk(5, sum by (operation) (increase(quorumproof_contract_fee_stroops[24h])))
+topk(5, sum by (operation) (increase(trustora_contract_fee_stroops[24h])))
 ```
 
 ## See Also

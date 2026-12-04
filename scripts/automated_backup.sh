@@ -26,7 +26,7 @@
 #                                 [--skip-export <existing-backup-file>]
 #
 # Environment:
-#   CONTRACT_QUORUM_PROOF   — contract to back up (required unless --skip-export)
+#   CONTRACT_TRUSTORA   — contract to back up (required unless --skip-export)
 #   BACKUP_ENCRYPTION_KEY   — required with --encrypt
 #   BACKUP_RETENTION_DAYS   — local retention (default: 30)
 #   BACKUP_NOTIFY_WEBHOOK   — optional Slack/Teams webhook for failures
@@ -71,7 +71,7 @@ notify() {
 }
 fail() {
   log "ERROR: $*"
-  notify "QuorumProof backup FAILED ($NETWORK): $*"
+  notify "Trustora backup FAILED ($NETWORK): $*"
   record_manifest "failed" "$*"
   exit 1
 }
@@ -152,7 +152,7 @@ log "Step 4/6: content verification (schema, counts, restore dry-run)"
 # ── 5. Remote integrity ──────────────────────────────────────────────────────
 if [[ -n "$UPLOAD_BUCKET" ]]; then
   log "Step 5/6: remote integrity (re-download from S3)"
-  S3_URI="s3://$UPLOAD_BUCKET/quorumproof/$NETWORK/$(basename "$ARTIFACT")"
+  S3_URI="s3://$UPLOAD_BUCKET/trustora/$NETWORK/$(basename "$ARTIFACT")"
   aws s3 cp "$S3_URI" "$TEMP_DIR/remote-copy" --only-show-errors \
     || fail "Could not download $S3_URI for verification"
   REMOTE_SHA="$(sha256sum "$TEMP_DIR/remote-copy" | awk '{print $1}')"
@@ -172,7 +172,7 @@ record_manifest "verified"
 # one known-good backup on disk.
 log "Step 6/6: pruning local backups older than ${RETENTION_DAYS} days"
 find "$BACKUP_DIR" -maxdepth 1 -type f \
-  \( -name 'quorumproof-*.json' -o -name 'quorumproof-*.json.enc' -o -name 'quorumproof-*.sha256' \) \
+  \( -name 'trustora-*.json' -o -name 'trustora-*.json.enc' -o -name 'trustora-*.sha256' \) \
   -mtime +"$RETENTION_DAYS" -print -delete || true
 
 log "Backup VERIFIED: $(basename "$ARTIFACT")"

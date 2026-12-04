@@ -3,7 +3,7 @@
 
 #[cfg(test)]
 mod contract_analytics {
-    use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use trustora::{TrustoraContract, TrustoraContractClient};
     use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
     use soroban_sdk::{
         testutils::Address as _,
@@ -11,7 +11,7 @@ mod contract_analytics {
     };
 
     struct AnalyticsSetup<'a> {
-        qp: QuorumProofContractClient<'a>,
+        qp: TrustoraContractClient<'a>,
         sbt: SbtRegistryContractClient<'a>,
         admin: soroban_sdk::Address,
         env: &'a Env,
@@ -21,8 +21,8 @@ mod contract_analytics {
         env.mock_all_auths();
         let admin = soroban_sdk::Address::generate(env);
 
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp = QuorumProofContractClient::new(env, &qp_id);
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp = TrustoraContractClient::new(env, &qp_id);
         qp.initialize(&admin);
 
         let sbt_id = env.register_contract(None, SbtRegistryContract);

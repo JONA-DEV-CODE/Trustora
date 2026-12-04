@@ -3,7 +3,7 @@
 
 #[cfg(test)]
 mod deployment_verification {
-    use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use trustora::{TrustoraContract, TrustoraContractClient};
     use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
     use zk_verifier::{ZkVerifierContract, ZkVerifierContractClient};
     use soroban_sdk::{
@@ -12,7 +12,7 @@ mod deployment_verification {
     };
 
     struct DeployedContracts<'a> {
-        qp: QuorumProofContractClient<'a>,
+        qp: TrustoraContractClient<'a>,
         sbt: SbtRegistryContractClient<'a>,
         zk: ZkVerifierContractClient<'a>,
         admin: soroban_sdk::Address,
@@ -22,9 +22,9 @@ mod deployment_verification {
         env.mock_all_auths();
         let admin = soroban_sdk::Address::generate(env);
 
-        // Deploy QuorumProof contract
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp = QuorumProofContractClient::new(env, &qp_id);
+        // Deploy Trustora contract
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp = TrustoraContractClient::new(env, &qp_id);
         qp.initialize(&admin);
 
         // Deploy SBT Registry contract
@@ -49,7 +49,7 @@ mod deployment_verification {
         let env = Env::default();
         let contracts = deploy_contracts(&env);
 
-        // Verify QuorumProof is initialized
+        // Verify Trustora is initialized
         let issuer = soroban_sdk::Address::generate(&env);
         let holder = soroban_sdk::Address::generate(&env);
         let metadata = Bytes::from_slice(&env, b"QmTestHash000000000000000000000000");
@@ -166,7 +166,7 @@ mod deployment_verification {
         let holder = soroban_sdk::Address::generate(&env);
         let metadata = Bytes::from_slice(&env, b"QmTestHash000000000000000000000000");
 
-        // Issue credential in QuorumProof
+        // Issue credential in Trustora
         let cred_id = contracts.qp.issue_credential(
             &issuer,
             &holder,
@@ -184,7 +184,7 @@ mod deployment_verification {
         assert_eq!(token_id, 1, "SBT token ID should be 1");
         assert_eq!(contracts.sbt.owner_of(&token_id), holder, "SBT owner should be holder");
 
-        // Verify credential still exists in QuorumProof
+        // Verify credential still exists in Trustora
         let credential = contracts.qp.get_credential(&cred_id);
         assert_eq!(credential.subject, holder, "Credential should still exist");
     }

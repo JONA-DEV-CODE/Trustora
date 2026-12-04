@@ -19,8 +19,8 @@ echo "Deploying to testnet..."
 stellar keys generate deployer --network testnet --fund 2>/dev/null || true
 DEPLOYER_ADDRESS=$(stellar keys address deployer)
 
-CONTRACT_QUORUM_PROOF=$(stellar contract deploy \
-  --wasm "$WASM_DIR/quorum_proof.wasm" \
+CONTRACT_TRUSTORA=$(stellar contract deploy \
+  --wasm "$WASM_DIR/trustora.wasm" \
   --source deployer \
   --network testnet)
 
@@ -46,7 +46,7 @@ stellar contract invoke \
   --network testnet \
   -- initialize --admin "$DEPLOYER_ADDRESS"
 
-echo "CONTRACT_QUORUM_PROOF=$CONTRACT_QUORUM_PROOF"
+echo "CONTRACT_TRUSTORA=$CONTRACT_TRUSTORA"
 echo "CONTRACT_SBT_REGISTRY=$CONTRACT_SBT_REGISTRY"
 echo "CONTRACT_ZK_VERIFIER=$CONTRACT_ZK_VERIFIER"
 
@@ -64,7 +64,7 @@ cat > "$MANIFEST_PATH" <<EOF
   "deployed_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
   "deployer": "$DEPLOYER_ADDRESS",
   "contracts": {
-    "quorum_proof": "$CONTRACT_QUORUM_PROOF",
+    "trustora": "$CONTRACT_TRUSTORA",
     "sbt_registry": "$CONTRACT_SBT_REGISTRY",
     "zk_verifier": "$CONTRACT_ZK_VERIFIER"
   }

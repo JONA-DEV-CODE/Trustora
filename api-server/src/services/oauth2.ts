@@ -254,7 +254,7 @@ async function fetchGithubIdentity(accessToken: string): Promise<OAuthIdentity> 
     headers: {
       Authorization: `Bearer ${accessToken}`,
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'QuorumProof',
+      'User-Agent': 'Trustora',
     },
   });
   if (!response.ok) {

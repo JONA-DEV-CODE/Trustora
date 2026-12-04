@@ -93,13 +93,13 @@ the socket directly.
   `instanceId`, `messagesDropped`, `crossInstanceMessagesReceived`,
   `crossInstanceMessagesPublished`).
 - `GET /metrics/ws` — Prometheus text exposition
-  (`quorumproof_ws_connections`, `quorumproof_ws_messages_sent_total`, etc.),
+  (`trustora_ws_connections`, `trustora_ws_messages_sent_total`, etc.),
   each series labeled `instance="<id>"`. Scrape every replica and aggregate,
   e.g.:
   ```promql
-  sum(quorumproof_ws_connections)
-  sum(rate(quorumproof_ws_messages_sent_total[5m]))
-  sum(rate(quorumproof_ws_messages_dropped_total[5m]))
+  sum(trustora_ws_connections)
+  sum(rate(trustora_ws_messages_sent_total[5m]))
+  sum(rate(trustora_ws_messages_dropped_total[5m]))
   ```
   Set `WS_INSTANCE_ID` (e.g. to the pod name) in each replica's environment
   so the `instance` label is stable and readable; otherwise a random id is

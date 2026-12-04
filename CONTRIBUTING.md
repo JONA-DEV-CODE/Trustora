@@ -1,6 +1,6 @@
-# Contributing to QuorumProof
+# Contributing to Trustora
 
-Thank you for contributing to QuorumProof!  This guide covers the
+Thank you for contributing to Trustora!  This guide covers the
 conventions we use so that the codebase stays maintainable and every past
 incident has discoverable regression coverage.
 
@@ -15,7 +15,7 @@ cannot silently return.
 
 | What regressed | Where the test goes |
 |---|---|
-| Contract logic in `contracts/quorum_proof` | `contracts/integration_tests/src/regressions.rs` (preferred) or a `#[cfg(test)]` block in the relevant source file |
+| Contract logic in `contracts/trustora` | `contracts/integration_tests/src/regressions.rs` (preferred) or a `#[cfg(test)]` block in the relevant source file |
 | API-server behaviour | `api-server/tests/` alongside existing tests |
 | Anything else | Nearest `*_tests.rs` or `tests/` directory, with a clear `// regression: #N` comment |
 
@@ -56,13 +56,13 @@ cannot silently return.
 mod regression_1362 {
     // regression: #1362 — enforce quorum intersection safety checks in
     // attestation flow.
-    use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+    use trustora::{TrustoraContract, TrustoraContractClient};
     use soroban_sdk::{testutils::Address as _, vec, Address, Bytes, Env};
 
-    fn setup(env: &Env) -> QuorumProofContractClient<'_> {
+    fn setup(env: &Env) -> TrustoraContractClient<'_> {
         env.mock_all_auths();
-        let id = env.register_contract(None, QuorumProofContract);
-        let client = QuorumProofContractClient::new(env, &id);
+        let id = env.register_contract(None, TrustoraContract);
+        let client = TrustoraContractClient::new(env, &id);
         client.initialize(&Address::generate(env));
         client
     }

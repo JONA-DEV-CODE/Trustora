@@ -48,50 +48,7 @@ CI automatically runs on every push and PR.
 
 ## Issue #575: Contract Version Management
 
-### Overview
-Semantic versioning system for smart contracts with upgrade compatibility tracking and version history.
-
-### Implementation
-
-#### 1. Semantic Versioning
-- **Format**: `major.minor.patch` (e.g., `1.0.0`)
-- **Module**: `contracts/quorum_proof/src/version.rs`
-- **Storage**: Persistent storage with history tracking
-
-#### 2. Version Tracking
-- Current version stored in persistent storage
-- Version history with deployment timestamps
-- Previous version tracking for migration support
-
-#### 3. Upgrade Compatibility Matrix
-- Defines which version upgrades are compatible
-- Tracks migration requirements
-- Same major version = always compatible
-- Custom compatibility rules for major version changes
-
-### API Functions
-
-```rust
-// Get current semantic version
-pub fn get_contract_version(env: Env) -> String
-
-// Get full version metadata including history
-pub fn get_version_metadata(env: Env) -> Vec<String>
-
-// Check if upgrade from one version to another is compatible
-pub fn check_upgrade_compatibility(env: Env, from_version: String, to_version: String) -> bool
-```
-
-### Usage Example
-
-```rust
-// Check if upgrade from 1.0.0 to 1.1.0 is compatible
-let compatible = client.check_upgrade_compatibility(
-    &String::from_linear(&env, "1.0.0"),
-    &String::from_linear(&env, "1.1.0")
-);
-assert!(compatible); // Same major version = compatible
-```
+See the [contract upgrade strategy](contract-upgrade-strategy.md) for deployment versions, upgrade history, and state migrations.
 
 ---
 
@@ -167,7 +124,7 @@ Automated validation of contract state consistency with corruption detection and
 ### Implementation
 
 #### 1. State Validation Module
-- **File**: `contracts/quorum_proof/src/state_validation.rs`
+- **File**: `contracts/trustora/src/state_validation.rs`
 - **Checks**:
   - Admin initialization
   - State version validity

@@ -29,11 +29,11 @@ stellar keys generate holder --network testnet
 stellar keys generate university --network testnet
 stellar keys generate society --network testnet
 stellar keys generate employer --network testnet
-export QP=<quorum_proof contract id>
+export QP=<trustora contract id>
 ```
 
 **Narration**
-> For this demo we'll create four testnet identities: the holder, a university, an engineering society, and an employer. Export the quorum_proof contract ID from the previous video so we can reuse it.
+> For this demo we'll create four testnet identities: the holder, a university, an engineering society, and an employer. Export the trustora contract ID from the previous video so we can reuse it.
 
 ### Scene 3 — Create the slice (02:15–04:00)
 

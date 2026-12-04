@@ -17,13 +17,13 @@
 #   check                              Verify all required secrets exist
 #
 # Secret path convention (mirrors HashiCorp Vault KV-v2):
-#   quorumproof/<environment>/<service>/<key>
-#   e.g. quorumproof/production/stellar/deploy-key
+#   trustora/<environment>/<service>/<key>
+#   e.g. trustora/production/stellar/deploy-key
 #
 # Environment variables:
 #   ENVIRONMENT           — staging | production (default: staging)
 #   AWS_REGION            — AWS region (default: us-east-1)
-#   AUDIT_LOG_FILE        — Path to append audit log entries (default: /var/log/quorumproof/secrets-audit.log)
+#   AUDIT_LOG_FILE        — Path to append audit log entries (default: /var/log/trustora/secrets-audit.log)
 #   VAULT_ADDR            — If set, use HashiCorp Vault instead of Secrets Manager
 #   VAULT_TOKEN           — Vault token (required when VAULT_ADDR is set)
 
@@ -31,10 +31,10 @@ set -euo pipefail
 
 ENVIRONMENT="${ENVIRONMENT:-staging}"
 AWS_REGION="${AWS_REGION:-us-east-1}"
-AUDIT_LOG_FILE="${AUDIT_LOG_FILE:-/tmp/quorumproof-secrets-audit.log}"
+AUDIT_LOG_FILE="${AUDIT_LOG_FILE:-/tmp/trustora-secrets-audit.log}"
 VAULT_ADDR="${VAULT_ADDR:-}"
 VAULT_TOKEN="${VAULT_TOKEN:-}"
-PROJECT="quorumproof"
+PROJECT="trustora"
 
 # ── Utility functions ─────────────────────────────────────────────────────────
 log()   { echo "[$(date -u +%H:%M:%SZ)] $*" >&2; }
@@ -106,7 +106,7 @@ backend_put() {
         --region "$AWS_REGION" \
         --name "$path" \
         --secret-string "$value" \
-        --description "QuorumProof ${ENVIRONMENT} secret — managed by secrets_manager.sh"
+        --description "Trustora ${ENVIRONMENT} secret — managed by secrets_manager.sh"
     fi
   fi
 }
@@ -286,12 +286,12 @@ Commands:
   audit  [--since DURATION]  Show audit log (durations: 1h, 24h, 7d)
   check                      Verify all required secrets exist
 
-Path convention:  quorumproof/<environment>/<service>/<key>
+Path convention:  trustora/<environment>/<service>/<key>
 
 Examples:
   ENVIRONMENT=production ./scripts/secrets_manager.sh check
-  ./scripts/secrets_manager.sh get quorumproof/staging/stellar/deploy-key
-  ./scripts/secrets_manager.sh set quorumproof/staging/api-server/jwt-secret "$(openssl rand -hex 32)"
+  ./scripts/secrets_manager.sh get trustora/staging/stellar/deploy-key
+  ./scripts/secrets_manager.sh set trustora/staging/api-server/jwt-secret "$(openssl rand -hex 32)"
   ./scripts/secrets_manager.sh audit --since 24h
 EOF
     ;;

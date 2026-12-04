@@ -357,23 +357,23 @@ mod tests {
 
     #[test]
     fn test_hash_to_curve_is_deterministic_and_not_identity() {
-        let g = G1::hash_to_curve(b"test-message", b"QUORUMPROOF-BBS-TEST_XMD:SHA-256_SSWU_RO_");
-        let g2 = G1::hash_to_curve(b"test-message", b"QUORUMPROOF-BBS-TEST_XMD:SHA-256_SSWU_RO_");
+        let g = G1::hash_to_curve(b"test-message", b"TRUSTORA-BBS-TEST_XMD:SHA-256_SSWU_RO_");
+        let g2 = G1::hash_to_curve(b"test-message", b"TRUSTORA-BBS-TEST_XMD:SHA-256_SSWU_RO_");
         assert_eq!(g, g2);
         assert!(!g.is_identity());
     }
 
     #[test]
     fn test_hash_to_curve_distinct_dst_gives_distinct_points() {
-        let g1 = G1::hash_to_curve(b"seed", b"QUORUMPROOF-BBS-TEST_XMD:SHA-256_SSWU_RO_A");
-        let g2 = G1::hash_to_curve(b"seed", b"QUORUMPROOF-BBS-TEST_XMD:SHA-256_SSWU_RO_B");
+        let g1 = G1::hash_to_curve(b"seed", b"TRUSTORA-BBS-TEST_XMD:SHA-256_SSWU_RO_A");
+        let g2 = G1::hash_to_curve(b"seed", b"TRUSTORA-BBS-TEST_XMD:SHA-256_SSWU_RO_B");
         assert_ne!(g1, g2);
     }
 
     #[test]
     fn test_msm_g1_matches_naive_sum() {
         let g1 = G1::generator();
-        let g2 = G1::hash_to_curve(b"g2", b"QUORUMPROOF-BBS-TEST_XMD:SHA-256_SSWU_RO_");
+        let g2 = G1::hash_to_curve(b"g2", b"TRUSTORA-BBS-TEST_XMD:SHA-256_SSWU_RO_");
         let a = Fr::from_u64(5);
         let b = Fr::from_u64(7);
 

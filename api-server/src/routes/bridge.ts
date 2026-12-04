@@ -198,7 +198,7 @@ router.post('/headers', rbac.requirePermission('admin:all'), validate({
 // POST /api/bridge/anchors
 //
 // Body:
-//   credential_id    number   required – local QuorumProof credential ID
+//   credential_id    number   required – local Trustora credential ID
 //   chain_id         number   required – EIP-155 chain ID
 //   tx_hash          string   required – 0x-prefixed 32-byte tx hash
 //   block_number     number   required

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/setup_dev.sh — #1663 Local development environment setup.
 #
-# Sets up a complete local development environment for QuorumProof:
+# Sets up a complete local development environment for Trustora:
 #   - Checks all required prerequisites
 #   - Installs the wasm32-unknown-unknown Rust target
 #   - Installs soroban-cli if not present
@@ -261,7 +261,7 @@ fi
 # ── Next steps summary ─────────────────────────────────────────────────────────
 echo ""
 echo "${BOLD}${GREEN}════════════════════════════════════════════════════════════════${RESET}"
-echo "${BOLD}${GREEN}  QuorumProof local dev environment is ready!${RESET}"
+echo "${BOLD}${GREEN}  Trustora local dev environment is ready!${RESET}"
 echo "${BOLD}${GREEN}════════════════════════════════════════════════════════════════${RESET}"
 echo ""
 echo "  ${BOLD}Start the full stack with Docker Compose:${RESET}"
@@ -274,7 +274,7 @@ echo ""
 echo "    # Deploy contracts to standalone"
 echo "    ./scripts/deploy_standalone.sh   # (if available) or:"
 echo "    stellar contract deploy \\"
-echo "      --wasm target/wasm32-unknown-unknown/release/quorum_proof.wasm \\"
+echo "      --wasm target/wasm32-unknown-unknown/release/trustora.wasm \\"
 echo "      --source dev --network standalone"
 echo ""
 echo "    # Start the API server"

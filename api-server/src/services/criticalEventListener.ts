@@ -1,5 +1,5 @@
 /**
- * Monitors QuorumProof contract events for security-relevant activity
+ * Monitors Trustora contract events for security-relevant activity
  * (revocations, disputes, upgrades) and dispatches alerts (issue #3).
  *
  * Critical contract events previously weren't monitored at all — an
@@ -104,7 +104,7 @@ export class CriticalEventListener {
   constructor(options: CriticalEventListenerOptions = {}) {
     const dataDir = options.dataDir ?? process.env.EVENT_LISTENER_DATA_DIR ?? path.join(process.cwd(), '.data', 'events');
     this.log = new DurableLog<ListenerRecord>(path.join(dataDir, 'critical-event-cursor.jsonl'));
-    this.contractId = options.contractId ?? process.env.CONTRACT_QUORUM_PROOF ?? '';
+    this.contractId = options.contractId ?? process.env.CONTRACT_TRUSTORA ?? '';
     this.server =
       options.server ??
       (this.contractId
@@ -138,17 +138,17 @@ export class CriticalEventListener {
 
   getMetricsPrometheus(): string {
     const lines = [
-      '# HELP quorumproof_critical_events_total Critical contract events observed, by category',
-      '# TYPE quorumproof_critical_events_total counter',
+      '# HELP trustora_critical_events_total Critical contract events observed, by category',
+      '# TYPE trustora_critical_events_total counter',
       ...(Object.entries(this.byCategory) as [CriticalEventCategory, number][]).map(
-        ([category, count]) => `quorumproof_critical_events_total{category="${category}"} ${count}`
+        ([category, count]) => `trustora_critical_events_total{category="${category}"} ${count}`
       ),
-      '# HELP quorumproof_critical_event_alerts_dispatched_total Alerts successfully dispatched to at least one channel',
-      '# TYPE quorumproof_critical_event_alerts_dispatched_total counter',
-      `quorumproof_critical_event_alerts_dispatched_total ${this.totalAlertsDispatched}`,
-      '# HELP quorumproof_critical_event_alert_failures_total Alert dispatch attempts where every channel failed',
-      '# TYPE quorumproof_critical_event_alert_failures_total counter',
-      `quorumproof_critical_event_alert_failures_total ${this.totalAlertFailures}`,
+      '# HELP trustora_critical_event_alerts_dispatched_total Alerts successfully dispatched to at least one channel',
+      '# TYPE trustora_critical_event_alerts_dispatched_total counter',
+      `trustora_critical_event_alerts_dispatched_total ${this.totalAlertsDispatched}`,
+      '# HELP trustora_critical_event_alert_failures_total Alert dispatch attempts where every channel failed',
+      '# TYPE trustora_critical_event_alert_failures_total counter',
+      `trustora_critical_event_alert_failures_total ${this.totalAlertFailures}`,
     ];
     return lines.join('\n') + '\n';
   }

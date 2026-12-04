@@ -1,6 +1,6 @@
-# QuorumProof Credential Holder Privacy Guide
+# Trustora Credential Holder Privacy Guide
 
-A comprehensive guide for credential holders on how to protect their privacy while using QuorumProof, including privacy features, anonymity modes, and best practices.
+A comprehensive guide for credential holders on how to protect their privacy while using Trustora, including privacy features, anonymity modes, and best practices.
 
 ---
 
@@ -19,9 +19,9 @@ A comprehensive guide for credential holders on how to protect their privacy whi
 
 ## Privacy Overview
 
-### What Data Does QuorumProof Collect?
+### What Data Does Trustora Collect?
 
-QuorumProof stores the following on-chain (publicly visible):
+Trustora stores the following on-chain (publicly visible):
 
 **Credential Data**:
 - Credential ID (unique identifier)
@@ -336,7 +336,7 @@ const proof = await generateProof(
 
 const verified = await verifyClaim(
   adminKeypair,
-  CONTRACT_QUORUM_PROOF,
+  CONTRACT_TRUSTORA,
   credentialId,
   ['HasDegree'],
   proof,
@@ -592,7 +592,7 @@ const proof = await generateSelectiveDisclosureProof(
 ```typescript
 const verified = await verifyClaim(
   adminKeypair,
-  CONTRACT_QUORUM_PROOF,
+  CONTRACT_TRUSTORA,
   credentialId,
   ['HasDegree'],
   proof,
@@ -763,7 +763,7 @@ Your metadata is NOT secure if:
 
 ---
 
-### Q: Can I use QuorumProof anonymously?
+### Q: Can I use Trustora anonymously?
 
 **A**: Partially. You can:
 - Use pseudonymous addresses
@@ -783,7 +783,7 @@ However, you cannot:
 - **Privacy**: Controlling who sees your data (encryption, access control)
 - **Anonymity**: Not being identifiable (pseudonymous addresses, selective disclosure)
 
-QuorumProof provides privacy features (encryption, metadata control) but not full anonymity (your address is still visible).
+Trustora provides privacy features (encryption, metadata control) but not full anonymity (your address is still visible).
 
 ---
 

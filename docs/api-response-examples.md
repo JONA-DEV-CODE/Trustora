@@ -749,7 +749,7 @@ Errors: `403` caller is not an approver, `404 Recovery request not found`,
 ```json
 {
   "id": "wh_01J9Z3",
-  "url": "https://example.com/hooks/quorumproof",
+  "url": "https://example.com/hooks/trustora",
   "events": ["credential.issued", "credential.revoked"],
   "secret": "whsec_… (returned once)",
   "created_at": "2026-09-26T10:15:00.000Z"
@@ -761,7 +761,7 @@ Errors: `400` invalid URL or unknown event type.
 `200 OK`
 ```json
 [
-  { "id": "wh_01J9Z3", "url": "https://example.com/hooks/quorumproof", "events": ["credential.issued"], "active": true }
+  { "id": "wh_01J9Z3", "url": "https://example.com/hooks/trustora", "events": ["credential.issued"], "active": true }
 ]
 ```
 

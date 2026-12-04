@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Crash-safe off-chain driver for QuorumProof's chunked migration protocol
+Crash-safe off-chain driver for Trustora's chunked migration protocol
 (see docs/contract-upgrade-strategy.md#paginated--chunked-migration-protocol).
 
 The orchestrator holds no authoritative state of its own. Every run — including
@@ -18,7 +18,7 @@ Requires: stellar-sdk  (pip install stellar-sdk)
 Env vars:
   STELLAR_RPC_URL        default https://soroban-testnet.stellar.org
   STELLAR_NETWORK        testnet | mainnet | futurenet (default testnet)
-  CONTRACT_QUORUM_PROOF  contract id
+  CONTRACT_TRUSTORA  contract id
   STELLAR_SECRET_KEY     admin secret key (S...) — required to submit chunk calls
 """
 import argparse
@@ -301,7 +301,7 @@ def main() -> None:
 
     rpc_url = get_env("STELLAR_RPC_URL", "https://soroban-testnet.stellar.org")
     network = get_env("STELLAR_NETWORK", "testnet")
-    contract_id = get_env("CONTRACT_QUORUM_PROOF", required=True)
+    contract_id = get_env("CONTRACT_TRUSTORA", required=True)
     admin_secret = get_env("STELLAR_SECRET_KEY", required=True)
 
     client = StellarChainClient(

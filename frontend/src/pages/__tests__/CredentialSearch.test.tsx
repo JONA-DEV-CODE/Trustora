@@ -4,11 +4,11 @@ import { BrowserRouter } from 'react-router-dom';
 import CredentialSearch from '../CredentialSearch';
 import { applyFilters } from '../CredentialSearch.utils';
 import type { SearchFilters } from '../CredentialSearch.utils';
-import type { Credential } from '../../lib/contracts/quorumProof';
+import type { Credential } from '../../lib/contracts/trustora';
 
 vi.mock('../../components/Navbar', () => ({ Navbar: () => <div>Navbar</div> }));
 
-vi.mock('../../lib/contracts/quorumProof', () => ({
+vi.mock('../../lib/contracts/trustora', () => ({
   getCredential: vi.fn(),
   getCredentialsBySubject: vi.fn(),
   getAttestors: vi.fn(),
@@ -110,7 +110,7 @@ describe('CredentialSearch — UI', () => {
   });
 
   it('displays results after successful search', async () => {
-    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([BigInt(1)]);
     vi.mocked(getCredential).mockResolvedValue(makeCred(1n));
     vi.mocked(getAttestors).mockResolvedValue([]);
@@ -127,7 +127,7 @@ describe('CredentialSearch — UI', () => {
   });
 
   it('shows empty state when no results match filters', async () => {
-    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([BigInt(1)]);
     vi.mocked(getCredential).mockResolvedValue(makeCred(1n));
     vi.mocked(getAttestors).mockResolvedValue([]);
@@ -145,7 +145,7 @@ describe('CredentialSearch — UI', () => {
   });
 
   it('shows export buttons after results', async () => {
-    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([BigInt(1)]);
     vi.mocked(getCredential).mockResolvedValue(makeCred(1n));
     vi.mocked(getAttestors).mockResolvedValue([]);
@@ -162,7 +162,7 @@ describe('CredentialSearch — UI', () => {
   });
 
   it('calls exportCredentials on export click', async () => {
-    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/trustora');
     const { exportCredentials } = await import('../../lib/exportUtils');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([BigInt(1)]);
     vi.mocked(getCredential).mockResolvedValue(makeCred(1n));
@@ -179,7 +179,7 @@ describe('CredentialSearch — UI', () => {
   });
 
   it('resets filters and results on Reset click', async () => {
-    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject, getCredential, getAttestors, isExpired } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([BigInt(1)]);
     vi.mocked(getCredential).mockResolvedValue(makeCred(1n));
     vi.mocked(getAttestors).mockResolvedValue([]);

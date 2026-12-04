@@ -5,7 +5,7 @@ Accepted
 
 ## Context
 
-ADR-001 established that QuorumProof uses Federated Byzantine Agreement (FBA) as its trust model, committing to individual quorum slices where each engineer defines their own network of trusted attestors. However, the initial implementation (documented in weighted-voting.md) supports only flat, single-level weighted-threshold voting with no notion of nested quorum slices or quorum-intersection safety checks.
+ADR-001 established that Trustora uses Federated Byzantine Agreement (FBA) as its trust model, committing to individual quorum slices where each engineer defines their own network of trusted attestors. However, the initial implementation (documented in weighted-voting.md) supports only flat, single-level weighted-threshold voting with no notion of nested quorum slices or quorum-intersection safety checks.
 
 Real FBA systems—most notably Stellar Consensus Protocol (SCP)—rely on nested quorum slices and intersection verification to prevent Byzantine partition: a dangerous scenario where two mutually-untrusting sub-networks each independently attest conflicting claims, each meeting its own flat-slice threshold, with no shared trust anchor.
 
@@ -169,8 +169,8 @@ Implement nested Federated Byzantine Agreement quorum slices with quorum interse
 - Soroban Contract Runtime: CPU and memory budgets (~20M CPU, ~15M memory per contract call)
 
 ## Implementation Files
-- **Modified**: `contracts/quorum_proof/src/lib.rs` (~400 lines additions)
-- **Modified**: `contracts/quorum_proof/src/proptest_slices.rs` (~50 lines additions)
-- **New**: `contracts/quorum_proof/src/integration_nested_slices.rs` (~200 lines)
+- **Modified**: `contracts/trustora/src/lib.rs` (~400 lines additions)
+- **Modified**: `contracts/trustora/src/proptest_slices.rs` (~50 lines additions)
+- **New**: `contracts/trustora/src/integration_nested_slices.rs` (~200 lines)
 - **New**: `benches/tests/intersection_benchmarks.rs` (~150 lines)
 - **New**: This ADR (docs/adr/adr-006-quorum-intersection-verification.md)

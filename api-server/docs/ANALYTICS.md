@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Credential Analytics service provides real-time metrics and insights into credential operations across the QuorumProof network. It tracks issuance volumes, attestation patterns, revocations, and ecosystem health, with comprehensive data aggregation and anomaly detection.
+The Credential Analytics service provides real-time metrics and insights into credential operations across the Trustora network. It tracks issuance volumes, attestation patterns, revocations, and ecosystem health, with comprehensive data aggregation and anomaly detection.
 
 ## Features
 

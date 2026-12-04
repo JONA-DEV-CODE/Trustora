@@ -1,5 +1,5 @@
 /**
- * Component exports for the QuorumProof Dashboard
+ * Component exports for the Trustora Dashboard
  */
 
 export { CredentialCard, type CredentialCardProps } from './CredentialCard'

@@ -8,8 +8,8 @@ import {
   getIssuerQuota,
   getIssuerQuotaUsage,
   revokeCredentials,
-} from '../lib/contracts/quorumProof';
-import type { Credential, IssuerQuota, IssuerQuotaUsage } from '../lib/contracts/quorumProof';
+} from '../lib/contracts/trustora';
+import type { Credential, IssuerQuota, IssuerQuotaUsage } from '../lib/contracts/trustora';
 import { credTypeLabel, formatTimestamp, formatAddress } from '../lib/credentialUtils';
 
 interface ManagedCredential {
@@ -508,7 +508,7 @@ export default function IssuerManagement() {
           Powered by{' '}
           <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Soroban</a>
           {' · '}
-          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">QuorumProof</a>
+          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">Trustora</a>
         </div>
       </footer>
     </>

@@ -17,7 +17,7 @@ const walletLinkBodySchema = {
 };
 
 export function buildWalletLinkMessage(userId: string, stellarAddress: string): string {
-  return `QuorumProof Wallet Link\nuser_id:${userId}\naddress:${stellarAddress}`;
+  return `Trustora Wallet Link\nuser_id:${userId}\naddress:${stellarAddress}`;
 }
 
 router.post(

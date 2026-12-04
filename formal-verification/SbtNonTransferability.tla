@@ -310,7 +310,7 @@ THEOREM Spec => TokenOwnershipImmutable
   Interpretation of results:
   - If SafetyInvariant is violated, the specification itself has a flaw
       (should never happen given model design).
-    - If TokenOwnershipImmutable is violated, QuorumProof's SBT registry
+    - If TokenOwnershipImmutable is violated, Trustora's SBT registry
       implementation has a critical security bug allowing transfers.
     - If MintEventually is violated and paused = FALSE throughout, the
       minting logic is deadlocked (fairness issue).

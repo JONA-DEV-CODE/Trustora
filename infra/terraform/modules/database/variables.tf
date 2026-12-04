@@ -27,13 +27,13 @@ variable "engine_version" {
 variable "database_name" {
   description = "Initial database name (primary only)."
   type        = string
-  default     = "quorumproof"
+  default     = "trustora"
 }
 
 variable "master_username" {
   description = "Master username (primary only; password is managed in Secrets Manager)."
   type        = string
-  default     = "quorumproof_admin"
+  default     = "trustora_admin"
 }
 
 variable "instance_class" {

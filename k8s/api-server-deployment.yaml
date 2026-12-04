@@ -1,8 +1,8 @@
 # api-server Kubernetes Deployment + Service
 #
 # Issue #1482 — canonical manifests so monitoring/chaos/*.yaml experiments work
-# out of the box.  All resources live in the `quorumproof` namespace and carry
-# the `app: quorumproof-api-server` label that network-delay.yaml,
+# out of the box.  All resources live in the `trustora` namespace and carry
+# the `app: trustora-api-server` label that network-delay.yaml,
 # packet-loss.yaml, and service-unavailable.yaml already target.
 #
 # Quick start:
@@ -10,15 +10,15 @@
 #
 # Prerequisites:
 #   1. Create the namespace:
-#      kubectl create namespace quorumproof
+#      kubectl create namespace trustora
 #   2. Create required Secrets (see "Secrets" section below).
 #   3. Push the api-server image to a registry your cluster can pull from,
 #      then update the `image:` field below.
 #
 # Secrets:
-#   kubectl -n quorumproof create secret generic quorumproof-api-server-env \
+#   kubectl -n trustora create secret generic trustora-api-server-env \
 #     --from-literal=STELLAR_RPC_URL=https://soroban-testnet.stellar.org \
-#     --from-literal=CONTRACT_QUORUM_PROOF=<contract-id> \
+#     --from-literal=CONTRACT_TRUSTORA=<contract-id> \
 #     --from-literal=CONTRACT_SBT_REGISTRY=<contract-id> \
 #     --from-literal=CONTRACT_ZK_VERIFIER=<contract-id> \
 #     --from-literal=DATABASE_URL=postgres://... \
@@ -35,25 +35,25 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: quorumproof-api-server
-  namespace: quorumproof
+  name: trustora-api-server
+  namespace: trustora
   labels:
-    app: quorumproof-api-server
-    app.kubernetes.io/name: quorumproof-api-server
+    app: trustora-api-server
+    app.kubernetes.io/name: trustora-api-server
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: quorumproof-api-server
+      app: trustora-api-server
   template:
     metadata:
       labels:
-        app: quorumproof-api-server
-        app.kubernetes.io/name: quorumproof-api-server
+        app: trustora-api-server
+        app.kubernetes.io/name: trustora-api-server
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: quorumproof
+        app.kubernetes.io/part-of: trustora
       annotations:
         # Prometheus scrape annotations — matches the api-server-critical-events
         # scrape job in monitoring/prometheus/prometheus.yml.
@@ -70,7 +70,7 @@ spec:
           # Image tag is substituted at deploy time by the blue-green-deploy
           # workflow (scripts/blue_green_deploy.sh). Do not set :latest here.
           # See issue #1825.
-          image: quorumproof/api-server:IMAGE_TAG
+          image: trustora/api-server:IMAGE_TAG
           imagePullPolicy: Always
 
           ports:
@@ -86,12 +86,12 @@ spec:
             - name: LOG_LEVEL
               value: info
             - name: LOG_FILE
-              value: /var/log/quorumproof/api.log
+              value: /var/log/trustora/api.log
 
           # All secret env vars injected from the Secret created above.
           envFrom:
             - secretRef:
-                name: quorumproof-api-server-env
+                name: trustora-api-server-env
 
           # Liveness probe: if /health stops returning 200 the container is
           # considered stuck and restarted.  initialDelaySeconds allows time for
@@ -129,7 +129,7 @@ spec:
             # Log directory — matches ENV LOG_FILE in Dockerfile and the
             # bind-mount comment in api-server/Dockerfile for promtail/Loki.
             - name: log-dir
-              mountPath: /var/log/quorumproof
+              mountPath: /var/log/trustora
 
       volumes:
         - name: log-dir
@@ -139,16 +139,16 @@ spec:
 apiVersion: v1
 kind: Service
 metadata:
-  name: quorumproof-api-server
-  namespace: quorumproof
+  name: trustora-api-server
+  namespace: trustora
   labels:
-    app: quorumproof-api-server
-    app.kubernetes.io/name: quorumproof-api-server
+    app: trustora-api-server
+    app.kubernetes.io/name: trustora-api-server
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
 spec:
   selector:
-    app: quorumproof-api-server
+    app: trustora-api-server
   ports:
     - name: http
       port: 80

@@ -1,6 +1,6 @@
 # Plugin Development Guide
 
-> Issue #1647. Extend the QuorumProof API server without forking it.
+> Issue #1647. Extend the Trustora API server without forking it.
 > Runtime: [`api-server/src/plugins/`](../api-server/src/plugins/).
 > Example: [`examples/plugins/event-stats/`](../examples/plugins/event-stats/).
 
@@ -13,7 +13,7 @@ gets a narrow, versioned context — not the Express `app` or internal services 
 so plugins can't accidentally depend on internals that change between releases.
 
 ```
-                  QUORUMPROOF_PLUGINS=a,b
+                  TRUSTORA_PLUGINS=a,b
                             │
    startup ── migrations ── loadPluginsFromEnv() ── listen()
                             │
@@ -41,13 +41,13 @@ so plugins can't accidentally depend on internals that change between releases.
 | `ctx.registerHealthCheck(name, fn)` | Polled by `/health`. | Returning `unhealthy` makes `/health` return 503 — use `degraded` for non-critical problems. |
 | `teardown()` | Graceful shutdown. | 10 s limit. Close sockets, flush buffers. |
 | `ctx.logger` | Anytime. | Logs under module `plugin:<name>`; tune with `MODULE_LOGS=plugin:<name>:debug`. |
-| `ctx.config` | Anytime. | Frozen copy of this plugin's entry in `QUORUMPROOF_PLUGIN_CONFIG`. |
+| `ctx.config` | Anytime. | Frozen copy of this plugin's entry in `TRUSTORA_PLUGIN_CONFIG`. |
 
 ### The contract
 
 ```ts
 // api-server/src/plugins/types.ts
-export interface QuorumProofPlugin {
+export interface TrustoraPlugin {
   readonly name: string;        // /^[a-z0-9][a-z0-9-]{0,62}$/, unique
   readonly version: string;     // your semver
   readonly apiVersion: number;  // must equal PLUGIN_API_VERSION (1)
@@ -58,7 +58,7 @@ export interface QuorumProofPlugin {
 ```
 
 The default export may be the plugin object or a factory
-`(config) => QuorumProofPlugin | Promise<QuorumProofPlugin>`. Prefer the
+`(config) => TrustoraPlugin | Promise<TrustoraPlugin>`. Prefer the
 factory — it keeps state per instance and makes tests trivial.
 
 ### Isolation guarantees
@@ -91,8 +91,8 @@ health check.
 
 ```
 my-plugin/
-  package.json     "type": "module", keyword "quorumproof-plugin",
-                   "quorumproof": { "apiVersion": 1 }
+  package.json     "type": "module", keyword "trustora-plugin",
+                   "trustora": { "apiVersion": 1 }
   index.js         default export: factory
   test/
   README.md        config keys, routes, health checks
@@ -106,7 +106,7 @@ TypeScript is fine too — publish the compiled `.js`.
 
 ```js
 // @ts-check
-/** @returns {import('quorumproof-api-server/src/plugins/types.js').QuorumProofPlugin} */
+/** @returns {import('trustora-api-server/src/plugins/types.js').TrustoraPlugin} */
 export default function createPlugin(config = {}) {
   return {
     name: 'hello',
@@ -141,8 +141,8 @@ teardown() { counts.clear(); },
 From `api-server/`:
 
 ```bash
-QUORUMPROOF_PLUGINS=../examples/plugins/event-stats/index.js \
-QUORUMPROOF_PLUGIN_CONFIG='{"../examples/plugins/event-stats/index.js":{"forwardUrl":"http://localhost:9999"}}' \
+TRUSTORA_PLUGINS=../examples/plugins/event-stats/index.js \
+TRUSTORA_PLUGIN_CONFIG='{"../examples/plugins/event-stats/index.js":{"forwardUrl":"http://localhost:9999"}}' \
 MODULE_LOGS=plugin:event-stats:debug \
 npm run dev
 
@@ -154,13 +154,13 @@ curl localhost:3000/health     # includes plugin:event-stats:forwarder
 
 | Variable | Default | |
 |---|---|---|
-| `QUORUMPROOF_PLUGINS` | — | Comma-separated specifiers, loaded in order. Package names resolve from `node_modules`; `./`, `../` and absolute paths resolve from the working directory. |
-| `QUORUMPROOF_PLUGIN_CONFIG` | `{}` | JSON object keyed by the exact specifier used in `QUORUMPROOF_PLUGINS`. Invalid JSON aborts startup. |
+| `TRUSTORA_PLUGINS` | — | Comma-separated specifiers, loaded in order. Package names resolve from `node_modules`; `./`, `../` and absolute paths resolve from the working directory. |
+| `TRUSTORA_PLUGIN_CONFIG` | `{}` | JSON object keyed by the exact specifier used in `TRUSTORA_PLUGINS`. Invalid JSON aborts startup. |
 | `PLUGINS_STRICT` | `false` | `true` refuses to start if any plugin fails to load. Recommended in production. |
 | `PLUGIN_EVENT_TIMEOUT_MS` | `5000` | Per-call `onEvent` timeout. |
 
 Secrets belong in environment variables or a secret store the plugin reads
-itself, not in `QUORUMPROOF_PLUGIN_CONFIG` (which is often logged by
+itself, not in `TRUSTORA_PLUGIN_CONFIG` (which is often logged by
 deployment tooling).
 
 ### Do / don't
@@ -260,9 +260,9 @@ the timeout (counted in `eventErrors`), and `teardown()` releasing resources.
 
 ### npm (recommended)
 
-1. Name it `quorumproof-plugin-<name>` or `@scope/quorumproof-plugin-<name>`.
-2. Add the `quorumproof-plugin` keyword and
-   `"quorumproof": { "apiVersion": 1 }` to `package.json` so compatibility
+1. Name it `trustora-plugin-<name>` or `@scope/trustora-plugin-<name>`.
+2. Add the `trustora-plugin` keyword and
+   `"trustora": { "apiVersion": 1 }` to `package.json` so compatibility
    is visible before install.
 3. List `express` as a **peerDependency**, not a dependency, so routes share
    the host's Express instance.
@@ -274,8 +274,8 @@ Operators install and enable it:
 
 ```bash
 cd api-server
-npm install @acme/quorumproof-plugin-audit@1.2.0
-export QUORUMPROOF_PLUGINS=@acme/quorumproof-plugin-audit
+npm install @acme/trustora-plugin-audit@1.2.0
+export TRUSTORA_PLUGINS=@acme/trustora-plugin-audit
 ```
 
 ### Container images
@@ -284,9 +284,9 @@ The API-server image doesn't include third-party plugins. Build a derived
 image so the plugin set is pinned and reviewed like any other change:
 
 ```dockerfile
-FROM quorumproof/api-server:1.4.0
-RUN npm install --omit=dev @acme/quorumproof-plugin-audit@1.2.0
-ENV QUORUMPROOF_PLUGINS=@acme/quorumproof-plugin-audit \
+FROM trustora/api-server:1.4.0
+RUN npm install --omit=dev @acme/trustora-plugin-audit@1.2.0
+ENV TRUSTORA_PLUGINS=@acme/trustora-plugin-audit \
     PLUGINS_STRICT=true
 ```
 
@@ -296,7 +296,7 @@ Roll it out like any api-server release (see
 ### In-repo / private plugins
 
 For organisation-internal plugins, a path specifier is fine:
-`QUORUMPROOF_PLUGINS=/opt/quorumproof/plugins/internal-audit/index.js`. Mount
+`TRUSTORA_PLUGINS=/opt/trustora/plugins/internal-audit/index.js`. Mount
 the directory read-only.
 
 ### Listing in the ecosystem

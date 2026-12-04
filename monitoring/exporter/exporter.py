@@ -1,4 +1,4 @@
-"""QuorumProof contract event exporter for Prometheus."""
+"""Trustora contract event exporter for Prometheus."""
 
 import os
 import json
@@ -47,8 +47,8 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
-class QuorumProofExporter:
-    """Exports QuorumProof contract metrics to Prometheus."""
+class TrustoraExporter:
+    """Exports Trustora contract metrics to Prometheus."""
 
     def __init__(
         self,
@@ -379,21 +379,21 @@ class QuorumProofExporter:
 def main():
     """Main entry point."""
     rpc_url = os.getenv("STELLAR_RPC_URL", "https://soroban-testnet.stellar.org")
-    contract_id = os.getenv("CONTRACT_QUORUM_PROOF")
+    contract_id = os.getenv("CONTRACT_TRUSTORA")
     scrape_interval = int(os.getenv("SCRAPE_INTERVAL_SECONDS", "15"))
     exporter_port = int(os.getenv("EXPORTER_PORT", "9101"))
 
     if not contract_id:
-        raise ValueError("CONTRACT_QUORUM_PROOF environment variable not set")
+        raise ValueError("CONTRACT_TRUSTORA environment variable not set")
 
-    exporter = QuorumProofExporter(
+    exporter = TrustoraExporter(
         rpc_url=rpc_url,
         contract_id=contract_id,
         scrape_interval=scrape_interval,
         exporter_port=exporter_port,
     )
 
-    logger.info(f"Starting QuorumProof exporter")
+    logger.info(f"Starting Trustora exporter")
     logger.info(f"  RPC URL: {rpc_url}")
     logger.info(f"  Contract ID: {contract_id}")
     logger.info(f"  Scrape interval: {scrape_interval}s")

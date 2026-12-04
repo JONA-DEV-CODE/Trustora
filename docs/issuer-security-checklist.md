@@ -1,6 +1,6 @@
 # Issuer Security Checklist
 
-Issuers hold the highest-value keys in the QuorumProof system: an issuer
+Issuers hold the highest-value keys in the Trustora system: an issuer
 key can mint credentials, revoke them, and initiate holder recovery. A
 compromised issuer key does more damage than almost any other failure mode
 in the protocol (see [Threat Model §2 — Threat Actors](threat-model.md#2-threat-actors)
@@ -9,7 +9,7 @@ This checklist gives issuing institutions a concrete set of operational
 security requirements to follow, organized by threat severity, with links
 to the underlying threat model entries that justify each control.
 
-This document is operational guidance for institutions *using* QuorumProof
+This document is operational guidance for institutions *using* Trustora
 as issuers. It is distinct from
 [Security Audit Checklist](security-audit-checklist.md), which is for
 auditors reviewing the contract code itself, and from

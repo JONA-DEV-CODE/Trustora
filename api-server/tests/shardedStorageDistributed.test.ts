@@ -94,7 +94,7 @@ describe('ShardedCredentialStore replication & quorum', () => {
 
 describe('ShardedCredentialStore persistence', () => {
   it('recovers data from disk when a new instance points at the same data directory', () => {
-    const dataDir = path.join(os.tmpdir(), 'quorumproof-shards-test', randomUUID());
+    const dataDir = path.join(os.tmpdir(), 'trustora-shards-test', randomUUID());
     const store1 = new ShardedCredentialStore(4, { dataDir });
     const cred = makeCred(42);
     store1.set(cred);

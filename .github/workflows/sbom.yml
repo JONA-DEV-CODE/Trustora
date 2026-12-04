@@ -54,7 +54,7 @@ jobs:
         run: cargo install cargo-cyclonedx --locked
 
       # Generate one SBOM for the entire Rust workspace.
-      # This covers quorum_proof, sbt_registry, zk_verifier, and their
+      # This covers trustora, sbt_registry, zk_verifier, and their
       # transitive Cargo dependencies.
       - name: Generate workspace SBOM
         run: |
@@ -73,7 +73,7 @@ jobs:
       - name: Generate per-crate SBOMs
         run: |
           mkdir -p sbom
-          for pkg in quorum_proof sbt_registry zk_verifier; do
+          for pkg in trustora sbt_registry zk_verifier; do
             cargo cyclonedx \
               --format json \
               --output-cdx \

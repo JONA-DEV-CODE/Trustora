@@ -146,7 +146,7 @@ status=$?
 out=$(cat "$WORK_DIR/stdout.log")
 err=$(cat "$WORK_DIR/stderr.log")
 assert_status "report exits successfully" 0 "$status"
-assert_contains "summary header rendered" "QuorumProof Cost Report" "$out"
+assert_contains "summary header rendered" "Trustora Cost Report" "$out"
 assert_contains "total API calls rendered" "150" "$out"
 assert_contains "total stroops rendered with unit" "4500 stroops" "$out"
 assert_contains "total XLM rendered with unit" "0.045 XLM" "$out"

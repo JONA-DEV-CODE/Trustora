@@ -1,6 +1,6 @@
 # scripts/ — Operational Script Index
 
-This directory holds **30 shell and Python scripts** that span the full QuorumProof
+This directory holds **30 shell and Python scripts** that span the full Trustora
 operational lifecycle: build, test, deploy, backup/DR, migration, benchmarking, and
 security scanning. This index groups them by purpose so you can find the right script
 without opening every file.

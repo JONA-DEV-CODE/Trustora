@@ -4,12 +4,12 @@
 Accepted
 
 ## Context
-QuorumProof needs a smart contract platform to issue, attest, and verify professional credentials on-chain. The platform must support complex credential logic, privacy-preserving verification (ZK proofs), and long-term storage of credential state. It must also be accessible — minimizing gas costs for universities bulk-importing students — and support the Federated Byzantine Agreement (FBA) trust model.
+Trustora needs a smart contract platform to issue, attest, and verify professional credentials on-chain. The platform must support complex credential logic, privacy-preserving verification (ZK proofs), and long-term storage of credential state. It must also be accessible — minimizing gas costs for universities bulk-importing students — and support the Federated Byzantine Agreement (FBA) trust model.
 
 Several smart contract platforms were evaluated for this purpose.
 
 ## Problem Statement
-Which smart contract platform should QuorumProof use to implement on-chain credential issuance, attestation, revocation, and zero-knowledge verification?
+Which smart contract platform should Trustora use to implement on-chain credential issuance, attestation, revocation, and zero-knowledge verification?
 
 Key requirements:
 1. **Low transaction costs**: Universities may issue thousands of credentials; gas costs must be minimal
@@ -35,7 +35,7 @@ Key requirements:
   - **No FBA alignment**: Ethereum uses PoS, not FBA — the trust model is misaligned
   - **EVM limitations**: Solidity's 256-bit EVM is less efficient for the credential data structures needed
   - **Storage costs**: Ethereum's storage model (20k gas per 32-byte slot) makes long-term credential storage expensive
-  - **Account model**: Ethereum's account model doesn't natively support the address-based identity QuorumProof needs
+  - **Account model**: Ethereum's account model doesn't natively support the address-based identity Trustora needs
 
 ### 2. Solana (Rust/Berkeley Packet Filter)
 - **Description**: Deploy contracts (programs) on Solana using Rust or C
@@ -55,7 +55,7 @@ Key requirements:
 ### 3. Stellar Soroban ✓ **CHOSEN**
 - **Description**: Deploy contracts on Stellar's Soroban platform using Rust, compiled to WASM
 - **Pros**:
-  - **FBA-native**: Stellar uses FBA consensus; QuorumProof's trust model aligns perfectly with the underlying network
+  - **FBA-native**: Stellar uses FBA consensus; Trustora's trust model aligns perfectly with the underlying network
   - **Low, predictable fees**: Stellar's fee model is minimal and predictable (base fee ~0.00001 XLM), enabling cost-effective batch issuance
   - **Rust + WASM**: Modern, type-safe development with Rust, compiled to WASM for efficient execution
   - **Deterministic**: Soroban execution is fully deterministic, important for credential verification
@@ -64,7 +64,7 @@ Key requirements:
   - **No front-running**: Stellar's consensus model prevents MEV and front-running, which could compromise credential operations
   - **Regulatory alignment**: Stellar's compliance features (memo requirements, KYC integration) support regulatory needs
   - **Growing ZK ecosystem**: Soroban's WASM runtime can support ZK verification circuits
-  - **Soroban-specific design**: The contract model (one contract per functionality) aligns with QuorumProof's modular architecture
+  - **Soroban-specific design**: The contract model (one contract per functionality) aligns with Trustora's modular architecture
 - **Cons**:
   - **Younger ecosystem**: Soroban is newer than Ethereum; fewer established tools and libraries
   - **Smaller developer pool**: Fewer Soroban developers available compared to Solidity or Rust+Solana
@@ -96,18 +96,18 @@ Key requirements:
   - **Ink! maturity**: Ink! is less mature than Soroban's Rust SDK
 
 ## Decision
-**Build QuorumProof on Stellar Soroban**, using Rust smart contracts compiled to WASM.
+**Build Trustora on Stellar Soroban**, using Rust smart contracts compiled to WASM.
 
 ### Architecture
 1. **Smart contracts**: Deployed as Soroban WASM contracts on Stellar
-2. **Core contract**: `QuorumProofContract` — credential issuance, attestation, slices, revocation
+2. **Core contract**: `TrustoraContract` — credential issuance, attestation, slices, revocation
 3. **SBT registry**: `SbtRegistryContract` — soulbound token non-transferability enforcement
 4. **ZK verifier**: `ZkVerifierContract` — Groth16 and PLONK proof verification
 5. **API layer**: TypeScript/Express server that wraps Soroban contract calls via `@stellar/stellar-sdk`
 
 ## Rationale
 
-1. **FBA Alignment**: QuorumProof's trust model is Federated Byzantine Agreement — the same consensus model Stellar uses. Building on Soroban means the underlying blockchain's trust model matches the application's trust model, eliminating conceptual mismatches present in PoW/PoS alternatives.
+1. **FBA Alignment**: Trustora's trust model is Federated Byzantine Agreement — the same consensus model Stellar uses. Building on Soroban means the underlying blockchain's trust model matches the application's trust model, eliminating conceptual mismatches present in PoW/PoS alternatives.
 
 2. **Cost-Effective Bulk Operations**: Soroban's predictable, minimal fee model enables the batch issuance use case. Universities can issue thousands of credentials without prohibitive gas costs — a key requirement that eliminates Ethereum L1.
 
@@ -142,7 +142,7 @@ Key requirements:
 ## Implementation Notes
 
 1. **Contract Structure**: Each major concern is a separate Soroban contract:
-   - `quorum_proof`: Core credential logic, slices, attestations, RBAC
+   - `trustora`: Core credential logic, slices, attestations, RBAC
    - `sbt_registry`: Soulbound token non-transferability and recovery
    - `zk_verifier`: ZK proof verification (Groth16, PLONK)
 

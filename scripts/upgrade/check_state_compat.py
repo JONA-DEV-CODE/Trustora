@@ -37,10 +37,13 @@ import sys
 from dataclasses import dataclass, field
 
 CONTRACT_SOURCES = [
-    "contracts/quorum_proof/src/lib.rs",
+    "contracts/trustora/src/lib.rs",
     "contracts/sbt_registry/src/lib.rs",
     "contracts/zk_verifier/src/lib.rs",
 ]
+LEGACY_CONTRACT_SOURCES = {
+    "contracts/trustora/src/lib.rs": "contracts/quorum_proof/src/lib.rs",
+}
 
 ATTR_RE = re.compile(r"#\[(contracttype|contracterror)\]")
 ITEM_RE = re.compile(r"\bpub\s+(struct|enum)\s+(\w+)")
@@ -223,6 +226,8 @@ def main() -> int:
     all_warnings: list[str] = []
     for path in CONTRACT_SOURCES:
         old_src = git_show(args.base, path)
+        if old_src is None and path in LEGACY_CONTRACT_SOURCES:
+            old_src = git_show(args.base, LEGACY_CONTRACT_SOURCES[path])
         if old_src is None:
             all_warnings.append(f"{path}: not present at {args.base}, skipping (new contract)")
             continue

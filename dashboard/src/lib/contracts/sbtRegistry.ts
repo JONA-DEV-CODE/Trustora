@@ -10,7 +10,7 @@ import type { SoulboundToken, Delegation } from './types'
 const CONTRACT_ID = import.meta.env.VITE_CONTRACT_SBT_REGISTRY as string
 
 if (!CONTRACT_ID) {
-  console.warn('[QuorumProof] VITE_CONTRACT_SBT_REGISTRY is not set.')
+  console.warn('[Trustora] VITE_CONTRACT_SBT_REGISTRY is not set.')
 }
 
 /**

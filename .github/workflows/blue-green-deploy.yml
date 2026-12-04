@@ -7,7 +7,7 @@
 # slot. See docs/blue-green-deployment.md.
 #
 # Required secrets: KUBE_CONFIG (base64-encoded kubeconfig scoped to the
-# quorumproof namespace). Optional: PROMETHEUS_URL, DEPLOY_NOTIFY_WEBHOOK.
+# trustora namespace). Optional: PROMETHEUS_URL, DEPLOY_NOTIFY_WEBHOOK.
 
 name: Blue-Green Deploy
 
@@ -24,7 +24,7 @@ on:
           - rollback
           - status
       image:
-        description: "Image to deploy (required for deploy), e.g. ghcr.io/quorumproof/api-server:1.4.0"
+        description: "Image to deploy (required for deploy), e.g. ghcr.io/trustora/api-server:1.4.0"
         required: false
         type: string
       environment:
@@ -88,7 +88,7 @@ jobs:
       - name: Substitute IMAGE_TAG in api-server-deployment.yaml
         if: github.event.inputs.action == 'deploy'
         run: |
-          sed -i "s|quorumproof/api-server:IMAGE_TAG|${{ github.event.inputs.image }}|g" \
+          sed -i "s|trustora/api-server:IMAGE_TAG|${{ github.event.inputs.image }}|g" \
             k8s/api-server-deployment.yaml
 
       - name: Current state

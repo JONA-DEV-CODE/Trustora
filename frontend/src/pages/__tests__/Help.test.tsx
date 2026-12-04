@@ -23,13 +23,13 @@ describe('Help Page', () => {
 
   it('should display FAQ items', () => {
     renderHelp();
-    expect(screen.getByText('What is QuorumProof?')).toBeInTheDocument();
+    expect(screen.getByText('What is Trustora?')).toBeInTheDocument();
     expect(screen.getByText('How do credentials work?')).toBeInTheDocument();
   });
 
   it('should expand FAQ item on click', () => {
     renderHelp();
-    const question = screen.getByText('What is QuorumProof?');
+    const question = screen.getByText('What is Trustora?');
     fireEvent.click(question);
     
     expect(screen.getByText(/decentralized professional credential verification/)).toBeInTheDocument();

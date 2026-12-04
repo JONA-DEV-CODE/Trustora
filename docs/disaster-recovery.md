@@ -2,7 +2,7 @@
 
 ## Overview
 
-This document covers recovery procedures, backup strategy, automated state snapshots, and recovery testing for QuorumProof. Because core credential data lives on the Stellar blockchain, recovery focuses on restoring contract access, operator keys, and off-chain supporting infrastructure.
+This document covers recovery procedures, backup strategy, automated state snapshots, and recovery testing for Trustora. Because core credential data lives on the Stellar blockchain, recovery focuses on restoring contract access, operator keys, and off-chain supporting infrastructure.
 
 ---
 
@@ -26,7 +26,7 @@ Use this procedure when a contract must be redeployed (e.g. critical bug, key co
 ./scripts/deploy_testnet.sh   # or deploy_mainnet.sh for production
 
 # 3. Update contract addresses in .env
-CONTRACT_QUORUM_PROOF=<new-id>
+CONTRACT_TRUSTORA=<new-id>
 CONTRACT_SBT_REGISTRY=<new-id>
 CONTRACT_ZK_VERIFIER=<new-id>
 
@@ -79,19 +79,19 @@ Use this procedure if there is evidence the `api-server` process, its host, or o
 
 Use this procedure the moment a contract bug is discovered that could be exploited before a fix ships — do not wait for a full root-cause before pausing.
 
-**All three contracts (quorum_proof, sbt_registry, zk_verifier) support per-contract pause/unpause.**
+**All three contracts (trustora, sbt_registry, zk_verifier) support per-contract pause/unpause.**
 
 1. **Pause the affected contract(s) immediately.** Two mechanisms exist:
-   - **quorum_proof only** — `soroban contract invoke <QUORUM_PROOF_ID> emergency_pause --admin <ADMIN> --reason "<short description>"` — moves to `CircuitBreakerState::Paused`, blocks all mutating calls, logged as a `CircuitBreaker` event. Lighter option: `emergency_degrade` to rate-limit writes instead. Both auto-recover after `ttl_seconds` if `auto_recover` is enabled — check `get_circuit_breaker_state()`.
+   - **trustora only** — `soroban contract invoke <TRUSTORA_ID> emergency_pause --admin <ADMIN> --reason "<short description>"` — moves to `CircuitBreakerState::Paused`, blocks all mutating calls, logged as a `CircuitBreaker` event. Lighter option: `emergency_degrade` to rate-limit writes instead. Both auto-recover after `ttl_seconds` if `auto_recover` is enabled — check `get_circuit_breaker_state()`.
    - **All three contracts** — `soroban contract invoke <CONTRACT_ID> pause --admin <ADMIN>` — simpler binary pause flag (`is_paused()` returns true). Does not carry a reason or auto-recover; requires manual `unpause`. Use when you need immediate, unconditional halt across all state-changing operations in a contract.
 2. **Confirm pause took effect**: 
-   - quorum_proof: `soroban contract invoke <QUORUM_PROOF_ID> get_circuit_breaker_state` or `soroban contract invoke <QUORUM_PROOF_ID> is_paused`
+   - trustora: `soroban contract invoke <TRUSTORA_ID> get_circuit_breaker_state` or `soroban contract invoke <TRUSTORA_ID> is_paused`
    - sbt_registry: `soroban contract invoke <SBT_REGISTRY_ID> is_paused`
    - zk_verifier: `soroban contract invoke <ZK_VERIFIER_ID> is_paused`
 3. **Assess exploitability**: can the bug be triggered by a read-only call, or does it require a mutating call that is now blocked? A read-path bug is not mitigated by pausing writes.
 4. **Fix, test, redeploy**: develop the fix against a testnet fork, run the full contract test suite plus a regression test that reproduces the original bug, then follow §1.2 (Contract Redeployment).
 5. **Resume** once the fix is live and verified:
-   - quorum_proof: `soroban contract invoke <QUORUM_PROOF_ID> resume --admin <ADMIN>` (circuit breaker) or `unpause` (binary flag)
+   - trustora: `soroban contract invoke <TRUSTORA_ID> resume --admin <ADMIN>` (circuit breaker) or `unpause` (binary flag)
    - sbt_registry: `soroban contract invoke <SBT_REGISTRY_ID> unpause --admin <ADMIN>`
    - zk_verifier: `soroban contract invoke <ZK_VERIFIER_ID> unpause --admin <ADMIN>`
    - Do not resume on a timer; resume only after the fix is confirmed deployed.
@@ -107,7 +107,7 @@ There is **no separate "emergency withdrawal" function that bypasses the pause**
 
 ### 1.8 Credential Database / Search Index Corruption
 
-QuorumProof has no traditional off-chain database of record — the source of truth is always on-chain contract state. "Database corruption" in this system means the **search index** (`api-server/src/searchIndex.ts`) or a **local state snapshot** (§2.1) diverging from on-chain truth, not corruption of a SQL/NoSQL store.
+Trustora has no traditional off-chain database of record — the source of truth is always on-chain contract state. "Database corruption" in this system means the **search index** (`api-server/src/searchIndex.ts`) or a **local state snapshot** (§2.1) diverging from on-chain truth, not corruption of a SQL/NoSQL store.
 
 1. **Detect**: `./scripts/verify_snapshot.sh` (§2.2) or a manual comparison of `get_credential_count()` against the search index's indexed count surfaces divergence.
 2. **Do not trust the index for verification decisions** while corruption is suspected — `verify_engineer` and other verification paths ultimately check on-chain state via cross-contract calls, but any API-server-side caching or search results should be treated as advisory only until rebuilt.
@@ -122,7 +122,7 @@ QuorumProof has no traditional off-chain database of record — the source of tr
 | Asset | What to Back Up | Where | Frequency |
 |---|---|---|---|
 | Deployer secret key | Stellar secret key (`S...`) | Encrypted cold storage + GitHub secret | On creation / rotation |
-| Contract IDs | `CONTRACT_QUORUM_PROOF`, `CONTRACT_SBT_REGISTRY`, `CONTRACT_ZK_VERIFIER` | `.env`, repo wiki, team password manager | After every deployment |
+| Contract IDs | `CONTRACT_TRUSTORA`, `CONTRACT_SBT_REGISTRY`, `CONTRACT_ZK_VERIFIER` | `.env`, repo wiki, team password manager | After every deployment |
 | Environment config | `.env` values (non-secret portions) | `.env.example` kept up to date in repo | On every config change |
 | WASM artifacts | Built `.wasm` files | GitHub Actions artifacts (retained 90 days) | Every CI run on `main` |
 | On-chain state | Credential and attestation records | Inherently replicated by Stellar network | Continuous (blockchain) |
@@ -137,7 +137,7 @@ The snapshot script exports all on-chain state to a timestamped JSON file. Run i
 ```bash
 # scripts/snapshot.sh — export contract state to backups/snapshots/
 ./scripts/snapshot.sh
-# Output: backups/snapshots/quorumproof-<YYYY-MM-DD>.json
+# Output: backups/snapshots/trustora-<YYYY-MM-DD>.json
 ```
 
 The snapshot includes:
@@ -150,8 +150,8 @@ Snapshots are stored in `backups/snapshots/` and should be copied to durable off
 
 ```bash
 # Example: upload to S3
-aws s3 cp backups/snapshots/quorumproof-$(date +%F).json \
-  s3://your-backup-bucket/quorumproof/snapshots/
+aws s3 cp backups/snapshots/trustora-$(date +%F).json \
+  s3://your-backup-bucket/trustora/snapshots/
 ```
 
 ### 2.2 Snapshot Verification
@@ -159,7 +159,7 @@ aws s3 cp backups/snapshots/quorumproof-$(date +%F).json \
 After each snapshot, run the verification script to confirm integrity:
 
 ```bash
-./scripts/verify_snapshot.sh backups/snapshots/quorumproof-<date>.json
+./scripts/verify_snapshot.sh backups/snapshots/trustora-<date>.json
 ```
 
 The verifier checks:
@@ -225,7 +225,7 @@ Follow these steps in order when a recovery event is declared.
 ```bash
 # Restore credentials and slices from the latest snapshot
 ./scripts/restore_from_snapshot.sh \
-  --snapshot backups/snapshots/quorumproof-<date>.json \
+  --snapshot backups/snapshots/trustora-<date>.json \
   --contract <NEW_CONTRACT_ID> \
   --network testnet
 ```
@@ -416,9 +416,9 @@ echo "New admin address: $NEW_ADMIN"
 # 2. Fund the new key on testnet (skip on mainnet — ensure it already has XLM)
 stellar keys fund new-admin-key --network testnet
 
-# 3. Rotate admin on each contract (run for quorum_proof, sbt_registry, zk_verifier)
+# 3. Rotate admin on each contract (run for trustora, sbt_registry, zk_verifier)
 for CONTRACT_ID in \
-    "$CONTRACT_QUORUM_PROOF" \
+    "$CONTRACT_TRUSTORA" \
     "$CONTRACT_SBT_REGISTRY" \
     "$CONTRACT_ZK_VERIFIER"; do
   echo "Rotating admin on contract: $CONTRACT_ID"
@@ -433,7 +433,7 @@ done
 
 # 4. Verify the new admin is set on all three contracts
 for CONTRACT_ID in \
-    "$CONTRACT_QUORUM_PROOF" \
+    "$CONTRACT_TRUSTORA" \
     "$CONTRACT_SBT_REGISTRY" \
     "$CONTRACT_ZK_VERIFIER"; do
   CURRENT_ADMIN=$(stellar contract invoke \
@@ -453,7 +453,7 @@ done
 # 5. Confirm the OLD key no longer has admin privileges (attempt a no-op admin call)
 echo "Confirming old key is revoked..."
 stellar contract invoke \
-    --id "$CONTRACT_QUORUM_PROOF" \
+    --id "$CONTRACT_TRUSTORA" \
     --source "$OLD_ADMIN_KEY" \
     --network "$STELLAR_NETWORK" \
     --rpc-url "$STELLAR_RPC_URL" \

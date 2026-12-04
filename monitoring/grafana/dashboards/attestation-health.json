@@ -9,7 +9,7 @@
       "type": "gauge",
       "targets": [
         {
-          "expr": "quorumproof_attestation_success_rate",
+          "expr": "trustora_attestation_success_rate",
           "legendFormat": "success rate"
         }
       ],
@@ -24,7 +24,7 @@
       "type": "timeseries",
       "targets": [
         {
-          "expr": "rate(quorumproof_attestations_total[1h])",
+          "expr": "rate(trustora_attestations_total[1h])",
           "legendFormat": "attestations/hr"
         }
       ],
@@ -36,7 +36,7 @@
       "type": "barchart",
       "targets": [
         {
-          "expr": "sum by (error_code) (rate(quorumproof_api_errors_total[1h]))",
+          "expr": "sum by (error_code) (rate(trustora_api_errors_total[1h]))",
           "legendFormat": "{{error_code}}"
         }
       ],
@@ -48,7 +48,7 @@
       "type": "stat",
       "targets": [
         {
-          "expr": "quorumproof_api_errors_total{error_code=\"34\"}",
+          "expr": "trustora_api_errors_total{error_code=\"34\"}",
           "legendFormat": "forks"
         }
       ],

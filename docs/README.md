@@ -1,4 +1,4 @@
-# QuorumProof Documentation
+# Trustora Documentation
 
 This directory holds the project's long-form documentation — deployment and
 operations, security and compliance, ZK verification, testing, contracts, and

@@ -1,6 +1,6 @@
 # Pre-commit Hooks
 
-QuorumProof uses [pre-commit](https://pre-commit.com) to catch formatting and lint problems
+Trustora uses [pre-commit](https://pre-commit.com) to catch formatting and lint problems
 before they reach a pull request. The hooks are defined in
 [`.pre-commit-config.yaml`](../.pre-commit-config.yaml). Catching these locally is faster than
 waiting for the CI pipeline, which runs the same checks.
@@ -24,7 +24,7 @@ pre-commit run --files path/to/file.rs path/to/other.ts
 Run a single hook against specific files:
 
 ```bash
-pre-commit run cargo-fmt --files contracts/quorum_proof/src/lib.rs
+pre-commit run cargo-fmt --files contracts/trustora/src/lib.rs
 ```
 
 > **Warning:** avoid `pre-commit run --all-files`. Several fixers (`trailing-whitespace`,

@@ -11,7 +11,7 @@ rule_files:
   - "alerts.yml"
 
 scrape_configs:
-  - job_name: "quorumproof-exporter"
+  - job_name: "trustora-exporter"
     static_configs:
       - targets: ["host.docker.internal:9101"]
     scrape_interval: 15s
@@ -49,7 +49,7 @@ scrape_configs:
       - targets: ["host.docker.internal:3001"]
     scrape_interval: 15s
 
-  # Issue #1996: Gas cost tracker metrics for the quorumproof-cost alerts.
+  # Issue #1996: Gas cost tracker metrics for the trustora-cost alerts.
   - job_name: "api-server-costs"
     metrics_path: /metrics/costs
     static_configs:

@@ -1,9 +1,9 @@
-//! QuorumProof REST quickstart — Rust (`ureq` + `serde_json`).
+//! Trustora REST quickstart — Rust (`ureq` + `serde_json`).
 //!
 //! Implements the scenario in ../SPEC.md. Run:
 //!
 //! ```sh
-//! QP_API_URL=http://localhost:3000 cargo run --quiet
+//! TRUSTORA_API_URL=http://localhost:3000 cargo run --quiet
 //! ```
 
 use serde_json::{json, Value};
@@ -17,7 +17,7 @@ struct Client {
 
 impl Client {
     fn from_env() -> Self {
-        let base_url = env::var("QP_API_URL").unwrap_or_else(|_| "http://localhost:3000".into());
+        let base_url = env::var("TRUSTORA_API_URL").unwrap_or_else(|_| "http://localhost:3000".into());
         Client {
             agent: ureq::AgentBuilder::new().timeout(Duration::from_secs(10)).build(),
             base_url: base_url.trim_end_matches('/').to_string(),

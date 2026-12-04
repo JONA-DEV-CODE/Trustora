@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  QuorumProof Interactive Documentation (issue #1635).
+  Trustora Interactive Documentation (issue #1635).
   Self-contained: no build step, no external scripts. Serve the docs/ folder
   over HTTP (see docs/interactive-documentation.md) and open /interactive/.
 -->
@@ -8,7 +8,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QuorumProof Interactive Docs</title>
+<title>Trustora Interactive Docs</title>
 <style>
   :root {
     --bg: #f7f7f5; --panel: #ffffff; --ink: #1c1c1e; --muted: #5f6368;
@@ -75,7 +75,7 @@
 </head>
 <body>
 <header>
-  <h1>QuorumProof Interactive Docs</h1>
+  <h1>Trustora Interactive Docs</h1>
   <p>Search the documentation, try API calls, and experiment with quorum slices — all in your browser.</p>
   <!-- #1642: documentation version switcher, driven by docs/versions.json -->
   <div class="version-bar">
@@ -146,7 +146,7 @@
       </div>
       <div class="row">
         <div><label for="threshold">Threshold</label><input id="threshold" type="number" min="1" value="60"></div>
-        <div><label for="qp-id">quorum_proof contract ID (for generated command)</label><input id="qp-id" class="mono" value="$QP"></div>
+        <div><label for="qp-id">trustora contract ID (for generated command)</label><input id="qp-id" class="mono" value="$QP"></div>
       </div>
       <div class="btns"><button class="secondary" id="add-attestor">Add attestor</button></div>
       <div class="meter" aria-hidden="true"><span id="meter-fill"></span><i id="meter-mark"></i></div>

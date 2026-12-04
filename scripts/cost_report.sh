@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/cost_report.sh — Issue #1657: Cost tracking and reporting.
 #
-# Queries the QuorumProof API cost endpoints and emits a human-readable report
+# Queries the Trustora API cost endpoints and emits a human-readable report
 # plus optional JSON output for downstream tooling (CI, dashboards).
 #
 # Usage:
@@ -15,7 +15,7 @@
 #   --calls N       Hypothetical calls/day for projection (default: 10000)
 #
 # Environment variables:
-#   API_BASE_URL    — Base URL of the QuorumProof API (default: http://localhost:3001)
+#   API_BASE_URL    — Base URL of the Trustora API (default: http://localhost:3001)
 #   XLM_USD_PRICE   — XLM/USD price for cost conversion (default: fetched from API)
 
 set -euo pipefail
@@ -62,7 +62,7 @@ OPTS=$(curl -sf "${API_BASE_URL}/api/costs/optimizations?top=${TOP}" \
 # ── Print human-readable summary ──────────────────────────────────────────────
 echo ""
 hr
-echo "  QuorumProof Cost Report  —  $(date -u '+%Y-%m-%d %H:%M UTC')"
+echo "  Trustora Cost Report  —  $(date -u '+%Y-%m-%d %H:%M UTC')"
 hr
 echo ""
 

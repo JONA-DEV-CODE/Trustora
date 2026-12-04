@@ -5,7 +5,7 @@ import VerifierUI from '../VerifierUI';
 
 vi.mock('../../components/Navbar', () => ({ Navbar: () => <div>Navbar</div> }));
 
-vi.mock('../../lib/contracts/quorumProof', () => ({
+vi.mock('../../lib/contracts/trustora', () => ({
   getCredential: vi.fn(),
   getCredentialsBySubject: vi.fn(),
   getAttestors: vi.fn(),
@@ -63,7 +63,7 @@ describe('VerifierUI', () => {
   });
 
   it('fetches and displays credential details on valid ID', async () => {
-    const { getCredential, getAttestors, isExpired, isAttested } = await import('../../lib/contracts/quorumProof');
+    const { getCredential, getAttestors, isExpired, isAttested } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredential).mockResolvedValue(mockCredential);
     vi.mocked(getAttestors).mockResolvedValue(['GATTESTOR1234567890ABCDEFGHIJKLMNOPQRSTUVWXYZ12345678901234']);
     vi.mocked(isExpired).mockResolvedValue(false);
@@ -83,7 +83,7 @@ describe('VerifierUI', () => {
   });
 
   it('shows revoked status for revoked credential', async () => {
-    const { getCredential, getAttestors, isExpired, isAttested } = await import('../../lib/contracts/quorumProof');
+    const { getCredential, getAttestors, isExpired, isAttested } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredential).mockResolvedValue({ ...mockCredential, revoked: true });
     vi.mocked(getAttestors).mockResolvedValue([]);
     vi.mocked(isExpired).mockResolvedValue(false);
@@ -114,7 +114,7 @@ describe('VerifierUI', () => {
   });
 
   it('shows credential list when address has credentials', async () => {
-    const { getCredentialsBySubject } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([BigInt(1), BigInt(2)]);
 
     renderVerifierUI();
@@ -133,7 +133,7 @@ describe('VerifierUI', () => {
   });
 
   it('shows empty state when address has no credentials', async () => {
-    const { getCredentialsBySubject } = await import('../../lib/contracts/quorumProof');
+    const { getCredentialsBySubject } = await import('../../lib/contracts/trustora');
     vi.mocked(getCredentialsBySubject).mockResolvedValue([]);
 
     renderVerifierUI();

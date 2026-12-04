@@ -1,7 +1,7 @@
 {
-  "name": "@quorumproof/tts-service",
+  "name": "@trustora/tts-service",
   "version": "1.0.0",
-  "description": "Provider-agnostic TTS client with exponential-backoff-plus-jitter retry logic for QuorumProof accessibility features",
+  "description": "Provider-agnostic TTS client with exponential-backoff-plus-jitter retry logic for Trustora accessibility features",
   "type": "module",
   "main": "dist/TTSService.js",
   "types": "dist/TTSService.d.ts",

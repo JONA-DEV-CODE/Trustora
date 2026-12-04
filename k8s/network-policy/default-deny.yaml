@@ -1,6 +1,6 @@
 # k8s/network-policy/default-deny.yaml — Issue #1655: Network Policy for Pod Security.
 #
-# Default deny-all NetworkPolicy for the quorumproof namespace.
+# Default deny-all NetworkPolicy for the trustora namespace.
 # This ensures that no pod can receive ingress or send egress traffic unless
 # explicitly allowed by a more specific NetworkPolicy. This baseline prevents
 # lateral movement: a compromised pod cannot reach other pods or arbitrary
@@ -16,9 +16,9 @@ apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-all
-  namespace: quorumproof
+  namespace: trustora
   labels:
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
     app.kubernetes.io/managed-by: network-policy
 spec:
   # Empty podSelector selects ALL pods in the namespace

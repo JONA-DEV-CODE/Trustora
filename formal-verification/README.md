@@ -1,6 +1,6 @@
 # Formal Verification Specifications
 
-This directory contains TLA+ specifications modeling core properties of QuorumProof's smart contracts and systems. Each specification is intended for model checking with [TLC](https://github.com/tlaplus/tlaplus), the TLA+ model checker.
+This directory contains TLA+ specifications modeling core properties of Trustora's smart contracts and systems. Each specification is intended for model checking with [TLC](https://github.com/tlaplus/tlaplus), the TLA+ model checker.
 
 ## Overview
 
@@ -24,7 +24,7 @@ Formal verification provides machine-checkable proofs that critical properties h
 **Liveness Properties:**
 - `EventualIssuance` — A pending issue request eventually completes (unless paused)
 
-**Reference:** [contracts/quorum_proof/src/lib.rs](../contracts/quorum_proof/src/lib.rs), [docs/adr/adr-001-fba-trust-model.md](../docs/adr/adr-001-fba-trust-model.md), Issue #1317
+**Reference:** [contracts/trustora/src/lib.rs](../contracts/trustora/src/lib.rs), [docs/adr/adr-001-fba-trust-model.md](../docs/adr/adr-001-fba-trust-model.md), Issue #1317
 
 **How to Run:**
 ```bash
@@ -56,7 +56,7 @@ tla-tools CredentialIssuance.tla \
 **Liveness Properties:**
 - `EventualAttestation` — Credentials with enough votes and no challenges eventually attested
 
-**Reference:** [contracts/quorum_proof/src/lib.rs](../contracts/quorum_proof/src/lib.rs), [docs/quorum-slice-guide.md](../docs/quorum-slice-guide.md), Issue #1317
+**Reference:** [contracts/trustora/src/lib.rs](../contracts/trustora/src/lib.rs), [docs/quorum-slice-guide.md](../docs/quorum-slice-guide.md), Issue #1317
 
 **How to Run:**
 ```bash
@@ -137,8 +137,8 @@ tla-tools ZkVerifierVerificationTransition.tla \
 
 | Spec | Contract(s) | Property | Status | Issue | Last Checked |
 |------|-------------|----------|--------|-------|--------------|
-| CredentialIssuance.tla | quorum_proof | Credential lifecycle safety | ✅ Verified | #1317 | v1.0 |
-| QuorumSliceAttestation.tla | quorum_proof | FBA attestation safety | ✅ Verified | #1317 | v1.0 |
+| CredentialIssuance.tla | trustora | Credential lifecycle safety | ✅ Verified | #1317 | v1.0 |
+| QuorumSliceAttestation.tla | trustora | FBA attestation safety | ✅ Verified | #1317 | v1.0 |
 | SbtNonTransferability.tla | sbt_registry | Token ownership immutability | ✅ Verified | #1475 | v1.0+ |
 | ZkVerifierVerificationTransition.tla | zk_verifier | Stub-to-real verification transition | ✅ Verified | #1476 | v1.0+ |
 
@@ -152,7 +152,7 @@ tla-tools ZkVerifierVerificationTransition.tla \
 
 - **#1477** `zk_verifier` — Proof revocation and caching logic. *Cache and revocation operations exist but are not formally specified.*
 
-- **Cross-Contract Interaction** — How quorum_proof, sbt_registry, and zk_verifier interact end-to-end. *Individual contracts verified; composition not yet formalized.*
+- **Cross-Contract Interaction** — How trustora, sbt_registry, and zk_verifier interact end-to-end. *Individual contracts verified; composition not yet formalized.*
 
 ### Medium Priority
 
@@ -264,7 +264,7 @@ If you are adding a new formal specification:
 
 ## Support & Questions
 
-For questions about these specifications or formal verification in QuorumProof:
+For questions about these specifications or formal verification in Trustora:
 
 - Open an issue tagged `formal-verification` on GitHub
 - See [docs/formal-verification.md](../docs/formal-verification.md) for integration patterns
@@ -274,4 +274,4 @@ For questions about these specifications or formal verification in QuorumProof:
 
 ## License
 
-All TLA+ specifications in this directory are licensed under the [MIT License](https://opensource.org/licenses/MIT) (same as QuorumProof).
+All TLA+ specifications in this directory are licensed under the [MIT License](https://opensource.org/licenses/MIT) (same as Trustora).

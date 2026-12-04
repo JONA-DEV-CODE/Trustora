@@ -11,16 +11,16 @@ services:
       - "3001:3001"
     environment:
       NODE_ENV: production
-      LOG_FILE: /var/log/quorumproof/api.log
+      LOG_FILE: /var/log/trustora/api.log
       LOG_LEVEL: ${LOG_LEVEL:-info}
       # Optional: forward other env vars used by the app
       STELLAR_RPC_URL: ${STELLAR_RPC_URL:-https://soroban-testnet.stellar.org}
-      CONTRACT_QUORUM_PROOF: ${CONTRACT_QUORUM_PROOF:-}
+      CONTRACT_TRUSTORA: ${CONTRACT_TRUSTORA:-}
       DRAIN_TIMEOUT_MS: ${DRAIN_TIMEOUT_MS:-30000}
     volumes:
       # Bind-mount the host log directory so promtail can read the log file.
       # The container creates the directory if it does not exist at startup.
-      - quorumproof-logs:/var/log/quorumproof
+      - trustora-logs:/var/log/trustora
     depends_on:
       - loki
     restart: unless-stopped
@@ -31,7 +31,7 @@ services:
       retries: 3
       start_period: 15s
 
-  quorumproof-exporter:
+  trustora-exporter:
     build:
       context: ./exporter
       dockerfile: Dockerfile
@@ -39,7 +39,7 @@ services:
       - "9101:9101"
     environment:
       STELLAR_RPC_URL: ${STELLAR_RPC_URL:-https://soroban-testnet.stellar.org}
-      CONTRACT_QUORUM_PROOF: ${CONTRACT_QUORUM_PROOF}
+      CONTRACT_TRUSTORA: ${CONTRACT_TRUSTORA}
       SCRAPE_INTERVAL_SECONDS: ${SCRAPE_INTERVAL_SECONDS:-15}
       EXPORTER_PORT: 9101
     depends_on:
@@ -116,25 +116,25 @@ services:
   # enforces the local retention window. See docs/log-retention-policy.md.
   log-archiver:
     image: amazon/aws-cli:2.17.0
-    entrypoint: ["/bin/bash", "/opt/quorumproof/log_archive.sh"]
+    entrypoint: ["/bin/bash", "/opt/trustora/log_archive.sh"]
     command: ["--loop", "3600"]
     environment:
-      LOG_DIR: /var/log/quorumproof
+      LOG_DIR: /var/log/trustora
       LOG_ROTATE_MAX_MB: ${LOG_ROTATE_MAX_MB:-100}
       LOG_LOCAL_RETENTION_DAYS: ${LOG_LOCAL_RETENTION_DAYS:-7}
       LOG_ARCHIVE_BUCKET: ${LOG_ARCHIVE_BUCKET:-}
       LOG_ARCHIVE_PREFIX: ${LOG_ARCHIVE_PREFIX:-logs}
       LOG_ARCHIVE_STORAGE_CLASS: ${LOG_ARCHIVE_STORAGE_CLASS:-GLACIER_IR}
-      LOG_ARCHIVE_DIR: /var/lib/quorumproof/log-archive
+      LOG_ARCHIVE_DIR: /var/lib/trustora/log-archive
       LOG_ARCHIVE_RETENTION_DAYS: ${LOG_ARCHIVE_RETENTION_DAYS:-2555}
       HOST_ID: ${HOST_ID:-compose}
       AWS_REGION: ${AWS_REGION:-us-east-1}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
     volumes:
-      - ../scripts/log_archive.sh:/opt/quorumproof/log_archive.sh:ro
-      - quorumproof-logs:/var/log/quorumproof
-      - quorumproof-log-archive:/var/lib/quorumproof/log-archive
+      - ../scripts/log_archive.sh:/opt/trustora/log_archive.sh:ro
+      - trustora-logs:/var/log/trustora
+      - trustora-log-archive:/var/lib/trustora/log-archive
     depends_on:
       - api-server
     restart: unless-stopped
@@ -153,7 +153,7 @@ services:
     volumes:
       - ./loki/promtail.yml:/etc/promtail/promtail.yml:ro
       # Mount the shared log volume so promtail can tail api.log
-      - quorumproof-logs:/var/log/quorumproof:ro
+      - trustora-logs:/var/log/trustora:ro
     command: -config.file=/etc/promtail/promtail.yml
     depends_on:
       - loki
@@ -164,6 +164,6 @@ volumes:
   # Named volume shared between api-server (writer) and promtail (reader).
   # Using a named volume rather than a host bind-mount avoids permission
   # differences between Docker Desktop (macOS/Windows) and Linux hosts.
-  quorumproof-logs:
+  trustora-logs:
   # #1653 — local cold-storage fallback when LOG_ARCHIVE_BUCKET is unset.
-  quorumproof-log-archive:
+  trustora-log-archive:

@@ -1,4 +1,4 @@
-import type { Credential } from './contracts/quorumProof';
+import type { Credential } from './contracts/trustora';
 
 export interface ImportResult {
   credentials: Credential[];

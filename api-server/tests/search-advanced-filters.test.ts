@@ -47,6 +47,22 @@ describe('Advanced Filtering with Operators', () => {
     mockSimulateCall = testSetup.mockSimulateCall;
   });
 
+  it('applies comma-separated filters before pagination', async () => {
+    mockSimulateCall
+      .mockResolvedValueOnce(3n)
+      .mockResolvedValueOnce(cred(1, { revoked: true }))
+      .mockResolvedValueOnce(cred(2, { issuer_type: 'government' }))
+      .mockResolvedValueOnce(cred(3));
+
+    const res = await request(app)
+      .get('/api/credentials/search')
+      .query({ filter: 'status=active,issuer_type=bank', limit: 1 });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.map((record: { id: string }) => record.id)).toEqual(['3']);
+    expect(res.body.pagination.total).toBe(1);
+  });
+
   describe('range queries', () => {
     it('filters by attestation count range using gte/lte', async () => {
       mockSimulateCall

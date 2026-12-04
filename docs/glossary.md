@@ -1,7 +1,7 @@
 # Glossary
 
 Definitions of the project-specific and domain terms used throughout the
-QuorumProof documentation (issue #1640). Terms are alphabetical; each entry
+Trustora documentation (issue #1640). Terms are alphabetical; each entry
 links to the doc that covers it in depth.
 
 When you introduce a new term in a doc, add it here and link the first use in
@@ -31,7 +31,7 @@ paths behave as v1. See [Migration guides](./migration-guides.md#api-v1--v2).
 A signed statement by an [attestor](#attestor) that a
 [credential](#credential) is genuine. A credential becomes *attested* once
 the attestations collected meet its [quorum slice](#quorum-slice)'s
-[threshold](#threshold). See [sbt-lifecycle.md](./sbt-lifecycle.md#stage-2--quorum-co-signing-quorum_proof).
+[threshold](#threshold). See [sbt-lifecycle.md](./sbt-lifecycle.md#stage-2--quorum-co-signing-trustora).
 
 ### Attestor
 A trusted institution — university, licensing body, employer — that is a
@@ -72,7 +72,7 @@ A specific statement a holder proves about a credential — for example
 itself. See [claim-types.md](./claim-types.md).
 
 ### Credential
-An on-chain record in the `quorum_proof` contract binding an
+An on-chain record in the `trustora` contract binding an
 [issuer](#issuer), a [subject](#subject), a
 [credential type](#credential-type) and a [metadata hash](#metadata-hash).
 Identified by a numeric `credential_id`.
@@ -113,7 +113,7 @@ verifies, even if it was never revoked. See
 
 ### FBA (Federated Byzantine Agreement)
 The consensus model underlying Stellar, in which each participant chooses
-whom it trusts rather than relying on a global membership list. QuorumProof
+whom it trusts rather than relying on a global membership list. Trustora
 applies it to credential trust: each holder picks their own
 [quorum slice](#quorum-slice). See
 [ADR-001](./adr/adr-001-fba-trust-model.md).
@@ -232,7 +232,7 @@ transaction. The API server serves reads this way. See
 [ADR-015](./adr/adr-015-read-only-api-server-via-simulation.md).
 
 ### Soroban
-Stellar's smart-contract platform. All three QuorumProof contracts are
+Stellar's smart-contract platform. All three Trustora contracts are
 Soroban contracts written in Rust. See [ADR-004](./adr/adr-004-soroban-platform.md).
 
 ### State version

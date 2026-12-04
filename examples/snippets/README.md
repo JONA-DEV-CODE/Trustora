@@ -1,6 +1,6 @@
-# QuorumProof Snippet Examples
+# Trustora Snippet Examples
 
-This directory demonstrates how the snippets from `.vscode/quorumproof.code-snippets` / `snippets/` are composed together to build production-grade QuorumProof contracts, client integrations, and unit tests.
+This directory demonstrates how the snippets from `.vscode/trustora.code-snippets` / `snippets/` are composed together to build production-grade Trustora contracts, client integrations, and unit tests.
 
 ## Included Examples
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # scripts/cost_attribution.sh — Issue #1657: Cost attribution by team/service/label.
 #
-# Reads the cost report from the QuorumProof API and maps operations to owning
+# Reads the cost report from the Trustora API and maps operations to owning
 # teams using a configurable attribution table. Produces a per-team cost
 # breakdown useful for charge-back, budget tracking, and prioritizing
 # optimization work.
@@ -26,7 +26,7 @@
 #   }
 #
 # Environment variables:
-#   API_BASE_URL    — Base URL of the QuorumProof API (default: http://localhost:3001)
+#   API_BASE_URL    — Base URL of the Trustora API (default: http://localhost:3001)
 
 set -euo pipefail
 
@@ -153,7 +153,7 @@ ATTRIBUTION=$(jq -n \
 # ── Print report ──────────────────────────────────────────────────────────────
 echo ""
 hr
-echo "  QuorumProof Cost Attribution  —  $(date -u '+%Y-%m-%d %H:%M UTC')"
+echo "  Trustora Cost Attribution  —  $(date -u '+%Y-%m-%d %H:%M UTC')"
 hr
 echo ""
 printf "  %-18s %8s %14s %8s %10s\n" \

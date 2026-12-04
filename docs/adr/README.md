@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-This directory contains Architecture Decision Records for QuorumProof. Each ADR documents a significant design decision: the context that prompted it, the alternatives considered, and the rationale for the chosen approach.
+This directory contains Architecture Decision Records for Trustora. Each ADR documents a significant design decision: the context that prompted it, the alternatives considered, and the rationale for the chosen approach.
 
 ## What is an ADR?
 

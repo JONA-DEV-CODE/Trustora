@@ -3,7 +3,7 @@
 use arbitrary::Arbitrary;
 use libfuzzer_sys::fuzz_target;
 use soroban_sdk::{testutils::Address as _, Address, Bytes, Env};
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+use trustora::{TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 
 /// Fuzz input covering mint and burn paths.
@@ -17,9 +17,9 @@ fuzz_target!(|input: FuzzInput| {
     let env = Env::default();
     env.mock_all_auths();
 
-    // Set up quorum_proof dependency
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp_client = QuorumProofContractClient::new(&env, &qp_id);
+    // Set up trustora dependency
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp_client = TrustoraContractClient::new(&env, &qp_id);
     let admin = Address::generate(&env);
     qp_client.initialize(&admin);
 

@@ -1,6 +1,6 @@
-# QuorumProof API Client Guide
+# Trustora API Client Guide
 
-This guide covers everything you need to integrate with the QuorumProof smart contracts on Stellar Soroban: authentication, error handling, retry logic, and complete code examples in TypeScript, Python, and Rust.
+This guide covers everything you need to integrate with the Trustora smart contracts on Stellar Soroban: authentication, error handling, retry logic, and complete code examples in TypeScript, Python, and Rust.
 
 ---
 
@@ -27,11 +27,11 @@ This guide covers everything you need to integrate with the QuorumProof smart co
 
 ## Overview
 
-QuorumProof exposes three Soroban smart contracts:
+Trustora exposes three Soroban smart contracts:
 
 | Contract | Purpose |
 |----------|---------|
-| `quorum_proof` | Credential issuance, quorum slices, attestation |
+| `trustora` | Credential issuance, quorum slices, attestation |
 | `sbt_registry` | Soulbound Token minting and ownership |
 | `zk_verifier` | Zero-knowledge claim verification (stub in v1.0) |
 
@@ -54,7 +54,7 @@ Mainnet RPC: https://soroban-mainnet.stellar.org
 
 ## Authentication
 
-QuorumProof contracts use Soroban's native auth model. Every mutating call must be authorized by the relevant account (issuer, attestor, or holder). There are no API keys or JWTs — authentication is purely on-chain via transaction signatures.
+Trustora contracts use Soroban's native auth model. Every mutating call must be authorized by the relevant account (issuer, attestor, or holder). There are no API keys or JWTs — authentication is purely on-chain via transaction signatures.
 
 ### Roles
 
@@ -73,7 +73,7 @@ QuorumProof contracts use Soroban's native auth model. Every mutating call must 
 Store contract addresses in environment variables. Never hard-code them.
 
 ```env
-CONTRACT_QUORUM_PROOF=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
+CONTRACT_TRUSTORA=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 CONTRACT_SBT_REGISTRY=CBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBSC4
 CONTRACT_ZK_VERIFIER=CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCSC4
 ```
@@ -130,7 +130,7 @@ import {
 
 const RPC_URL = 'https://soroban-testnet.stellar.org';
 const NETWORK_PASSPHRASE = Networks.TESTNET;
-const CONTRACT_QUORUM_PROOF = process.env.CONTRACT_QUORUM_PROOF!;
+const CONTRACT_TRUSTORA = process.env.CONTRACT_TRUSTORA!;
 
 const server = new StellarRpc.Server(RPC_URL, { allowHttp: false });
 
@@ -141,7 +141,7 @@ async function issueCredential(
   metadataHash: string, // IPFS CID or SHA-256 hex
 ): Promise<bigint> {
   const issuerAccount = await server.getAccount(issuerKeypair.publicKey());
-  const contract = new Contract(CONTRACT_QUORUM_PROOF);
+  const contract = new Contract(CONTRACT_TRUSTORA);
 
   const tx = new TransactionBuilder(issuerAccount, {
     fee: BASE_FEE,
@@ -205,7 +205,7 @@ from stellar_sdk.soroban_rpc import SendTransactionStatus
 
 RPC_URL = "https://soroban-testnet.stellar.org"
 NETWORK_PASSPHRASE = Network.TESTNET_NETWORK_PASSPHRASE
-CONTRACT_QUORUM_PROOF = "CAAAA..."  # from env
+CONTRACT_TRUSTORA = "CAAAA..."  # from env
 
 server = Server(RPC_URL)
 
@@ -224,7 +224,7 @@ def issue_credential(
             base_fee=100,
         )
         .append_invoke_contract_function_op(
-            contract_id=CONTRACT_QUORUM_PROOF,
+            contract_id=CONTRACT_TRUSTORA,
             function_name="issue_credential",
             parameters=[
                 scval.to_address(issuer_keypair.public_key),
@@ -282,7 +282,7 @@ async fn issue_credential(
     metadata_hash: &[u8],
 ) -> anyhow::Result<u64> {
     let issuer_account = rpc.get_account(&issuer.public_key()).await?;
-    let contract = Contract::new(std::env::var("CONTRACT_QUORUM_PROOF")?);
+    let contract = Contract::new(std::env::var("CONTRACT_TRUSTORA")?);
 
     let tx = TransactionBuilder::new(&issuer_account, Networks::TESTNET, BASE_FEE)
         .add_operation(contract.call(
@@ -325,7 +325,7 @@ async function createSlice(
   threshold: number,         // minimum weight sum required
 ): Promise<bigint> {
   const account = await server.getAccount(creatorKeypair.publicKey());
-  const contract = new Contract(CONTRACT_QUORUM_PROOF);
+  const contract = new Contract(CONTRACT_TRUSTORA);
 
   const attestorVals = attestors.map(a => new Address(a).toScVal());
   const weightVals = weights.map(w => nativeToScVal(w, { type: 'u32' }));
@@ -372,7 +372,7 @@ def create_slice(
     tx = (
         TransactionBuilder(account, NETWORK_PASSPHRASE, base_fee=100)
         .append_invoke_contract_function_op(
-            contract_id=CONTRACT_QUORUM_PROOF,
+            contract_id=CONTRACT_TRUSTORA,
             function_name="create_slice",
             parameters=[
                 scval.to_address(creator_keypair.public_key),
@@ -408,7 +408,7 @@ async function attest(
   value: boolean = true,
 ): Promise<void> {
   const account = await server.getAccount(attestorKeypair.publicKey());
-  const contract = new Contract(CONTRACT_QUORUM_PROOF);
+  const contract = new Contract(CONTRACT_TRUSTORA);
 
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
@@ -447,7 +447,7 @@ Check whether a credential has been attested by a quorum slice. This is a read-o
 
 ```typescript
 async function isAttested(credentialId: bigint, sliceId: bigint): Promise<boolean> {
-  const contract = new Contract(CONTRACT_QUORUM_PROOF);
+  const contract = new Contract(CONTRACT_TRUSTORA);
   const dummyKeypair = Keypair.random();
   const dummyAccount = new Account(dummyKeypair.publicKey(), '0');
 
@@ -481,7 +481,7 @@ def is_attested(credential_id: int, slice_id: int) -> bool:
     tx = (
         TransactionBuilder(account, NETWORK_PASSPHRASE, base_fee=100)
         .append_invoke_contract_function_op(
-            contract_id=CONTRACT_QUORUM_PROOF,
+            contract_id=CONTRACT_TRUSTORA,
             function_name="is_attested",
             parameters=[
                 scval.to_uint64(credential_id),
@@ -512,7 +512,7 @@ async function revokeCredential(
   credentialId: bigint,
 ): Promise<void> {
   const account = await server.getAccount(issuerKeypair.publicKey());
-  const contract = new Contract(CONTRACT_QUORUM_PROOF);
+  const contract = new Contract(CONTRACT_TRUSTORA);
 
   const tx = new TransactionBuilder(account, {
     fee: BASE_FEE,
@@ -546,14 +546,14 @@ These calls simulate a transaction without submitting it. No keypair or XLM requ
 
 | Method | Contract | Description |
 |--------|----------|-------------|
-| `get_credential(id)` | quorum_proof | Fetch credential struct |
-| `credential_exists(id)` | quorum_proof | Check if credential exists |
-| `get_credentials_by_subject(address)` | quorum_proof | All credential IDs for a subject |
-| `is_attested(cred_id, slice_id)` | quorum_proof | Attestation status |
-| `get_attestors(cred_id)` | quorum_proof | List of attestors |
-| `is_expired(cred_id)` | quorum_proof | Expiry check |
-| `get_slice(slice_id)` | quorum_proof | Fetch quorum slice struct |
-| `get_credential_count()` | quorum_proof | Total credentials issued |
+| `get_credential(id)` | trustora | Fetch credential struct |
+| `credential_exists(id)` | trustora | Check if credential exists |
+| `get_credentials_by_subject(address)` | trustora | All credential IDs for a subject |
+| `is_attested(cred_id, slice_id)` | trustora | Attestation status |
+| `get_attestors(cred_id)` | trustora | List of attestors |
+| `is_expired(cred_id)` | trustora | Expiry check |
+| `get_slice(slice_id)` | trustora | Fetch quorum slice struct |
+| `get_credential_count()` | trustora | Total credentials issued |
 | `owner_of(token_id)` | sbt_registry | SBT owner address |
 | `get_tokens_by_owner(address)` | sbt_registry | All SBT token IDs for an address |
 | `sbt_count()` | sbt_registry | Total SBTs minted |
@@ -590,7 +590,7 @@ async function verifyClaim(
     .addOperation(contract.call(
       'verify_claim',
       new Address(adminKeypair.publicKey()).toScVal(),
-      new Address(CONTRACT_QUORUM_PROOF).toScVal(),
+      new Address(CONTRACT_TRUSTORA).toScVal(),
       nativeToScVal(credentialId, { type: 'u64' }),
       xdr.ScVal.scvVec([xdr.ScVal.scvSymbol(claimType)]),
       xdr.ScVal.scvBytes(Buffer.from(proofBytes)),
@@ -760,9 +760,9 @@ if (response.headers.get('Deprecation')) {
   const sunset = response.headers.get('Sunset');
   const info   = response.headers.get('X-API-Deprecation-Info');
   const link   = response.headers.get('Link');
-  console.warn(`[QuorumProof] API deprecation notice: ${info}`);
-  console.warn(`[QuorumProof] Sunset date: ${sunset}`);
-  console.warn(`[QuorumProof] Migration guide: ${link}`);
+  console.warn(`[Trustora] API deprecation notice: ${info}`);
+  console.warn(`[Trustora] Sunset date: ${sunset}`);
+  console.warn(`[Trustora] Migration guide: ${link}`);
 }
 ```
 
@@ -781,7 +781,7 @@ After **2027-03-01**, all v1 requests return `410 Gone`:
 Breaking changes and version lifecycle events will be announced through the
 following channels — watch all three to ensure you receive advance notice:
 
-- **GitHub releases** — tagged releases on [cryptonautt/QuorumProof](https://github.com/cryptonautt/QuorumProof) include a changelog entry for every lifecycle stage change. Subscribe to repository notifications or watch releases.
+- **GitHub releases** — tagged releases on [cryptonautt/Trustora](https://github.com/cryptonautt/QuorumProof) include a changelog entry for every lifecycle stage change. Subscribe to repository notifications or watch releases.
 - **GitHub issues** — lifecycle milestones (maintenance, deprecation, sunset) are tracked as pinned issues labelled `api-versioning`. The issue for v1 sunset is the canonical discussion thread.
 - **Response headers** — the `Deprecation`, `Sunset`, and `X-API-Deprecation-Info` headers described above are emitted on every response once a version enters maintenance or deprecated state. Integrating header-based detection in your HTTP client is the most reliable in-band signal.
 

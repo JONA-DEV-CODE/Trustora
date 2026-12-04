@@ -7,7 +7,7 @@ import {
   getAttestors,
   isExpired,
   isAttested,
-} from '../lib/contracts/quorumProof';
+} from '../lib/contracts/trustora';
 import { verifyClaim } from '../lib/contracts/zkVerifier';
 import type { ClaimType } from '../lib/contracts/zkVerifier';
 import { decodeMetadataHash, CONTRACT_ID, RPC_URL, NETWORK, validateShareToken, hexToUint8Array } from '../stellar';
@@ -313,7 +313,7 @@ export default function Verify() {
         <div className="container">
           Powered by <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Soroban</a>
           {' · '}
-          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">QuorumProof</a>
+          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">Trustora</a>
         </div>
       </footer>
     </>

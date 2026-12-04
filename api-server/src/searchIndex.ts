@@ -338,6 +338,10 @@ function parseDate(dateStr: string | undefined): Date | null {
 // ---------------------------------------------------------------------------
 
 function getFieldValue(record: CredentialRecord, path: string): unknown {
+  if (path === 'status') return statusOf(record);
+  if (path === 'type') return record.credential_type;
+  if (path === 'jurisdiction') return jurisdictionOf(record);
+
   const parts = path.split('.');
   let cur: unknown = record;
   for (const part of parts) {

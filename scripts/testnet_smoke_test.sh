@@ -23,31 +23,31 @@ require_cmd jq
 
 [ -f "$MANIFEST_PATH" ] || fail "Manifest not found: $MANIFEST_PATH"
 
-CONTRACT_QUORUM_PROOF=$(jq -r '.contracts.quorum_proof' "$MANIFEST_PATH")
+CONTRACT_TRUSTORA=$(jq -r '.contracts.trustora' "$MANIFEST_PATH")
 CONTRACT_SBT_REGISTRY=$(jq -r '.contracts.sbt_registry' "$MANIFEST_PATH")
 CONTRACT_ZK_VERIFIER=$(jq -r '.contracts.zk_verifier' "$MANIFEST_PATH")
 
-[ -n "$CONTRACT_QUORUM_PROOF" ] && [ "$CONTRACT_QUORUM_PROOF" != "null" ] || fail "quorum_proof contract ID missing from manifest"
+[ -n "$CONTRACT_TRUSTORA" ] && [ "$CONTRACT_TRUSTORA" != "null" ] || fail "trustora contract ID missing from manifest"
 
 stellar keys generate smoketest --network "$NETWORK" 2>/dev/null || true
 
 echo "=== Testnet smoke tests ($NETWORK) ==="
 
-log "[1/4] quorum_proof: contract reachable (get_version)..."
+log "[1/4] trustora: contract reachable (get_version)..."
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source smoketest \
   --network "$NETWORK" \
   -- get_version \
-  || fail "quorum_proof get_version did not respond"
+  || fail "trustora get_version did not respond"
 
-log "[2/4] quorum_proof: get_state_metrics readable..."
+log "[2/4] trustora: get_state_metrics readable..."
 stellar contract invoke \
-  --id "$CONTRACT_QUORUM_PROOF" \
+  --id "$CONTRACT_TRUSTORA" \
   --source smoketest \
   --network "$NETWORK" \
   -- get_state_metrics \
-  || fail "quorum_proof get_state_metrics did not respond"
+  || fail "trustora get_state_metrics did not respond"
 
 if [ -n "$CONTRACT_SBT_REGISTRY" ] && [ "$CONTRACT_SBT_REGISTRY" != "null" ]; then
   log "[3/4] sbt_registry: contract reachable..."

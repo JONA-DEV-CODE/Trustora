@@ -1,3 +1,3 @@
-"""QuorumProof Prometheus exporter package."""
+"""Trustora Prometheus exporter package."""
 
 __version__ = "1.0.0"

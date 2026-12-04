@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run cargo-mutants against the three QuorumProof contract crates and record
+# Run cargo-mutants against the three Trustora contract crates and record
 # the mutation score in the append-only JSONL history at mutants/history/.
 #
 # Usage: ./scripts/mutation_test.sh [--in-place] [extra cargo-mutants flags]
@@ -26,10 +26,10 @@ if ! command -v cargo-mutants &>/dev/null; then
     exit 2
 fi
 
-echo "==> Running mutation tests on quorum_proof, sbt_registry, zk_verifier..."
+echo "==> Running mutation tests on trustora, sbt_registry, zk_verifier..."
 
 cargo mutants \
-    --package quorum_proof \
+    --package trustora \
     --package sbt_registry \
     --package zk_verifier \
     "$@"

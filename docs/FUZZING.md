@@ -1,10 +1,10 @@
 # Security-Focused Fuzzing Guide
 
-This document describes the fuzzing infrastructure for QuorumProof, focusing on security-critical functions in Soroban contracts.
+This document describes the fuzzing infrastructure for Trustora, focusing on security-critical functions in Soroban contracts.
 
 ## Overview
 
-Fuzzing is an automated testing technique that feeds random, malformed, or edge-case inputs to programs to discover crashes, memory safety issues, and logic bugs. The QuorumProof project uses **libFuzzer** to test cryptographic operations and contract logic.
+Fuzzing is an automated testing technique that feeds random, malformed, or edge-case inputs to programs to discover crashes, memory safety issues, and logic bugs. The Trustora project uses **libFuzzer** to test cryptographic operations and contract logic.
 
 ## Why Fuzzing Matters
 

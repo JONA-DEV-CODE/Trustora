@@ -1,6 +1,6 @@
-# QuorumProof SDK Methods Reference
+# Trustora SDK Methods Reference
 
-Complete reference for all QuorumProof smart contract methods with detailed signatures, parameters, return values, and error handling.
+Complete reference for all Trustora smart contract methods with detailed signatures, parameters, return values, and error handling.
 
 ---
 
@@ -635,7 +635,7 @@ pub fn verify_claim(
 
 **Parameters**
 - `admin` (Address): Admin account (must be the transaction signer)
-- `contract` (Address): The quorum_proof contract address
+- `contract` (Address): The trustora contract address
 - `credential_id` (u64): The credential being verified
 - `claim_type` (Vec<Symbol>): Claim category (e.g., `["HasDegree"]`)
 - `proof` (Bytes): ZK proof bytes (256 bytes for Groth16)
@@ -656,7 +656,7 @@ pub fn verify_claim(
 ```typescript
 const valid = await verifyClaim(
   adminKeypair,
-  CONTRACT_QUORUM_PROOF,
+  CONTRACT_TRUSTORA,
   credentialId,
   ['HasDegree'],
   proofBytes, // 256 bytes

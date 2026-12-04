@@ -1,6 +1,6 @@
 # SDK Type Definitions
 
-The QuorumProof API server publishes its request and response types as
+The Trustora API server publishes its request and response types as
 TypeScript declarations, so client code gets autocomplete and compile-time
 checks against the real API shapes (Issue #1680).
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
-import { createSlice } from '../lib/contracts/quorumProof';
+import { createSlice } from '../lib/contracts/trustora';
 import { SliceRecommendationPanel } from './SliceRecommendationPanel';
 import type { RecommendationContext, SliceRecommendation } from '../lib/sliceRecommendation';
 import { useToast } from '../context/ToastContextValue';
@@ -13,8 +13,10 @@ import {
   thresholdPercent,
   consensusSummary,
 } from '../lib/sliceBuilderUtils';
-import type { AttestorEntry } from '../lib/sliceBuilderUtils';
+import type { AttestorEntry, SliceDraft } from '../lib/sliceBuilderUtils';
+import { SliceImportExport } from './SliceImportExport';
 import { SliceSimulator } from './SliceSimulator';
+import { SliceTemplateLibrary } from './SliceTemplateLibrary';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
@@ -230,6 +232,7 @@ export function QuorumSliceBuilder({ creatorAddress, initialAttestors, initialTh
   const [success, setSuccess] = useState<{ sliceId: bigint } | null>(null);
   const [copied, setCopied] = useState(false);
   const [showSim, setShowSim] = useState(false);
+  const [showTemplates, setShowTemplates] = useState(false);
 
   // ── Recommendation context ─────────────────────────────────────────────────
   const [credentialType, setCredentialType] = useState<number | undefined>(undefined);
@@ -321,6 +324,20 @@ export function QuorumSliceBuilder({ creatorAddress, initialAttestors, initialTh
     setAttestors([]); setThreshold(1); setAddrError('');
     setThresholdError(''); setSubmitError(''); setSuccess(null);
     clearDraft();
+  }
+
+  function handleImport(draft: SliceDraft) {
+    setAttestors(draft.attestors);
+    setThreshold(draft.threshold);
+    setAddrError('');
+    setSubmitError('');
+  }
+
+  function handleApplyTemplate(entries: Omit<AttestorEntry, 'id'>[], templateThreshold: number) {
+    handleImport({
+      attestors: entries.map((entry) => ({ ...entry, id: crypto.randomUUID() })),
+      threshold: templateThreshold,
+    });
   }
 
   function handleAcceptRecommendation(rec: SliceRecommendation) {

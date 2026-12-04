@@ -2,7 +2,7 @@
 
 Issue #1658 — Automated Scaling
 
-This document covers the autoscaling policy for `quorumproof-api-server`,
+This document covers the autoscaling policy for `trustora-api-server`,
 the metrics that drive it, how to tune thresholds, and how to validate the
 system under load.
 
@@ -23,7 +23,7 @@ system under load.
 
 ## Overview
 
-QuorumProof's API server handles two primary workload shapes:
+Trustora's API server handles two primary workload shapes:
 
 - **Verification bursts** — a relying party integration issues thousands of
   `POST /api/credentials/verify-batch` calls in a short window. CPU and
@@ -41,13 +41,13 @@ rate in near-real-time and keeps p95 API latency below the 500 ms SLO.
 ## Architecture
 
 ```
-Prometheus  ──scrapes──►  quorumproof-exporter (metrics.py)
+Prometheus  ──scrapes──►  trustora-exporter (metrics.py)
      │
      ▼
 Prometheus Adapter  ──custom-metrics API──►  HPA
                                                │
                                     scales ▼
-                             quorumproof-api-server (Deployment)
+                             trustora-api-server (Deployment)
                                minReplicas: 2  maxReplicas: 10
 ```
 
@@ -69,7 +69,7 @@ Files:
 |---|---|---|---|
 | CPU utilisation | Resource | 50 % average | Leaves headroom before the 500 m limit; avoids throttling during ZK-proof verification. |
 | Memory utilisation | Resource | 70 % average | Prevents OOM kills during batch-verification bursts (search-index writes). |
-| `quorumproof_http_requests_per_second` | Pods (custom) | 200 req/s per replica | Above this threshold the p95 latency breaches 500 ms (see §Threshold Tuning). |
+| `trustora_http_requests_per_second` | Pods (custom) | 200 req/s per replica | Above this threshold the p95 latency breaches 500 ms (see §Threshold Tuning). |
 
 ### Scale-up behaviour
 
@@ -107,23 +107,23 @@ emitted by `monitoring/exporter/exporter.py` and `monitoring/exporter/metrics.py
 
 | Prometheus metric | Kind | Description |
 |---|---|---|
-| `quorumproof_api_requests_total` | Counter | Total HTTP requests received. Used to derive per-pod request rate via Prometheus Adapter recording rule `rate(...[2m])`. |
-| `quorumproof_api_errors_total` | Counter | Total error responses. Not used by HPA directly but exposed as `quorumproof_error_rate_per_second` for dashboards. |
-| `quorumproof_pending_attestations` | Gauge | Queued attestation requests. Available as a custom metric for queue-depth-based scaling if needed. |
+| `trustora_api_requests_total` | Counter | Total HTTP requests received. Used to derive per-pod request rate via Prometheus Adapter recording rule `rate(...[2m])`. |
+| `trustora_api_errors_total` | Counter | Total error responses. Not used by HPA directly but exposed as `trustora_error_rate_per_second` for dashboards. |
+| `trustora_pending_attestations` | Gauge | Queued attestation requests. Available as a custom metric for queue-depth-based scaling if needed. |
 
 ### Prometheus Adapter recording rule
 
 The adapter config in `k8s/prometheus-adapter-config.yaml` registers:
 
 ```
-quorumproof_http_requests_per_second
-  = rate(quorumproof_api_requests_total{namespace, pod}[2m])
+trustora_http_requests_per_second
+  = rate(trustora_api_requests_total{namespace, pod}[2m])
 ```
 
 Verify the metric is visible in the custom-metrics API:
 
 ```bash
-kubectl get --raw /apis/custom.metrics.k8s.io/v1beta1/namespaces/quorumproof/pods/*/quorumproof_http_requests_per_second | jq .
+kubectl get --raw /apis/custom.metrics.k8s.io/v1beta1/namespaces/trustora/pods/*/trustora_http_requests_per_second | jq .
 ```
 
 ---
@@ -182,10 +182,10 @@ LOAD_RPS=500 LOAD_DURATION=120 API_URL=http://localhost:3001 \
 
 ```bash
 # Port-forward the service
-kubectl -n quorumproof port-forward svc/quorumproof-api-server 8080:80 &
+kubectl -n trustora port-forward svc/trustora-api-server 8080:80 &
 
 # Run the HPA validation
-NAMESPACE=quorumproof API_URL=http://localhost:8080 \
+NAMESPACE=trustora API_URL=http://localhost:8080 \
   LOAD_RPS=600 LOAD_DURATION=180 \
   ./scripts/scaling_load_test.sh
 ```
@@ -208,17 +208,17 @@ LOAD_ISSUE_COUNT=2000 LOAD_VERIFY_COUNT=20000 LOAD_RPC_LATENCY_MS=80 \
 
 ```bash
 # Scale to 5 replicas immediately (bypasses HPA temporarily)
-kubectl -n quorumproof scale deployment quorumproof-api-server --replicas=5
+kubectl -n trustora scale deployment trustora-api-server --replicas=5
 
 # After the incident, re-enable HPA control by restoring min/max:
-kubectl -n quorumproof patch hpa quorumproof-api-server \
+kubectl -n trustora patch hpa trustora-api-server \
   -p '{"spec":{"minReplicas":2,"maxReplicas":10}}'
 ```
 
 ### Disable autoscaling temporarily
 
 ```bash
-kubectl -n quorumproof delete hpa quorumproof-api-server
+kubectl -n trustora delete hpa trustora-api-server
 # Re-enable:
 kubectl apply -f k8s/hpa.yaml
 ```
@@ -226,17 +226,17 @@ kubectl apply -f k8s/hpa.yaml
 ### Raise the max replicas for a planned event
 
 ```bash
-kubectl -n quorumproof patch hpa quorumproof-api-server \
+kubectl -n trustora patch hpa trustora-api-server \
   -p '{"spec":{"maxReplicas":20}}'
 # Revert after the event:
-kubectl -n quorumproof patch hpa quorumproof-api-server \
+kubectl -n trustora patch hpa trustora-api-server \
   -p '{"spec":{"maxReplicas":10}}'
 ```
 
 ### Check HPA status
 
 ```bash
-kubectl -n quorumproof describe hpa quorumproof-api-server
+kubectl -n trustora describe hpa trustora-api-server
 ```
 
 Key fields to check:
@@ -266,7 +266,7 @@ kubectl get --raw /apis/custom.metrics.k8s.io/v1beta1 | jq '.resources[].name'
 ### HPA is not scaling up under load
 
 1. Check that the Prometheus exporter is scraping correctly:
-   `curl http://localhost:3001/metrics/events | grep quorumproof_api_requests_total`
+   `curl http://localhost:3001/metrics/events | grep trustora_api_requests_total`
 2. Confirm the Prometheus Adapter config matches the metric labels in your
    cluster (namespace and pod label names must align).
 3. Ensure `metrics-server` is installed and healthy:

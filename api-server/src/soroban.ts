@@ -15,7 +15,7 @@ import { Histogram } from 'prom-client';
 
 const RPC_URL = process.env.STELLAR_RPC_URL ?? 'https://soroban-testnet.stellar.org';
 const NETWORK = (process.env.STELLAR_NETWORK ?? 'testnet') as keyof typeof PASSPHRASES;
-const CONTRACT_ID = process.env.CONTRACT_QUORUM_PROOF ?? '';
+const CONTRACT_ID = process.env.CONTRACT_TRUSTORA ?? '';
 
 const PASSPHRASES = {
   testnet: Networks.TESTNET,
@@ -27,7 +27,7 @@ const server = new StellarRpc.Server(RPC_URL);
 const networkPassphrase = PASSPHRASES[NETWORK] ?? Networks.TESTNET;
 
 export const contractInvocationDurationHistogram = new Histogram({
-  name: 'quorumproof_contract_invocation_duration_seconds',
+  name: 'trustora_contract_invocation_duration_seconds',
   help: 'Duration of Soroban contract invocations in seconds',
   labelNames: ['operation', 'status'],
   buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
@@ -48,7 +48,7 @@ export interface PreparedTransaction {
  * This server never signs or submits the transaction.
  */
 export async function prepareCalls(sourceAddress: string, calls: ContractCall[]): Promise<PreparedTransaction> {
-  if (!CONTRACT_ID) throw new Error('CONTRACT_QUORUM_PROOF env var not set');
+  if (!CONTRACT_ID) throw new Error('CONTRACT_TRUSTORA env var not set');
   if (calls.length === 0) throw new Error('At least one contract call is required');
 
   const account = await server.getAccount(sourceAddress);
@@ -147,7 +147,7 @@ export function deserializeContractState(retval: Parameters<typeof scValToNative
  * Design rationale: docs/adr/adr-015-read-only-api-server-via-simulation.md
  */
 export async function simulateCall(method: string, args: ReturnType<typeof nativeToScVal>[] = []) {
-  if (!CONTRACT_ID) throw new Error('CONTRACT_QUORUM_PROOF env var not set');
+  if (!CONTRACT_ID) throw new Error('CONTRACT_TRUSTORA env var not set');
 
   const cacheArgs = args.map((arg) => {
     try {

@@ -1,7 +1,7 @@
 //! Issue #987: Integration tests for credential holder earnings / access tracking.
 //!
 //! These tests are intentionally self-contained: instead of deploying the real
-//! `quorum_proof` contract (which the inline unit tests use), they deploy a tiny
+//! `trustora` contract (which the inline unit tests use), they deploy a tiny
 //! mock that implements only the `is_revoked(credential_id) -> bool` entrypoint
 //! that `sbt_registry` cross-calls. This keeps the access-tracking tests runnable
 //! and isolated from the rest of the workspace.
@@ -14,7 +14,7 @@ use soroban_sdk::{
 
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 
-// ── Minimal mock quorum_proof, exposing just `is_revoked` ────────────────────
+// ── Minimal mock trustora, exposing just `is_revoked` ────────────────────
 
 #[contracttype]
 enum MockKey {
@@ -22,10 +22,10 @@ enum MockKey {
 }
 
 #[contract]
-pub struct MockQuorumProof;
+pub struct MockTrustora;
 
 #[contractimpl]
-impl MockQuorumProof {
+impl MockTrustora {
     /// Mark a credential as revoked / not revoked.
     pub fn set_revoked(env: Env, credential_id: u64, revoked: bool) {
         env.storage()
@@ -33,7 +33,7 @@ impl MockQuorumProof {
             .set(&MockKey::Revoked(credential_id), &revoked);
     }
 
-    /// Mirrors quorum_proof::is_revoked — defaults to `false` (not revoked).
+    /// Mirrors trustora::is_revoked — defaults to `false` (not revoked).
     pub fn is_revoked(env: Env, credential_id: u64) -> bool {
         env.storage()
             .persistent()
@@ -45,7 +45,7 @@ impl MockQuorumProof {
 fn setup(env: &Env) -> (SbtRegistryContractClient<'static>, Address, Address) {
     env.mock_all_auths();
 
-    let qp_id = env.register_contract(None, MockQuorumProof);
+    let qp_id = env.register_contract(None, MockTrustora);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);
     let client = SbtRegistryContractClient::new(env, &sbt_id);
@@ -137,7 +137,7 @@ fn track_credential_access_revoked_panics() {
     let _owner = mint_for(&env, &client, cred_id);
 
     // Revoke the credential in the mock, then attempt to log access.
-    let qp = MockQuorumProofClient::new(&env, &qp_id);
+    let qp = MockTrustoraClient::new(&env, &qp_id);
     qp.set_revoked(&cred_id, &true);
 
     let verifier = Address::generate(&env);

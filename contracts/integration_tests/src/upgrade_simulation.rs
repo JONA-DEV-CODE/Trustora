@@ -18,7 +18,7 @@
 //
 // See docs/upgrade-testing.md and docs/adr/adr-011-state-versioning-and-upgrades.md.
 
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+use trustora::{TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env, Vec};
 use zk_verifier::{ZkVerifierContract, ZkVerifierContractClient};
@@ -77,7 +77,7 @@ fn to_std<T: soroban_sdk::TryFromVal<Env, soroban_sdk::Val> + soroban_sdk::IntoV
     v.iter().collect()
 }
 
-/// Populate a QuorumProof instance with a representative mix of state:
+/// Populate a Trustora instance with a representative mix of state:
 /// active, revoked and expiring credentials, several slices and attestations.
 fn populate(env: &Env) -> Fixture {
     env.mock_all_auths();
@@ -88,8 +88,8 @@ fn populate(env: &Env) -> Fixture {
     let a2 = Address::generate(env);
     let a3 = Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let mut slice_ids = std::vec::Vec::new();
@@ -136,7 +136,7 @@ fn populate(env: &Env) -> Fixture {
 }
 
 fn capture(env: &Env, fx: &Fixture) -> StateSnapshot {
-    let qp = QuorumProofContractClient::new(env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(env, &fx.qp_id);
 
     let credentials = fx
         .credential_ids
@@ -209,7 +209,7 @@ fn simulate_code_swap(env: &Env, qp_id: &Address) -> Env {
     let snapshot = env.to_snapshot();
     let upgraded = Env::from_snapshot(snapshot);
     upgraded.mock_all_auths();
-    upgraded.register_contract(Some(qp_id), QuorumProofContract);
+    upgraded.register_contract(Some(qp_id), TrustoraContract);
     upgraded
 }
 
@@ -236,7 +236,7 @@ fn upgrade_simulation_then_migration_preserves_state() {
     assert_eq!(before.state_version, 0, "fresh deployments start at schema v0");
 
     let upgraded = simulate_code_swap(&env, &fx.qp_id);
-    let qp = QuorumProofContractClient::new(&upgraded, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&upgraded, &fx.qp_id);
     qp.migrate_state(&fx.admin, &0u32, &1u32);
 
     let after = capture(&upgraded, &fx);
@@ -249,7 +249,7 @@ fn contract_remains_writable_after_upgrade() {
     let env = Env::default();
     let fx = populate(&env);
     let upgraded = simulate_code_swap(&env, &fx.qp_id);
-    let qp = QuorumProofContractClient::new(&upgraded, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&upgraded, &fx.qp_id);
 
     let issuer = Address::generate(&upgraded);
     let count_before = qp.get_credential_count();
@@ -280,7 +280,7 @@ fn repeated_upgrades_preserve_state() {
 fn migration_rejects_version_skip() {
     let env = Env::default();
     let fx = populate(&env);
-    QuorumProofContractClient::new(&env, &fx.qp_id).migrate_state(&fx.admin, &0u32, &2u32);
+    TrustoraContractClient::new(&env, &fx.qp_id).migrate_state(&fx.admin, &0u32, &2u32);
 }
 
 #[test]
@@ -288,7 +288,7 @@ fn migration_rejects_version_skip() {
 fn migration_rejects_replay() {
     let env = Env::default();
     let fx = populate(&env);
-    let qp = QuorumProofContractClient::new(&env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&env, &fx.qp_id);
     qp.migrate_state(&fx.admin, &0u32, &1u32);
     qp.migrate_state(&fx.admin, &0u32, &1u32);
 }
@@ -299,7 +299,7 @@ fn migration_rejects_non_admin() {
     let env = Env::default();
     let fx = populate(&env);
     let attacker = Address::generate(&env);
-    QuorumProofContractClient::new(&env, &fx.qp_id).migrate_state(&attacker, &0u32, &1u32);
+    TrustoraContractClient::new(&env, &fx.qp_id).migrate_state(&attacker, &0u32, &1u32);
 }
 
 #[test]
@@ -307,7 +307,7 @@ fn migration_rejects_non_admin() {
 fn migration_rejects_undefined_version() {
     let env = Env::default();
     let fx = populate(&env);
-    let qp = QuorumProofContractClient::new(&env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&env, &fx.qp_id);
     qp.migrate_state(&fx.admin, &0u32, &1u32);
     qp.migrate_state(&fx.admin, &1u32, &2u32);
 }
@@ -318,7 +318,7 @@ fn migration_rejects_undefined_version() {
 fn validate_upgrade_accepts_nonzero_hash_when_unpaused() {
     let env = Env::default();
     let fx = populate(&env);
-    let qp = QuorumProofContractClient::new(&env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&env, &fx.qp_id);
     qp.validate_upgrade(&BytesN::from_array(&env, &[7u8; 32]));
 }
 
@@ -327,7 +327,7 @@ fn validate_upgrade_accepts_nonzero_hash_when_unpaused() {
 fn validate_upgrade_rejects_zero_hash() {
     let env = Env::default();
     let fx = populate(&env);
-    let qp = QuorumProofContractClient::new(&env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&env, &fx.qp_id);
     qp.validate_upgrade(&BytesN::from_array(&env, &[0u8; 32]));
 }
 
@@ -336,18 +336,18 @@ fn validate_upgrade_rejects_zero_hash() {
 fn validate_upgrade_rejects_when_paused() {
     let env = Env::default();
     let fx = populate(&env);
-    let qp = QuorumProofContractClient::new(&env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&env, &fx.qp_id);
     qp.pause(&fx.admin);
     qp.validate_upgrade(&BytesN::from_array(&env, &[7u8; 32]));
 }
 
 #[test]
 #[should_panic(expected = "unauthorized")]
-fn quorum_proof_upgrade_rejects_non_admin() {
+fn trustora_upgrade_rejects_non_admin() {
     let env = Env::default();
     let fx = populate(&env);
     let attacker = Address::generate(&env);
-    QuorumProofContractClient::new(&env, &fx.qp_id)
+    TrustoraContractClient::new(&env, &fx.qp_id)
         .upgrade(&attacker, &BytesN::from_array(&env, &[7u8; 32]));
 }
 
@@ -356,7 +356,7 @@ fn failed_upgrade_attempt_leaves_state_untouched() {
     let env = Env::default();
     let fx = populate(&env);
     let before = capture(&env, &fx);
-    let qp = QuorumProofContractClient::new(&env, &fx.qp_id);
+    let qp = TrustoraContractClient::new(&env, &fx.qp_id);
 
     let res = qp.try_upgrade(&fx.admin, &BytesN::from_array(&env, &[0u8; 32]));
     assert!(res.is_err(), "zero-hash upgrade must fail");
@@ -369,7 +369,7 @@ fn sbt_registry_upgrade_rejects_non_admin() {
     let env = Env::default();
     env.mock_all_auths();
     let admin = Address::generate(&env);
-    let qp_id = env.register_contract(None, QuorumProofContract);
+    let qp_id = env.register_contract(None, TrustoraContract);
     let sbt_id = env.register_contract(None, SbtRegistryContract);
     let sbt = SbtRegistryContractClient::new(&env, &sbt_id);
     sbt.initialize(&admin, &qp_id);
@@ -382,7 +382,7 @@ fn sbt_registry_upgrade_rejects_zero_hash() {
     let env = Env::default();
     env.mock_all_auths();
     let admin = Address::generate(&env);
-    let qp_id = env.register_contract(None, QuorumProofContract);
+    let qp_id = env.register_contract(None, TrustoraContract);
     let sbt_id = env.register_contract(None, SbtRegistryContract);
     let sbt = SbtRegistryContractClient::new(&env, &sbt_id);
     sbt.initialize(&admin, &qp_id);

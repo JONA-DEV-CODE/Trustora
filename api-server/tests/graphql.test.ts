@@ -228,6 +228,8 @@ describe('POST & DELETE /api/graphql/subscriptions', () => {
     const tooLong = await request(app).delete(`/api/graphql/subscriptions/${'a'.repeat(129)}`);
     expect(tooLong.status).toBe(400);
     expect(tooLong.body.location).toBe('params');
+  });
+});
 
 function createSharedTestPubSub(): PubSubBackend {
   const handlers = new Map<string, Set<(payload: string) => void>>();

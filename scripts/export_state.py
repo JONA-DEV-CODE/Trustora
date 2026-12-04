@@ -7,7 +7,7 @@ Usage:
   python3 scripts/export_state.py --format csv  [--out state.csv]
 
 Requires: stellar-sdk  (pip install stellar-sdk)
-Env vars: STELLAR_RPC_URL, CONTRACT_QUORUM_PROOF
+Env vars: STELLAR_RPC_URL, CONTRACT_TRUSTORA
 """
 import argparse
 import csv
@@ -112,7 +112,7 @@ def write_csv(records: list[dict], path: str) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Export QuorumProof contract state")
+    parser = argparse.ArgumentParser(description="Export Trustora contract state")
     parser.add_argument("--format", choices=["json", "csv"], default="json")
     parser.add_argument("--credential-id", type=int, help="Export a single credential by ID")
     parser.add_argument("--max-id", type=int, default=1000, help="Upper bound for batch export")
@@ -120,7 +120,7 @@ def main() -> None:
     args = parser.parse_args()
 
     rpc_url = get_env("STELLAR_RPC_URL")
-    contract_id = get_env("CONTRACT_QUORUM_PROOF")
+    contract_id = get_env("CONTRACT_TRUSTORA")
     server = SorobanServer(rpc_url)
 
     if args.credential_id:

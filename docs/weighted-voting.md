@@ -53,7 +53,7 @@ records achieved, required, and total weight when a decision reaches threshold.
 
 ## Economic Security Analysis
 
-QuorumProof provides tools to quantify and mitigate the cost of attacking a slice's consensus threshold. See `docs/economic-security-model.md` for the complete formal model.
+Trustora provides tools to quantify and mitigate the cost of attacking a slice's consensus threshold. See `docs/economic-security-model.md` for the complete formal model.
 
 ### Attack Cost Estimation
 

@@ -1,6 +1,6 @@
 /**
  * Example: Credential Verification & Contract Invocation Client
- * Constructed using QuorumProof snippets: `qp-verify-credential`, `qp-invoke-contract`, `qp-ws-subscribe`.
+ * Constructed using Trustora snippets: `qp-verify-credential`, `qp-invoke-contract`, `qp-ws-subscribe`.
  */
 
 import { Contract, Operation, TransactionBuilder, BASE_FEE, Keypair } from "@stellar/stellar-sdk";
@@ -59,13 +59,13 @@ export async function invokeContract(
 }
 
 /**
- * Subscribes to live QuorumProof events using the `qp-ws-subscribe` pattern.
+ * Subscribes to live Trustora events using the `qp-ws-subscribe` pattern.
  */
 export function subscribeToEvents(url: string, onEvent: (data: any) => void) {
   const ws = new WebSocket(url);
 
   ws.onopen = () => {
-    console.log("Connected to QuorumProof event feed");
+    console.log("Connected to Trustora event feed");
     ws.send(JSON.stringify({ action: "subscribe", topic: "credentials" }));
   };
 

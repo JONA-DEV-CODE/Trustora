@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { credTypeLabel } from '../lib/credentialUtils';
-import type { Credential } from '../lib/contracts/quorumProof';
+import type { Credential } from '../lib/contracts/trustora';
 
 interface BulkRevokeDialogProps {
   credentials: Credential[];

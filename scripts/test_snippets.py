@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-scripts/test_snippets.py — Validate QuorumProof snippet definitions.
+scripts/test_snippets.py — Validate Trustora snippet definitions.
 Checks:
 - All .code-snippets files are valid JSON.
 - Every snippet has prefix, description, body.
-- Prefix naming adheres to 'qp-*' convention.
+- Prefix naming adheres to 'trustora-*' convention.
 """
 
 import json
@@ -13,8 +13,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SNIPPET_FILES = [
-    ROOT / ".vscode" / "quorumproof.code-snippets",
-    ROOT / "snippets" / "vscode" / "quorumproof.code-snippets",
+    ROOT / ".vscode" / "trustora.code-snippets",
+    ROOT / "snippets" / "vscode" / "trustora.code-snippets",
 ]
 
 def validate_snippets():
@@ -43,8 +43,8 @@ def validate_snippets():
             total_snippets += 1
             if "prefix" not in snippet:
                 errors.append(f"Snippet '{name}' in {file_path} missing 'prefix'")
-            elif not snippet["prefix"].startswith("qp-"):
-                errors.append(f"Snippet '{name}' prefix '{snippet['prefix']}' should start with 'qp-'")
+            elif not snippet["prefix"].startswith("trustora-"):
+                errors.append(f"Snippet '{name}' prefix '{snippet['prefix']}' should start with 'trustora-'")
 
             if "body" not in snippet:
                 errors.append(f"Snippet '{name}' in {file_path} missing 'body'")

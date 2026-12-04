@@ -43,7 +43,7 @@ jobs:
 
       - name: Build all contracts
         run: |
-          cargo build --release --target wasm32-unknown-unknown -p quorum_proof
+          cargo build --release --target wasm32-unknown-unknown -p trustora
           cargo build --release --target wasm32-unknown-unknown -p sbt_registry
           cargo build --release --target wasm32-unknown-unknown -p zk_verifier
 
@@ -317,7 +317,7 @@ jobs:
         run: cargo install cargo-mutants --locked
 
       - name: Run mutation tests
-        run: cargo mutants --package quorum_proof --package sbt_registry --package zk_verifier
+        run: cargo mutants --package trustora --package sbt_registry --package zk_verifier
 
       - name: Upload mutation report
         if: always()

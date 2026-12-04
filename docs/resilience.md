@@ -1,6 +1,6 @@
 # Resilience & Chaos Testing
 
-Issue #1003. Documents QuorumProof's resilience requirements for network
+Issue #1003. Documents Trustora's resilience requirements for network
 failures (delays, packet loss, service unavailability), the chaos-testing
 tooling added to verify them, and how to run it.
 
@@ -94,7 +94,7 @@ rejections):
 - `service-unavailable.yaml` — kills the RPC-dependent pod(s) outright.
 
 These require a Kubernetes cluster with Chaos Mesh installed and an
-`api-server` deployment labeled `app: quorumproof-api-server` — the repo does
+`api-server` deployment labeled `app: trustora-api-server` — the repo does
 not currently ship Kubernetes deployment manifests for `api-server` (see
 `monitoring/chaos/README.md` for prerequisites and usage). They are **not**
 wired into CI, since CI has no cluster to apply them to; they're for anyone

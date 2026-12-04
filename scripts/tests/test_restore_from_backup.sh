@@ -164,7 +164,7 @@ run_restore() {
   shift 2
   (
     PATH="$soroban_dir:$PATH" \
-    CONTRACT_QUORUM_PROOF="CTEST1234" \
+    CONTRACT_TRUSTORA="CTEST1234" \
     STELLAR_NETWORK="testnet" \
     "$RESTORE_SCRIPT" --backup "$backup" "$@" \
       > "$WORK_DIR/stdout.log" 2>"$WORK_DIR/stderr.log"

@@ -18,7 +18,7 @@ race against the same testnet contracts.
 
 ## Pipeline steps
 
-1. **Build** — compiles `quorum_proof`, `sbt_registry`, and `zk_verifier` to
+1. **Build** — compiles `trustora`, `sbt_registry`, and `zk_verifier` to
    `wasm32-unknown-unknown` release WASM.
 2. **Restore manifest** — pulls the last successful `testnet-deployment.json`
    from the GitHub Actions cache (`testnet-deployment-manifest` key), so
@@ -31,7 +31,7 @@ race against the same testnet contracts.
      "deployed_at": "2026-07-26T12:00:00Z",
      "deployer": "G...",
      "contracts": {
-       "quorum_proof": "C...",
+       "trustora": "C...",
        "sbt_registry": "C...",
        "zk_verifier": "C..."
      }

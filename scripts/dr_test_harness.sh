@@ -35,7 +35,7 @@ if [[ -f "$ROOT_DIR/.env" ]]; then
 fi
 
 # ── Defaults ──────────────────────────────────────────────────────────────────
-NAMESPACE="${NAMESPACE:-quorumproof}"
+NAMESPACE="${NAMESPACE:-trustora}"
 API_URL="${API_URL:-http://localhost:3001}"
 DRY_RUN=false
 RUN_ALL=false
@@ -198,7 +198,7 @@ scenario_key_rotation() {
 
   info "Simulating key rotation: verifying /health remains accessible (unauthenticated)..."
   # Health endpoint is unauthenticated; authenticated endpoints would need
-  # a test API key injected via QUORUMPROOF_TEST_API_KEY env var.
+  # a test API key injected via TRUSTORA_TEST_API_KEY env var.
   if ! curl -sf "${API_URL}/health" -o /dev/null; then
     error "Health check failed during key rotation simulation"
     record_result "key_rotation" "FAIL(health)" "$(( SECONDS - start ))"
@@ -230,7 +230,7 @@ scenario_pod_kill() {
   fi
 
   info "Deleting all api-server pods in namespace $NAMESPACE..."
-  kubectl -n "$NAMESPACE" delete pods -l app=quorumproof-api-server --force \
+  kubectl -n "$NAMESPACE" delete pods -l app=trustora-api-server --force \
     --grace-period=0 2>/dev/null || true
 
   info "Polling for recovery (RTO: ${RTO[pod_kill]}s)..."
@@ -353,7 +353,7 @@ EOF
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 main() {
-  section "QuorumProof DR Test Harness"
+  section "Trustora DR Test Harness"
   info "Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
   info "Dry run:   $DRY_RUN"
   echo

@@ -1,8 +1,8 @@
-// QuorumProof REST quickstart — Go (standard library only).
+// Trustora REST quickstart — Go (standard library only).
 //
 // Implements the scenario in ../SPEC.md. Run:
 //
-//	QP_API_URL=http://localhost:3000 go run .
+//	TRUSTORA_API_URL=http://localhost:3000 go run .
 package main
 
 import (
@@ -16,7 +16,7 @@ import (
 )
 
 var (
-	baseURL = strings.TrimRight(getenv("QP_API_URL", "http://localhost:3000"), "/")
+	baseURL = strings.TrimRight(getenv("TRUSTORA_API_URL", "http://localhost:3000"), "/")
 	apiKey  = os.Getenv("QP_API_KEY")
 	client  = &http.Client{Timeout: 10 * time.Second}
 )

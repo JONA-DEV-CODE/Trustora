@@ -1,4 +1,4 @@
-import type { Credential } from './contracts/quorumProof';
+import type { Credential } from './contracts/trustora';
 import { credTypeLabel, formatTimestamp } from './credentialUtils';
 
 export interface ExportOptions {
@@ -68,7 +68,7 @@ function credentialTemplate(credential: Credential, id: string, qrUrl: string, v
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuorumProof Credential #${id}</title>
+  <title>Trustora Credential #${id}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -257,7 +257,7 @@ function credentialTemplate(credential: Credential, id: string, qrUrl: string, v
       <div class="header-badge ${isRevoked ? 'badge-revoked' : 'badge-active'}">
         ${isRevoked ? '● Revoked' : '● Active'}
       </div>
-      <h1>⬡ QuorumProof Credential</h1>
+      <h1>⬡ Trustora Credential</h1>
       <p class="subtitle">Verifiable credential anchored on the Stellar Soroban blockchain</p>
     </div>
 
@@ -319,7 +319,7 @@ function credentialTemplate(credential: Credential, id: string, qrUrl: string, v
     </div>
 
     <div class="footer">
-      <div class="footer-logo">⬡ QuorumProof</div>
+      <div class="footer-logo">⬡ Trustora</div>
       <div class="footer-text">Issued ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
     </div>
   </div>

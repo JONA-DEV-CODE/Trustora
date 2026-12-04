@@ -1,9 +1,9 @@
 # Migration Guides Between Versions
 
-Step-by-step upgrade guides for every versioned surface of QuorumProof, with
+Step-by-step upgrade guides for every versioned surface of Trustora, with
 the breaking changes in each version and how to roll back (issue #1641).
 
-QuorumProof has **four independently versioned surfaces**. Find the one(s)
+Trustora has **four independently versioned surfaces**. Find the one(s)
 your upgrade touches, then follow that guide:
 
 | Surface | Versions | Who migrates | Guide |
@@ -140,12 +140,12 @@ client version, so rollback is immediate. This option disappears on
 
 1. Read the current version — it must be `0`:
    ```bash
-   stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+   stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
      -- get_state_version
    ```
 2. Migrate one step. `to_version` must equal `from_version + 1`:
    ```bash
-   stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+   stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
      --source-account admin -- migrate_state \
      --admin "$ADMIN_ADDRESS" --from_version 0 --to_version 1
    ```
@@ -182,21 +182,21 @@ across many transactions while the contract stays live.
 
 1. **Start the job:**
    ```bash
-   stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+   stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
      --source-account admin -- start_migration_v1_to_v2 --admin "$ADMIN_ADDRESS"
    ```
 2. **Drive chunks to completion.** Use the crash-safe orchestrator, which
    reads progress from the chain on every run and can be restarted at any
    time:
    ```bash
-   CONTRACT_QUORUM_PROOF=... STELLAR_SECRET_KEY=... \
+   CONTRACT_TRUSTORA=... STELLAR_SECRET_KEY=... \
      python3 scripts/migration_orchestrator.py --to-version 2 --chunk-size 100
    ```
    Or call `migrate_chunk_v1_to_v2 --admin ... --chunk_size 100` by hand
    until the checkpoint status is `Completed`.
 3. **Monitor progress:**
    ```bash
-   stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+   stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
      -- get_migration_status
    ```
    Watch `migrated_items`, `failed_items` and `status`.
@@ -206,9 +206,9 @@ across many transactions while the contract stays live.
 ### Verify
 
 ```bash
-stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
   -- validate_migration_integrity      # must return true
-stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
   -- get_schema_version                # must return 2
 ```
 
@@ -241,16 +241,16 @@ and keeps the contract address and storage.
 
 1. Record the current WASM hash — this is your rollback target:
    ```bash
-   stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+   stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
      -- get_upgrade_history
    ```
 2. Run pre-upgrade checks:
    ```bash
-   ./scripts/pre_upgrade_checks.sh "$CONTRACT_QUORUM_PROOF" target/wasm32-unknown-unknown/release/quorum_proof.wasm
+   ./scripts/pre_upgrade_checks.sh "$CONTRACT_TRUSTORA" target/wasm32-unknown-unknown/release/trustora.wasm
    ```
 3. Upgrade with automatic smoke-test rollback:
    ```bash
-   ./scripts/upgrade_rollback.sh "$CONTRACT_QUORUM_PROOF" <new.wasm> <admin_key>
+   ./scripts/upgrade_rollback.sh "$CONTRACT_TRUSTORA" <new.wasm> <admin_key>
    ```
    The script snapshots the current hash, installs the new WASM, runs
    post-upgrade smoke tests and reverts automatically if they fail.
@@ -319,7 +319,7 @@ API-server database → schema/state migrations → contract WASM.
    file written by `upgrade_rollback.sh`).
 2. Call `upgrade` with that hash:
    ```bash
-   stellar contract invoke --id "$CONTRACT_QUORUM_PROOF" --network "$NETWORK" \
+   stellar contract invoke --id "$CONTRACT_TRUSTORA" --network "$NETWORK" \
      --source-account admin -- upgrade \
      --admin "$ADMIN_ADDRESS" --new_wasm_hash <previous_hash>
    ```

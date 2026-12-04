@@ -17,7 +17,7 @@ export { ClaimType }
 const CONTRACT_ID = import.meta.env.VITE_CONTRACT_ZK_VERIFIER as string
 
 if (!CONTRACT_ID) {
-  console.warn('[QuorumProof] VITE_CONTRACT_ZK_VERIFIER is not set.')
+  console.warn('[Trustora] VITE_CONTRACT_ZK_VERIFIER is not set.')
 }
 
 /**

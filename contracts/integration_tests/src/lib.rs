@@ -54,12 +54,12 @@ mod upgrade_safety;
 #[cfg(test)]
 mod upgrade_simulation;
 
-// Integration tests for QuorumProof contract interactions (#364)
+// Integration tests for Trustora contract interactions (#364)
 // Covers multi-contract scenarios and end-to-end credential lifecycle flows.
 
 #[cfg(test)]
 mod integration {
-    use quorum_proof::{ClaimType as QpClaimType, QuorumProofContract, QuorumProofContractClient};
+    use trustora::{ClaimType as QpClaimType, TrustoraContract, TrustoraContractClient};
     use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
     use zk_verifier::{ClaimType, ZkVerifierContract, ZkVerifierContractClient};
     use soroban_sdk::{
@@ -70,7 +70,7 @@ mod integration {
     // ── Shared setup ──────────────────────────────────────────────────────────
 
     struct Contracts<'a> {
-        qp: QuorumProofContractClient<'a>,
+        qp: TrustoraContractClient<'a>,
         sbt: SbtRegistryContractClient<'a>,
         zk: ZkVerifierContractClient<'a>,
         admin: soroban_sdk::Address,
@@ -86,8 +86,8 @@ mod integration {
 
         let admin = soroban_sdk::Address::generate(env);
 
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp = QuorumProofContractClient::new(env, &qp_id);
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp = TrustoraContractClient::new(env, &qp_id);
         qp.initialize(&admin);
 
         let sbt_id = env.register_contract(None, SbtRegistryContract);
@@ -432,8 +432,8 @@ mod integration {
 
         let admin = soroban_sdk::Address::generate(&env);
 
-        let qp_id = env.register_contract(None, QuorumProofContract);
-        let qp = QuorumProofContractClient::new(&env, &qp_id);
+        let qp_id = env.register_contract(None, TrustoraContract);
+        let qp = TrustoraContractClient::new(&env, &qp_id);
         qp.initialize(&admin);
 
         let sbt_id = env.register_contract(None, SbtRegistryContract);

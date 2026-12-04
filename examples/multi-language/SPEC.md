@@ -1,7 +1,7 @@
 # Multi-language example specification
 
 Every language implementation in this directory performs **the same
-scenario** against the QuorumProof REST API and prints **byte-identical
+scenario** against the Trustora REST API and prints **byte-identical
 output**. This is what makes the examples testable: the harness in
 [`scripts/check_code_examples.sh`](../../scripts/check_code_examples.sh) runs
 each one against [`mock_server.py`](./mock_server.py) and diffs stdout against
@@ -11,17 +11,17 @@ each one against [`mock_server.py`](./mock_server.py) and diffs stdout against
 
 | Env var | Default | Meaning |
 |---|---|---|
-| `QP_API_URL` | `http://localhost:3000` | Base URL of the API server (no trailing slash). |
+| `TRUSTORA_API_URL` | `http://localhost:3000` | Base URL of the API server (no trailing slash). |
 | `QP_API_KEY` | _(unset)_ | Sent as the `x-api-key` header when set. |
 
 ## Scenario
 
-1. **Fetch a credential** — `GET {QP_API_URL}/api/v2/credentials/42`.
+1. **Fetch a credential** — `GET {TRUSTORA_API_URL}/api/v2/credentials/42`.
    Print:
    ```
    credential 42: type=<credential_type> revoked=<true|false> issuer=<issuer>
    ```
-2. **Batch-verify claims** — `POST {QP_API_URL}/api/verify/batch` with body
+2. **Batch-verify claims** — `POST {TRUSTORA_API_URL}/api/verify/batch` with body
    ```json
    { "items": [
        { "credential_id": 42, "claim_type": "HasDegree" },
@@ -33,7 +33,7 @@ each one against [`mock_server.py`](./mock_server.py) and diffs stdout against
    batch: total=<n> verified=<n> not_found=<n> duplicates=<n>
      <credential_id> <claim_type> -> <status>
    ```
-3. **Handle a missing credential** — `GET {QP_API_URL}/api/v2/credentials/99`.
+3. **Handle a missing credential** — `GET {TRUSTORA_API_URL}/api/v2/credentials/99`.
    The server answers `404` with an RFC 9457 Problem Details body. Print:
    ```
    credential 99: not found (<title>)

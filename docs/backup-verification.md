@@ -48,19 +48,19 @@ verified, so a bad run never deletes the last good backup.
 
 ```bash
 # Local, unencrypted
-CONTRACT_QUORUM_PROOF=<id> ./scripts/automated_backup.sh --network testnet
+CONTRACT_TRUSTORA=<id> ./scripts/automated_backup.sh --network testnet
 
 # Production-equivalent
 export BACKUP_ENCRYPTION_KEY=...
-./scripts/automated_backup.sh --network mainnet --encrypt --upload quorumproof-backups
+./scripts/automated_backup.sh --network mainnet --encrypt --upload trustora-backups
 
 # Verify a backup you already have (no export)
-./scripts/automated_backup.sh --skip-export backups/daily/quorumproof-2026-09-01_02-00-00.json.enc
+./scripts/automated_backup.sh --skip-export backups/daily/trustora-2026-09-01_02-00-00.json.enc
 ```
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `CONTRACT_QUORUM_PROOF` | — | Contract to export (not needed with `--skip-export`). |
+| `CONTRACT_TRUSTORA` | — | Contract to export (not needed with `--skip-export`). |
 | `BACKUP_ENCRYPTION_KEY` | — | Required for `--encrypt` and to verify `.enc` files. |
 | `BACKUP_RETENTION_DAYS` | `30` | Local retention window (`--retention-days` overrides). |
 | `BACKUP_NOTIFY_WEBHOOK` | — | Slack/Teams webhook for failure notifications. |
@@ -75,13 +75,13 @@ silent deletion, and a schedule that has quietly stopped running.
 | Check | Fails when |
 |---|---|
 | Checksum | A verified manifest entry's file (local, or S3 with `--remote`) no longer hashes to the recorded SHA-256. |
-| Accounting | A `quorumproof-*` file exists on disk with no verified manifest entry. |
+| Accounting | A `trustora-*` file exists on disk with no verified manifest entry. |
 | Freshness | A network's newest verified backup is older than `--max-age-hours` (default 26h). |
 | Deep (`--deep`) | The newest backup no longer decrypts with the current key, or fails `verify_backup.sh --dry-run-restore`. |
 
 ```bash
 ./scripts/check_backup_integrity.sh                       # local set
-./scripts/check_backup_integrity.sh --remote quorumproof-backups   # also check S3
+./scripts/check_backup_integrity.sh --remote trustora-backups   # also check S3
 ./scripts/check_backup_integrity.sh --deep                # plus restore dry-run on newest
 ```
 
@@ -96,11 +96,11 @@ retired key is only recoverable while that key is still available.
 {
   "backups": [
     {
-      "file": "quorumproof-2026-09-01_02-00-00.json.enc",
+      "file": "trustora-2026-09-01_02-00-00.json.enc",
       "sha256": "9f2c…",
       "network": "mainnet",
       "encrypted": true,
-      "s3_uri": "s3://quorumproof-backups/quorumproof/mainnet/quorumproof-2026-09-01_02-00-00.json.enc",
+      "s3_uri": "s3://trustora-backups/trustora/mainnet/trustora-2026-09-01_02-00-00.json.enc",
       "status": "verified",
       "detail": "",
       "verified_at": "2026-09-01T02:03:12Z"

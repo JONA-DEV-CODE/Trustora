@@ -434,7 +434,7 @@ export default function GdprRequest() {
             target="_blank"
             rel="noopener"
           >
-            QuorumProof
+            Trustora
           </a>
         </div>
       </footer>

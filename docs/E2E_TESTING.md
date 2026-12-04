@@ -1,4 +1,4 @@
-# End-to-End Testing Guide for QuorumProof
+# End-to-End Testing Guide for Trustora
 
 This guide covers end-to-end (E2E) testing on Stellar's testnet and futurenet networks, which validate credential workflows in actual network conditions beyond local unit testing.
 
@@ -57,7 +57,7 @@ STELLAR_NETWORK=testnet
 STELLAR_RPC_URL=https://soroban-testnet.stellar.org
 
 # Contract addresses (after deployment)
-CONTRACT_QUORUM_PROOF=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
+CONTRACT_TRUSTORA=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 CONTRACT_SBT_REGISTRY=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 CONTRACT_ZK_VERIFIER=CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABSC4
 

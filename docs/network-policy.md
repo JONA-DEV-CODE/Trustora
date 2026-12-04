@@ -1,12 +1,12 @@
 # Network Policy for Pod Security
 
 **Issue #1655** — Network policies aren't enforced. This document describes the
-Kubernetes NetworkPolicy architecture for QuorumProof: what is allowed, what is
+Kubernetes NetworkPolicy architecture for Trustora: what is allowed, what is
 blocked, how to test, and how to maintain policies as the cluster evolves.
 
 ## Overview
 
-Without NetworkPolicies, any compromised pod in the `quorumproof` namespace can
+Without NetworkPolicies, any compromised pod in the `trustora` namespace can
 reach any other pod — database, monitoring, or application — on any port. This
 enables trivial lateral movement by an attacker who has exploited a single
 service.
@@ -30,7 +30,7 @@ allow rule.
 
 ## Traffic Matrix
 
-### API Server (`app: quorumproof-api-server`)
+### API Server (`app: trustora-api-server`)
 
 | Direction | Source/Dest | Port | Allowed | Reason |
 |-----------|------------|------|---------|--------|
@@ -39,8 +39,8 @@ allow rule.
 | Ingress | Node CIDR (10.0.0.0/8) | 3001 | ✅ | Kubelet health probes |
 | Ingress | Any other source | any | ❌ | Default deny |
 | Egress | kube-dns | 53/UDP+TCP | ✅ | DNS resolution |
-| Egress | `quorumproof-postgres` pod | 5432 | ✅ | Database |
-| Egress | `quorumproof-redis` pod | 6379 | ✅ | Cache |
+| Egress | `trustora-postgres` pod | 5432 | ✅ | Database |
+| Egress | `trustora-redis` pod | 6379 | ✅ | Cache |
 | Egress | External (0.0.0.0/0 excl. RFC-1918) | 443 | ✅ | Soroban RPC, webhooks |
 | Egress | Prometheus (monitoring ns) | 9090 | ✅ | Rule push / federation |
 | Egress | Any RFC-1918 address | any | ❌ | Block lateral movement |
@@ -51,8 +51,8 @@ allow rule.
 | Direction | Source/Dest | Port | Allowed |
 |-----------|------------|------|---------|
 | Ingress | Grafana | 9090 | ✅ |
-| Ingress | quorumproof namespace | 9090 | ✅ |
-| Egress | API server (quorumproof ns) | 3001 | ✅ |
+| Ingress | trustora namespace | 9090 | ✅ |
+| Egress | API server (trustora ns) | 3001 | ✅ |
 | Egress | Alertmanager | 9093 | ✅ |
 | Egress | kube-dns | 53 | ✅ |
 
@@ -73,9 +73,9 @@ kubectl apply -f k8s/network-policy/default-deny.yaml
 ### Verify policies are applied
 
 ```bash
-kubectl get networkpolicy -n quorumproof
+kubectl get networkpolicy -n trustora
 kubectl get networkpolicy -n monitoring
-kubectl describe networkpolicy default-deny-all -n quorumproof
+kubectl describe networkpolicy default-deny-all -n trustora
 ```
 
 ---
@@ -86,7 +86,7 @@ Run the automated connectivity tests:
 
 ```bash
 # Full test (requires cluster access and a running deployment)
-./scripts/test_network_policies.sh --namespace quorumproof
+./scripts/test_network_policies.sh --namespace trustora
 
 # Dry-run (print test plan without executing)
 ./scripts/test_network_policies.sh --dry-run
@@ -98,23 +98,23 @@ Run the automated connectivity tests:
 # 1. Verify an untrusted pod CANNOT reach the api-server
 kubectl run netpol-test \
   --image=ghcr.io/nicolaka/netshoot:latest \
-  --namespace=quorumproof \
+  --namespace=trustora \
   --restart=Never \
   --rm \
   -it \
-  -- curl -sf --max-time 5 http://quorumproof-api-server:3001/health
+  -- curl -sf --max-time 5 http://trustora-api-server:3001/health
 # Expected: connection timeout or refused (policy blocks it)
 
 # 2. Verify api-server CAN reach Stellar RPC
-kubectl exec -n quorumproof \
-  $(kubectl get pod -n quorumproof -l app=quorumproof-api-server -o name | head -1) \
+kubectl exec -n trustora \
+  $(kubectl get pod -n trustora -l app=trustora-api-server -o name | head -1) \
   -- curl -sf --max-time 5 https://soroban-testnet.stellar.org -o /dev/null && \
   echo "ALLOWED (expected)" || echo "BLOCKED (unexpected)"
 
 # 3. Verify Prometheus CAN scrape the api-server
 kubectl exec -n monitoring \
   $(kubectl get pod -n monitoring -l app=prometheus -o name | head -1) \
-  -- curl -sf --max-time 5 http://quorumproof-api-server.quorumproof.svc:3001/metrics/events
+  -- curl -sf --max-time 5 http://trustora-api-server.trustora.svc:3001/metrics/events
 ```
 
 ---
@@ -166,7 +166,7 @@ to enforce FQDN-based egress rules without maintaining IP lists.
 
 ### Blue-green deployments
 
-The `api-server-policy.yaml` uses `app: quorumproof-api-server` as the pod
+The `api-server-policy.yaml` uses `app: trustora-api-server` as the pod
 selector, which matches both `slot: blue` and `slot: green` pods. No policy
 update is required during blue-green slot switches. If you need slot-specific
 policies, add a `slot` label to the `podSelector`.
@@ -179,13 +179,13 @@ policies, add a `slot` label to the `podSelector`.
 
 ```bash
 # Check which policies apply to the pod
-kubectl describe pod <pod-name> -n quorumproof | grep -A5 "Labels:"
-kubectl get networkpolicy -n quorumproof -o yaml | \
+kubectl describe pod <pod-name> -n trustora | grep -A5 "Labels:"
+kubectl get networkpolicy -n trustora -o yaml | \
   grep -A10 "podSelector:"
 
 # Use netshoot for live debugging
 kubectl run debug --image=ghcr.io/nicolaka/netshoot --rm -it \
-  --namespace quorumproof -- tcpdump -i eth0 port 5432
+  --namespace trustora -- tcpdump -i eth0 port 5432
 ```
 
 ### Policy change not taking effect
@@ -193,7 +193,7 @@ kubectl run debug --image=ghcr.io/nicolaka/netshoot --rm -it \
 NetworkPolicy changes take effect immediately (no pod restart required). If
 changes don't appear to take effect, check:
 
-1. `kubectl get networkpolicy -n quorumproof` — verify the policy exists
+1. `kubectl get networkpolicy -n trustora` — verify the policy exists
 2. Check CNI plugin logs: `kubectl logs -n kube-system -l app=calico-node`
 3. Ensure the pod labels match the `podSelector` exactly
 

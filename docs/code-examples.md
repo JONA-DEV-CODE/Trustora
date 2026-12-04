@@ -1,6 +1,6 @@
 # Code Examples in Multiple Languages
 
-QuorumProof's REST API can be called from any language. This page shows the
+Trustora's REST API can be called from any language. This page shows the
 core flows in **Python, JavaScript, Rust and Go** and explains how those
 examples are tested and maintained (issue #1638).
 
@@ -27,7 +27,7 @@ Every example reads two environment variables:
 
 | Env var | Default | Meaning |
 |---|---|---|
-| `QP_API_URL` | `http://localhost:3000` | Base URL of the API server. |
+| `TRUSTORA_API_URL` | `http://localhost:3000` | Base URL of the API server. |
 | `QP_API_KEY` | _(unset)_ | Sent as the `x-api-key` header when set. |
 
 The examples use the **v2** credential routes (`/api/v2/...`), which return
@@ -249,7 +249,7 @@ For calling the Soroban contracts directly (rather than the REST API), see
 | Rust 1.70+ | `examples/multi-language/rust` | `cargo run --quiet` |
 | Go 1.21+ | `examples/multi-language/go` | `go run .` |
 
-Point `QP_API_URL` at a running API server, or at the mock server described
+Point `TRUSTORA_API_URL` at a running API server, or at the mock server described
 below.
 
 ---

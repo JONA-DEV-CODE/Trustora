@@ -5,7 +5,7 @@ import * as express from "express";
 /**
  * Consumer-Driven Contract Tests
  *
- * These tests define the expected contract between API consumers and the QuorumProof API.
+ * These tests define the expected contract between API consumers and the Trustora API.
  * They validate that the API adheres to its published contract and catch breaking changes.
  *
  * Structure:

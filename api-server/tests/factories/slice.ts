@@ -2,7 +2,7 @@
  * Quorum slice factory (Issue #1677).
  *
  * Produces JSON-shaped slices matching the `QuorumSlice` struct in
- * `contracts/quorum_proof/src/lib.rs`. The factory enforces the same basic
+ * `contracts/trustora/src/lib.rs`. The factory enforces the same basic
  * invariants the contract relies on, so tests cannot accidentally build a
  * slice that could never be satisfied.
  */

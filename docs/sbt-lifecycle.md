@@ -1,9 +1,9 @@
 # SBT Lifecycle — End-to-End Guide
 
 This document describes the complete lifecycle of a Soulbound Token (SBT) in
-QuorumProof: from quorum co-signing through minting, active use, suspension or
+Trustora: from quorum co-signing through minting, active use, suspension or
 revocation, and burn. It maps each lifecycle stage to the relevant
-`sbt_registry` and `quorum_proof` contract functions so contributors and
+`sbt_registry` and `trustora` contract functions so contributors and
 integrators have a single reference rather than having to reconstruct the flow
 from contract code and scattered docs.
 
@@ -27,12 +27,12 @@ from contract code and scattered docs.
                          ┌───────────────────────────────┐
                          │          credential            │
                          │  issue_credential() in         │
-                         │  quorum_proof                  │
+                         │  trustora                  │
                          └──────────────┬────────────────┘
                                         │
                                         ▼
                              ┌──────────────────┐
-                             │  CREDENTIAL ISSUED│  (on quorum_proof)
+                             │  CREDENTIAL ISSUED│  (on trustora)
                              └────────┬─────────┘
                                       │  quorum co-signing
                                       │  attest() reaches threshold
@@ -79,15 +79,15 @@ from contract code and scattered docs.
 
 ---
 
-## Stage 1 — Credential issuance (quorum_proof)
+## Stage 1 — Credential issuance (trustora)
 
-Before any SBT can exist there must be a `Credential` in the `quorum_proof`
+Before any SBT can exist there must be a `Credential` in the `trustora`
 contract.
 
 ### Function
 
 ```rust
-// contract: quorum_proof
+// contract: trustora
 issue_credential(
     env: Env,
     issuer: Address,       // must authorize
@@ -115,7 +115,7 @@ The call:
 
 ---
 
-## Stage 2 — Quorum co-signing (quorum_proof)
+## Stage 2 — Quorum co-signing (trustora)
 
 The issuer's credential is not yet considered valid for SBT minting until the
 configured quorum slice has co-signed it.
@@ -123,7 +123,7 @@ configured quorum slice has co-signed it.
 ### Functions
 
 ```rust
-// contract: quorum_proof
+// contract: trustora
 
 // Create a quorum slice (once per credential type / use case)
 create_slice(
@@ -157,7 +157,7 @@ Once the sum of attestor weights for a slice meets or exceeds `threshold`,
 ## Stage 3 — Minting (sbt_registry)
 
 The credential holder calls `mint` on the `sbt_registry` contract. The
-registry performs a cross-contract call to `quorum_proof.is_revoked` before
+registry performs a cross-contract call to `trustora.is_revoked` before
 minting (with a 1-hour ledger cache, ~720 ledgers at 5 s/ledger).
 
 ### Function
@@ -167,7 +167,7 @@ minting (with a 1-hour ledger cache, ~720 ledgers at 5 s/ledger).
 mint(
     env: Env,
     owner: Address,      // holder; must authorize
-    credential_id: u64,  // must exist and not be revoked in quorum_proof
+    credential_id: u64,  // must exist and not be revoked in trustora
     metadata_uri: Bytes, // IPFS URI, max 256 bytes, must begin with "ipfs://"
 ) -> u64  // returns token_id
 ```
@@ -176,7 +176,7 @@ Preconditions enforced:
 - `owner` is not on the admin blacklist.
 - No SBT already exists for this `(owner, credential_id)` pair.
 - If a whitelist exists for `credential_id`, `owner` must be on it.
-- The credential must not be revoked in `quorum_proof` (checked via cache then
+- The credential must not be revoked in `trustora` (checked via cache then
   cross-contract call).
 
 A `SoulboundToken` struct is stored in persistent storage with:
@@ -220,7 +220,7 @@ get_sbt_by_owner(env: Env, owner: Address) -> Vec<u64>
 // Total SBTs minted across all holders
 sbt_count(env: Env) -> u64
 
-// contract: quorum_proof
+// contract: trustora
 
 // Current expiry / renewal status
 get_credential_status(env: Env, credential_id: u64) -> CredentialStatus
@@ -258,14 +258,14 @@ assert_sbt_commitment(env, commitment, proof)  // panics on failure
 ## Stage 5 — Suspend / Revoke
 
 SBT status is driven by the state of the underlying `Credential` in
-`quorum_proof`. The SBT contract itself has no separate suspend/revoke
+`trustora`. The SBT contract itself has no separate suspend/revoke
 mechanism — it re-checks `is_revoked` on every `mint` call and caches the
 result.
 
 ### Suspension
 
 ```rust
-// contract: quorum_proof
+// contract: trustora
 suspend_credential(
     env: Env,
     issuer: Address,           // must be original issuer; must authorize
@@ -287,7 +287,7 @@ issuer to revoke the suspended credential and issue a new one.
 ### Revocation
 
 ```rust
-// contract: quorum_proof
+// contract: trustora
 revoke_credential(
     env: Env,
     issuer: Address,       // must be original issuer; must authorize
@@ -311,7 +311,7 @@ and the holder must mint a new SBT.
 ## Stage 6 — Expiry
 
 Credentials may be issued with an optional `expires_at` Unix timestamp. The
-`quorum_proof` contract tracks three expiry-related states:
+`trustora` contract tracks three expiry-related states:
 
 | `CredentialStatus` | Condition |
 |--------------------|-----------|
@@ -322,7 +322,7 @@ Credentials may be issued with an optional `expires_at` Unix timestamp. The
 ### Relevant functions
 
 ```rust
-// contract: quorum_proof
+// contract: trustora
 
 get_credential_status(env, credential_id) -> CredentialStatus
 is_expired(env, credential_id) -> bool
@@ -366,7 +366,7 @@ Both:
   entries from storage.
 - Emit a `burn` event and write notification / activity-log entries.
 
-Burning the SBT does **not** revoke the underlying credential in `quorum_proof`.
+Burning the SBT does **not** revoke the underlying credential in `trustora`.
 If the credential remains active, the holder could mint a new SBT for the same
 credential.
 
@@ -384,10 +384,10 @@ A typical verification check a hiring firm would run:
      sbt_registry.get_token(token_id) -> SoulboundToken { credential_id, ... }
 
 3. Check credential validity:
-     quorum_proof.is_revoked(credential_id)   -> false  ✓
-     quorum_proof.is_suspended(credential_id) -> false  ✓
-     quorum_proof.is_expired(credential_id)   -> false  ✓
-     quorum_proof.is_attested(credential_id, slice_id) -> true  ✓
+     trustora.is_revoked(credential_id)   -> false  ✓
+     trustora.is_suspended(credential_id) -> false  ✓
+     trustora.is_expired(credential_id)   -> false  ✓
+     trustora.is_attested(credential_id, slice_id) -> true  ✓
 
 4. Optionally verify a privacy-preserving proof (if the holder provided one
    out-of-band instead of revealing their address):
@@ -403,18 +403,18 @@ For a full integration example with code in TypeScript, Python, and Rust, see
 
 | Stage | Contract | Function |
 |-------|----------|----------|
-| Issue credential | `quorum_proof` | `issue_credential` |
-| Create quorum slice | `quorum_proof` | `create_slice` |
-| Co-sign credential | `quorum_proof` | `attest` |
+| Issue credential | `trustora` | `issue_credential` |
+| Create quorum slice | `trustora` | `create_slice` |
+| Co-sign credential | `trustora` | `attest` |
 | Mint SBT | `sbt_registry` | `mint` |
 | Query token | `sbt_registry` | `get_token`, `owner_of`, `get_tokens_by_owner` |
-| Check attestation | `quorum_proof` | `is_attested`, `is_attested_by_count` |
-| Check revoked | `quorum_proof` | `is_revoked` |
-| Check suspended | `quorum_proof` | `is_suspended` |
-| Check expired | `quorum_proof` | `is_expired`, `get_credential_status` |
-| Suspend credential | `quorum_proof` | `suspend_credential` |
-| Revoke credential | `quorum_proof` | `revoke_credential` |
-| Renew credential | `quorum_proof` | `renew_credential` |
+| Check attestation | `trustora` | `is_attested`, `is_attested_by_count` |
+| Check revoked | `trustora` | `is_revoked` |
+| Check suspended | `trustora` | `is_suspended` |
+| Check expired | `trustora` | `is_expired`, `get_credential_status` |
+| Suspend credential | `trustora` | `suspend_credential` |
+| Revoke credential | `trustora` | `revoke_credential` |
+| Renew credential | `trustora` | `renew_credential` |
 | Privacy-proof possession | `sbt_registry` | `create_sbt_possession_commitment`, `verify_sbt_commitment` |
 | Burn SBT | `sbt_registry` | `burn`, `burn_sbt` |
 | Recover SBT (wallet loss) | `sbt_registry` | `recover_sbt` (guardian-approved) |

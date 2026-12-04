@@ -1,6 +1,6 @@
 # Container Image Scanning (Issue #1651)
 
-Every container image QuorumProof ships is scanned for known vulnerabilities,
+Every container image Trustora ships is scanned for known vulnerabilities,
 embedded secrets and Dockerfile misconfigurations — on every PR that touches an
 image, on every push to `main`, and **daily** so that newly disclosed CVEs in
 already-merged images are caught.
@@ -84,8 +84,8 @@ On PRs, the check simply fails with the findings in the job summary.
 
 ```bash
 # one image
-docker build -t quorumproof/api-server:dev api-server
-scripts/scan_images.sh --image quorumproof/api-server:dev \
+docker build -t trustora/api-server:dev api-server
+scripts/scan_images.sh --image trustora/api-server:dev \
   --dockerfile api-server/Dockerfile --name api-server
 
 # every image in the repo

@@ -140,7 +140,7 @@ router.post('/webauthn/register/start', validate(schemas.webAuthnStart), (req: R
       user_id: challengeRecord.user_id,
       expires_at: new Date(challengeRecord.expires_at).toISOString(),
       rp: {
-        name: 'QuorumProof',
+        name: 'Trustora',
         id: process.env.WEBAUTHN_RP_ID ?? 'localhost',
       },
       user: {

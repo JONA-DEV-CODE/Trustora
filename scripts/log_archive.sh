@@ -2,7 +2,7 @@
 # scripts/log_archive.sh — #1653 Log retention enforcement + cold-storage archival.
 #
 # For hosts / docker-compose deployments that write file logs
-# (/var/log/quorumproof/*.log, see api-server/src/services/logger.ts). In AWS
+# (/var/log/trustora/*.log, see api-server/src/services/logger.ts). In AWS
 # the same policy is enforced by CloudWatch retention + the Firehose → S3
 # pipeline in infra/terraform/modules/log-archive; this script is the
 # equivalent for everything else.
@@ -27,26 +27,26 @@
 #   scripts/log_archive.sh [--dry-run] [--once | --loop <seconds>]
 #
 # Environment (defaults in brackets):
-#   LOG_DIR                     [/var/log/quorumproof]
+#   LOG_DIR                     [/var/log/trustora]
 #   LOG_ROTATE_MAX_MB           [100]
 #   LOG_LOCAL_RETENTION_DAYS    [7]
 #   LOG_ARCHIVE_BUCKET          [] — enables S3 archival
 #   LOG_ARCHIVE_PREFIX          [logs]
 #   LOG_ARCHIVE_STORAGE_CLASS   [GLACIER_IR]
-#   LOG_ARCHIVE_DIR             [/var/lib/quorumproof/log-archive]
+#   LOG_ARCHIVE_DIR             [/var/lib/trustora/log-archive]
 #   LOG_ARCHIVE_RETENTION_DAYS  [2555] (7 years)
 #
 # Requires: gzip, sha256sum; aws CLI when LOG_ARCHIVE_BUCKET is set.
 
 set -euo pipefail
 
-LOG_DIR="${LOG_DIR:-/var/log/quorumproof}"
+LOG_DIR="${LOG_DIR:-/var/log/trustora}"
 LOG_ROTATE_MAX_MB="${LOG_ROTATE_MAX_MB:-100}"
 LOG_LOCAL_RETENTION_DAYS="${LOG_LOCAL_RETENTION_DAYS:-7}"
 LOG_ARCHIVE_BUCKET="${LOG_ARCHIVE_BUCKET:-}"
 LOG_ARCHIVE_PREFIX="${LOG_ARCHIVE_PREFIX:-logs}"
 LOG_ARCHIVE_STORAGE_CLASS="${LOG_ARCHIVE_STORAGE_CLASS:-GLACIER_IR}"
-LOG_ARCHIVE_DIR="${LOG_ARCHIVE_DIR:-/var/lib/quorumproof/log-archive}"
+LOG_ARCHIVE_DIR="${LOG_ARCHIVE_DIR:-/var/lib/trustora/log-archive}"
 LOG_ARCHIVE_RETENTION_DAYS="${LOG_ARCHIVE_RETENTION_DAYS:-2555}"
 HOST_ID="${HOST_ID:-$(hostname)}"
 

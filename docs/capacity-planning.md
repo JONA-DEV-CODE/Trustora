@@ -1,6 +1,6 @@
 # Load Testing, Performance Benchmarks & Capacity Planning
 
-This document covers production load testing for the QuorumProof API, the
+This document covers production load testing for the Trustora API, the
 performance benchmarks it produces, and the resulting capacity planning and
 scaling recommendations. It complements [`websocket-scaling.md`](websocket-scaling.md)
 (connection fan-out) and [`resilience.md`](resilience.md) (failure handling)

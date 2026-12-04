@@ -1,1 +1,1 @@
-"""Tests for QuorumProof exporter."""
+"""Tests for Trustora exporter."""

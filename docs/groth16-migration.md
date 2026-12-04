@@ -404,4 +404,4 @@ This migration reflects improvements in:
 - **Production best practices** for key management
 - **Security audits** of proof systems
 
-Migration completed by QuorumProof team with support from Stellar Foundation.
+Migration completed by Trustora team with support from Stellar Foundation.

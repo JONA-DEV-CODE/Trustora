@@ -13,19 +13,19 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: quorumproof-api-server-blue
-  namespace: quorumproof
+  name: trustora-api-server-blue
+  namespace: trustora
   labels:
-    app: quorumproof-api-server
+    app: trustora-api-server
     slot: blue
-    app.kubernetes.io/name: quorumproof-api-server
+    app.kubernetes.io/name: trustora-api-server
     app.kubernetes.io/component: api
-    app.kubernetes.io/part-of: quorumproof
+    app.kubernetes.io/part-of: trustora
 spec:
   replicas: 2
   selector:
     matchLabels:
-      app: quorumproof-api-server
+      app: trustora-api-server
       slot: blue
   strategy:
     type: RollingUpdate
@@ -35,11 +35,11 @@ spec:
   template:
     metadata:
       labels:
-        app: quorumproof-api-server
+        app: trustora-api-server
         slot: blue
-        app.kubernetes.io/name: quorumproof-api-server
+        app.kubernetes.io/name: trustora-api-server
         app.kubernetes.io/component: api
-        app.kubernetes.io/part-of: quorumproof
+        app.kubernetes.io/part-of: trustora
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/path: "/metrics/events"
@@ -50,7 +50,7 @@ spec:
         - name: api-server
           # Tag is set at deploy time by scripts/blue_green_deploy.sh via
           # `kubectl set image`. Do not set :latest here. See issue #1825.
-          image: quorumproof/api-server:IMAGE_TAG
+          image: trustora/api-server:IMAGE_TAG
           imagePullPolicy: Always
           ports:
             - name: http
@@ -64,12 +64,12 @@ spec:
             - name: LOG_LEVEL
               value: info
             - name: LOG_FILE
-              value: /var/log/quorumproof/api.log
+              value: /var/log/trustora/api.log
             - name: DEPLOYMENT_SLOT
               value: blue
           envFrom:
             - secretRef:
-                name: quorumproof-api-server-env
+                name: trustora-api-server-env
           # Allow in-flight requests to drain after the Service stops routing
           # here, before SIGTERM reaches the process.
           lifecycle:
@@ -105,7 +105,7 @@ spec:
               memory: "512Mi"
           volumeMounts:
             - name: log-dir
-              mountPath: /var/log/quorumproof
+              mountPath: /var/log/trustora
       volumes:
         - name: log-dir
           emptyDir: {}

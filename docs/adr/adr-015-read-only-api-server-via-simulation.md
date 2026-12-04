@@ -17,7 +17,7 @@ credentials is also awkward to do directly against contract methods.
 
 ## Problem Statement
 
-How should off-chain clients read QuorumProof state, where should
+How should off-chain clients read Trustora state, where should
 credential state live, and should the API server be able to write on-chain?
 
 ## Alternatives Considered

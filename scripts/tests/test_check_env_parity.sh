@@ -46,7 +46,7 @@ write_parity_envs() {
   cat > "$ENV1" <<EOF
 STELLAR_NETWORK=testnet
 STELLAR_RPC_URL=https://soroban-testnet.stellar.org
-CONTRACT_QUORUM_PROOF=$CONTRACT_ID
+CONTRACT_TRUSTORA=$CONTRACT_ID
 CONTRACT_SBT_REGISTRY=$CONTRACT_ID
 CONTRACT_ZK_VERIFIER=$CONTRACT_ID
 RATE_LIMIT_MAX=100
@@ -58,7 +58,7 @@ write_drift_envs() {
   cat > "$ENV1" <<EOF
 STELLAR_NETWORK=testnet
 STELLAR_RPC_URL=https://wrong.example.com
-CONTRACT_QUORUM_PROOF=invalid
+CONTRACT_TRUSTORA=invalid
 CONTRACT_SBT_REGISTRY=$CONTRACT_ID
 CONTRACT_ZK_VERIFIER=
 EXTRA_ONLY=1
@@ -67,7 +67,7 @@ EOF
   cat > "$ENV2" <<EOF
 STELLAR_NETWORK=testnet
 STELLAR_RPC_URL=https://soroban-testnet.stellar.org
-CONTRACT_QUORUM_PROOF=$CONTRACT_ID
+CONTRACT_TRUSTORA=$CONTRACT_ID
 CONTRACT_SBT_REGISTRY=$CONTRACT_ID
 CONTRACT_ZK_VERIFIER=$CONTRACT_ID
 MISSING_KEY=value
@@ -144,7 +144,7 @@ assert_contains "missing key detected" "✗ MISSING: MISSING_KEY" "$out"
 assert_contains "extra key detected" "⚠ EXTRA: EXTRA_ONLY" "$out"
 assert_contains "placeholder detected" "⚠ PLACEHOLDER: SHARE_LINK_HMAC_SECRET" "$out"
 assert_contains "RPC mismatch detected" "✗ NETWORK DRIFT: STELLAR_RPC_URL mismatch" "$out"
-assert_contains "invalid contract format detected" "✗ INVALID FORMAT: CONTRACT_QUORUM_PROOF" "$out"
+assert_contains "invalid contract format detected" "✗ INVALID FORMAT: CONTRACT_TRUSTORA" "$out"
 assert_contains "missing required var detected" "✗ REQUIRED MISSING: CONTRACT_ZK_VERIFIER" "$out"
 assert_contains "drift total counted" "✗ 5 drift issue(s) found" "$out"
 assert_contains "extra-key warning counted" "⚠ 1 warning(s) (extra keys)" "$out"

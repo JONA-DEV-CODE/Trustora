@@ -71,7 +71,7 @@ async function renderCredentialPdf(
 
   doc
     .fontSize(20)
-    .text('QuorumProof Credential', logoEmbedded ? 125 : 50, 50);
+    .text('Trustora Credential', logoEmbedded ? 125 : 50, 50);
   doc.moveDown(logoEmbedded ? 1.5 : 2);
 
   doc.fontSize(12).fillColor('black');

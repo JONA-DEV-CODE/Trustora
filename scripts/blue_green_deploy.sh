@@ -2,7 +2,7 @@
 # scripts/blue_green_deploy.sh — Issue #1648: zero-downtime blue-green deploys
 # of the api-server on Kubernetes.
 #
-# Two identical Deployments (quorumproof-api-server-blue / -green, see
+# Two identical Deployments (trustora-api-server-blue / -green, see
 # k8s/blue-green/) run side by side. The live Service selects exactly one slot.
 # A release goes to the idle slot, is health-validated through the preview
 # Service, and only then does traffic switch — atomically, by patching the live
@@ -16,8 +16,8 @@
 #   ./scripts/blue_green_deploy.sh scale-down-idle    # release idle slot resources
 #
 # Environment:
-#   BG_NAMESPACE            — namespace (default: quorumproof)
-#   BG_APP                  — base name (default: quorumproof-api-server)
+#   BG_NAMESPACE            — namespace (default: trustora)
+#   BG_APP                  — base name (default: trustora-api-server)
 #   BG_REPLICAS             — replicas for the new slot (default: current active count, min 2)
 #   BG_ROLLOUT_TIMEOUT      — kubectl rollout timeout (default: 300s)
 #   BG_HEALTH_RETRIES       — health-check attempts before giving up (default: 10)
@@ -30,8 +30,8 @@
 
 set -euo pipefail
 
-NS="${BG_NAMESPACE:-quorumproof}"
-APP="${BG_APP:-quorumproof-api-server}"
+NS="${BG_NAMESPACE:-trustora}"
+APP="${BG_APP:-trustora-api-server}"
 LIVE_SVC="$APP"
 PREVIEW_SVC="$APP-preview"
 ROLLOUT_TIMEOUT="${BG_ROLLOUT_TIMEOUT:-300s}"
@@ -120,7 +120,7 @@ error_rate() {
   local slot="$1"
   [[ -z "$PROMETHEUS_URL" ]] && { echo 0; return; }
   # Same series as the api-latency dashboard, filtered to this slot's pods.
-  local q="sum(rate(quorumproof_api_errors_total{slot=\"$slot\"}[1m])) / clamp_min(sum(rate(quorumproof_api_request_duration_seconds_count{slot=\"$slot\"}[1m])), 1)"
+  local q="sum(rate(trustora_api_errors_total{slot=\"$slot\"}[1m])) / clamp_min(sum(rate(trustora_api_request_duration_seconds_count{slot=\"$slot\"}[1m])), 1)"
   curl -sf --get "$PROMETHEUS_URL/api/v1/query" --data-urlencode "query=$q" \
     | jq -r '.data.result[0].value[1] // "0"' 2>/dev/null || echo 0
 }
@@ -148,8 +148,8 @@ cmd_status() {
   local active idle
   active="$(active_slot)"; idle="$(other_slot "$active")"
   echo "live service : $LIVE_SVC -> $active"
-  echo "previous     : $(k get svc "$LIVE_SVC" -o jsonpath='{.metadata.annotations.quorumproof\.io/previous-slot}')"
-  echo "switched at  : $(k get svc "$LIVE_SVC" -o jsonpath='{.metadata.annotations.quorumproof\.io/switched-at}')"
+  echo "previous     : $(k get svc "$LIVE_SVC" -o jsonpath='{.metadata.annotations.trustora\.io/previous-slot}')"
+  echo "switched at  : $(k get svc "$LIVE_SVC" -o jsonpath='{.metadata.annotations.trustora\.io/switched-at}')"
   for s in "$active" "$idle"; do
     printf '%-6s image=%s ready=%s/%s\n' "$s" "$(slot_image "$s")" \
       "$(slot_ready "$s")" "$(k get deploy "$APP-$s" -o jsonpath='{.spec.replicas}')"
@@ -200,7 +200,7 @@ cmd_deploy() {
 cmd_rollback() {
   local active previous
   active="$(active_slot)"
-  previous="$(k get svc "$LIVE_SVC" -o jsonpath='{.metadata.annotations.quorumproof\.io/previous-slot}')"
+  previous="$(k get svc "$LIVE_SVC" -o jsonpath='{.metadata.annotations.trustora\.io/previous-slot}')"
   previous="${previous:-$(other_slot "$active")}"
 
   local ready

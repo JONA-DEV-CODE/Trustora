@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { BulkRevokeDialog } from '../BulkRevokeDialog';
-import type { Credential } from '../../lib/contracts/quorumProof';
+import type { Credential } from '../../lib/contracts/trustora';
 
 const credentials: Credential[] = [
   {

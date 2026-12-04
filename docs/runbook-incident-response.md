@@ -64,9 +64,9 @@ Choose the smallest action that stops the harm:
 **Emergency contract pause.** SEV-1 only. The IC must approve and record it:
 
 ```bash
-stellar contract invoke --network "$STELLAR_NETWORK" --id "$CONTRACT_QUORUM_PROOF" \
+stellar contract invoke --network "$STELLAR_NETWORK" --id "$CONTRACT_TRUSTORA" \
   --source-account "$ADMIN_KEY" -- pause --admin "$ADMIN_ADDRESS"
-stellar contract invoke --network "$STELLAR_NETWORK" --id "$CONTRACT_QUORUM_PROOF" -- is_paused
+stellar contract invoke --network "$STELLAR_NETWORK" --id "$CONTRACT_TRUSTORA" -- is_paused
 ```
 
 A pause blocks every write, including legitimate issuance and attestation.
@@ -90,7 +90,7 @@ The communications lead must announce it straight away.
        state has been verified (`./scripts/reconcile_state.sh`, the migration
        verifier, or credential spot checks):
        ```bash
-       stellar contract invoke --network "$STELLAR_NETWORK" --id "$CONTRACT_QUORUM_PROOF" \
+       stellar contract invoke --network "$STELLAR_NETWORK" --id "$CONTRACT_TRUSTORA" \
          --source-account "$ADMIN_KEY" -- unpause --admin "$ADMIN_ADDRESS"
        ```
 3. [ ] Watch the dashboards for 30 minutes. The alerts must clear and stay
@@ -118,7 +118,7 @@ The communications lead must announce it straight away.
 
 **Contract paused:**
 
-> As a precaution, QuorumProof contract writes (issuance, attestation,
+> As a precaution, Trustora contract writes (issuance, attestation,
 > revocation) are temporarily paused while we investigate *<issue>*. Verification
 > of existing credentials *<continues / is affected>*. Next update by
 > *<time UTC>*.

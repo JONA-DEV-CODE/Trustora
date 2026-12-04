@@ -13,8 +13,8 @@ import {
   getAttestors,
   isExpired,
   getSlice,
-} from '../lib/contracts/quorumProof';
-import type { Credential, QuorumSlice } from '../lib/contracts/quorumProof';
+} from '../lib/contracts/trustora';
+import type { Credential, QuorumSlice } from '../lib/contracts/trustora';
 import { decodeMetadataHash, getProofRequests } from '../stellar';
 import { credTypeLabel, formatTimestamp, formatAddress } from './Verify.utils';
 import { attestorRole, deriveStatus } from '../lib/credentialUtils';
@@ -323,7 +323,7 @@ export default function CredentialDetail() {
           Powered by{' '}
           <a href="https://stellar.org" target="_blank" rel="noopener">Stellar Soroban</a>
           {' · '}
-          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">QuorumProof</a>
+          <a href="https://github.com/Phantomcall/QuorumProof" target="_blank" rel="noopener">Trustora</a>
         </div>
       </footer>
 

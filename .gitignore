@@ -40,15 +40,14 @@ lcov.info
 !api-server/tests/__snapshots__/*.snap
 
 # Backup files
-*.bak
 *.bak.*
 **/*.rs.bak
 
 # Proptest regression files — excluded by default, but committed for
 # contracts where seeds are part of the test contract.
 **/proptest-regressions/
-!contracts/quorum_proof/proptest-regressions/
-!contracts/quorum_proof/proptest-regressions/**
+!contracts/trustora/proptest-regressions/
+!contracts/trustora/proptest-regressions/**
 !contracts/sbt_registry/proptest-regressions/
 !contracts/sbt_registry/proptest-regressions/**
 !contracts/zk_verifier/proptest-regressions/
@@ -65,7 +64,6 @@ perf.data
 perf.data.old
 
 # Editor temp / generated
-*.orig
 *.tmp
 .direnv/
 .envrc
@@ -105,10 +103,6 @@ api-server/dist/
 # generated from (api-server/openapi/openapi.json) IS committed.
 api-server/generated/
 
-# Durable runtime state (GDPR request store, crypto-shredding vault)
-.data/
-api-server/.data/
-
 # Hardhat build/fork cache (bridge integration test fixture)
 api-server/cache/
 api-server/artifacts/
@@ -129,11 +123,6 @@ mutants.out.old/
 
 # TLC model-checker state directory
 formal-verification/states/
-
-# Profiling and benchmark history output
-benches/history/*.json
-*.profraw
-*.profdata
 
 # Temporary / generated docs
 plan.md

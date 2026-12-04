@@ -95,7 +95,7 @@ resource "aws_route_table_association" "private" {
 
 # VPC flow logs → CloudWatch, retained per the log retention policy (#1653).
 resource "aws_cloudwatch_log_group" "flow_logs" {
-  name              = "/quorumproof/${var.name}/vpc-flow-logs"
+  name              = "/trustora/${var.name}/vpc-flow-logs"
   retention_in_days = var.flow_log_retention_days
 }
 

@@ -2,7 +2,7 @@
 
 ## Overview
 
-Comprehensive rate limiting and DDoS protection for the QuorumProof API server, preventing abuse including credential brute-forcing, proof flooding, and resource exhaustion attacks.
+Comprehensive rate limiting and DDoS protection for the Trustora API server, preventing abuse including credential brute-forcing, proof flooding, and resource exhaustion attacks.
 
 ## Rate Limiting
 

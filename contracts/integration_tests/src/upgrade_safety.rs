@@ -7,14 +7,14 @@
 //   2. No data loss — credentials, slices, attestations, and counts are intact.
 //   3. Rollback scenario — state version can be queried; a bad upgrade is blocked.
 
-use quorum_proof::{QuorumProofContract, QuorumProofContractClient};
+use trustora::{TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use soroban_sdk::{testutils::Address as _, Bytes, BytesN, Env, Vec};
 
 // ── Shared helpers ────────────────────────────────────────────────────────────
 
 struct Contracts<'a> {
-    qp: QuorumProofContractClient<'a>,
+    qp: TrustoraContractClient<'a>,
     sbt: SbtRegistryContractClient<'a>,
     admin: soroban_sdk::Address,
 }
@@ -23,8 +23,8 @@ fn setup(env: &Env) -> Contracts<'_> {
     env.mock_all_auths();
     let admin = soroban_sdk::Address::generate(env);
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp = QuorumProofContractClient::new(env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp = TrustoraContractClient::new(env, &qp_id);
     qp.initialize(&admin);
 
     let sbt_id = env.register_contract(None, SbtRegistryContract);
@@ -52,11 +52,11 @@ fn alt_wasm_hash(env: &Env) -> BytesN<32> {
 // which requires the target hash to correspond to WASM actually installed
 // in the host's storage — an arbitrary/made-up BytesN<32> (as used above)
 // fails with "Wasm does not exist". Uploading the real compiled
-// quorum_proof.wasm was tried and hits a separate incompatibility: the
+// trustora.wasm was tried and hits a separate incompatibility: the
 // wasm32 toolchain used to build it emits a WASM feature (reference-types)
 // that this pinned soroban-env-host version's module validator rejects.
 // Since these tests care about state surviving an upgrade+migrate call (not
-// about actually executing swapped-in code — quorum_proof's own test suite
+// about actually executing swapped-in code — trustora's own test suite
 // already covers upgrade()'s auth/validation logic directly, see
 // test_upgrade_success), we exercise the real auth + validate_upgrade path
 // for any test that expects the *call itself* to succeed, and tolerate the
@@ -66,7 +66,7 @@ fn alt_wasm_hash(env: &Env) -> BytesN<32> {
 /// actually having been swapped). Do NOT use this for tests asserting that
 /// `upgrade` itself must panic (unauthorized caller, paused, zero hash) —
 /// call `qp.upgrade(...)` directly there so the real panic still propagates.
-fn simulate_upgrade(qp: &QuorumProofContractClient, admin: &soroban_sdk::Address, wasm_hash: &BytesN<32>) {
+fn simulate_upgrade(qp: &TrustoraContractClient, admin: &soroban_sdk::Address, wasm_hash: &BytesN<32>) {
     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         qp.upgrade(admin, wasm_hash);
     }));
@@ -179,7 +179,7 @@ fn upgrade_preserves_attestation_state() {
     );
 }
 
-/// SBT ownership must survive an upgrade of the QuorumProof contract.
+/// SBT ownership must survive an upgrade of the Trustora contract.
 #[test]
 fn upgrade_preserves_sbt_ownership() {
     let env = Env::default();
@@ -194,7 +194,7 @@ fn upgrade_preserves_sbt_ownership() {
 
     let sbt_count_before = c.sbt.sbt_count();
 
-    // Upgrade the QuorumProof contract
+    // Upgrade the Trustora contract
     simulate_upgrade(&c.qp, &c.admin, &new_wasm_hash(&env));
 
     // SBT registry state is independent but must still be consistent

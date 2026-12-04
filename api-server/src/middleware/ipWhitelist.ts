@@ -51,7 +51,7 @@ let config: IPWhitelistConfig = {
   logDenials: true,
 };
 
-const DEFAULT_LOG_FILE = '/var/log/quorumproof/api.log';
+const DEFAULT_LOG_FILE = '/var/log/trustora/api.log';
 
 function getStructuredLogFilePath(): string {
   return process.env.LOG_FILE ?? DEFAULT_LOG_FILE;

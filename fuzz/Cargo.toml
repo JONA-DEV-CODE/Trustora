@@ -1,5 +1,5 @@
 [package]
-name = "quorum-proof-fuzz"
+name = "trustora-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2021"
@@ -11,15 +11,15 @@ cargo-fuzz = true
 libfuzzer-sys = "0.4"
 arbitrary = { version = "1", features = ["derive"] }
 soroban-sdk = { version = "21.0.0", features = ["testutils"] }
-quorum_proof = { path = "../contracts/quorum_proof", features = ["testutils"] }
+trustora = { path = "../contracts/trustora", features = ["testutils"] }
 sbt_registry = { path = "../contracts/sbt_registry", features = ["testutils"] }
 zk_verifier = { path = "../contracts/zk_verifier", features = ["testutils"] }
 bbs_plus_v1 = { path = "../contracts/bbs_plus_v1", features = ["std"] }
 rand = { version = "0.8", features = ["std", "std_rng"] }
 
 [[bin]]
-name = "fuzz_quorum_proof"
-path = "fuzz_targets/fuzz_quorum_proof.rs"
+name = "fuzz_trustora"
+path = "fuzz_targets/fuzz_trustora.rs"
 test = false
 doc = false
 

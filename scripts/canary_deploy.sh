@@ -41,7 +41,7 @@ notify() {
   if [[ -n "$NOTIFY_WEBHOOK" ]]; then
     curl -s -X POST "$NOTIFY_WEBHOOK" \
       -H 'Content-Type: application/json' \
-      -d "{\"text\":\"[QuorumProof Canary] $msg\"}" || true
+      -d "{\"text\":\"[Trustora Canary] $msg\"}" || true
   fi
 }
 
@@ -95,13 +95,13 @@ while [[ $ELAPSED -lt $CANARY_SOAK_SECONDS ]]; do
   # Error rate check via Prometheus
   ERROR_RATE=$(curl -sf \
     "${PROMETHEUS_URL}/api/v1/query" \
-    --data-urlencode 'query=rate(quorumproof_api_errors_total[1m])' \
+    --data-urlencode 'query=rate(trustora_api_errors_total[1m])' \
     | jq -r '.data.result[0].value[1] // "0"') || ERROR_RATE="0"
 
   # p95 latency check via Prometheus (convert to ms)
   LATENCY_P95_S=$(curl -sf \
     "${PROMETHEUS_URL}/api/v1/query" \
-    --data-urlencode 'query=histogram_quantile(0.95, rate(quorumproof_contract_invocation_duration_seconds_bucket[1m]))' \
+    --data-urlencode 'query=histogram_quantile(0.95, rate(trustora_contract_invocation_duration_seconds_bucket[1m]))' \
     | jq -r '.data.result[0].value[1] // "0"') || LATENCY_P95_S="0"
   LATENCY_P95_MS=$(echo "$LATENCY_P95_S * 1000" | awk '{printf "%.0f", $1 * 1000}')
 

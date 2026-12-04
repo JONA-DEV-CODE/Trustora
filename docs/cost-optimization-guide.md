@@ -99,6 +99,6 @@ Reviewing the current API surface against how `simulateCall` is invoked:
    — `monitoring/exporter/performance_regression.py` already flags p95
    latency regressions against a baseline; the same pattern (baseline +
    percentage-deviation alert) applies directly to
-   `quorumproof_gas_cost_avg_stroops` once this tracker's data is wired
+   `trustora_gas_cost_avg_stroops` once this tracker's data is wired
    into the Prometheus exporter, so an unexpectedly expensive contract
    change gets caught before it reaches production traffic.

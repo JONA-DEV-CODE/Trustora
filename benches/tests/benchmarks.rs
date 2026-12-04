@@ -17,13 +17,13 @@
 //   batch_issue (5)  : ~9_000_000 CPU / ~9_000_000 MEM
 //   batch_verify (5) : ~3_000_000 CPU / ~3_000_000 MEM
 //
-// Run with: `cargo test -p quorum-proof-benches -- --nocapture`
+// Run with: `cargo test -p trustora-benches -- --nocapture`
 //
 // ── Scaling / complexity-class gate (additive, does not replace the above) ──
 // `bench_*_scaling` tests below run select operations across a range of `n`
 // (capped at the contract's own MAX_BATCH_SIZE/MAX_ATTESTORS_PER_SLICE — no
 // real call can exceed those) and record each (n, cpu, mem) point via
-// `quorum_proof_benches::scaling::record_point`. They assert nothing
+// `trustora_benches::scaling::record_point`. They assert nothing
 // themselves beyond what they already asserted (e.g. bench_attest_scaling's
 // existing flat-threshold check); the actual complexity-class fit, cross-run
 // history, and pass/fail gate live in `src/bin/scaling_report.rs` — run it
@@ -32,10 +32,10 @@
 //   cargo run  --manifest-path benches/Cargo.toml --bin scaling_report
 // or just `scripts/scaling_benchmark_report.sh` to do both.
 use soroban_sdk::{testutils::Address as _, Address, Bytes, BytesN, Env, Vec};
-use quorum_proof::{ClaimType as QpClaimType, DidKeyType, QuorumProofContract, QuorumProofContractClient};
+use trustora::{ClaimType as QpClaimType, DidKeyType, TrustoraContract, TrustoraContractClient};
 use sbt_registry::{SbtRegistryContract, SbtRegistryContractClient};
 use zk_verifier::{AggregateProof, ClaimType, ZkVerifierContract, ZkVerifierContractClient};
-use quorum_proof_benches::scaling;
+use trustora_benches::scaling;
 
 // ── Regression thresholds (CPU instructions) ─────────────────────────────────
 // Each value = measured_baseline × 1.10 (10% regression gate).
@@ -123,10 +123,10 @@ fn measure_unlimited(env: &Env, f: impl FnOnce()) -> Metrics {
     }
 }
 
-fn setup_qp(env: &Env) -> (QuorumProofContractClient, Address) {
+fn setup_qp(env: &Env) -> (TrustoraContractClient, Address) {
     env.mock_all_auths();
-    let id = env.register_contract(None, QuorumProofContract);
-    let client = QuorumProofContractClient::new(env, &id);
+    let id = env.register_contract(None, TrustoraContract);
+    let client = TrustoraContractClient::new(env, &id);
     let admin = Address::generate(env);
     client.initialize(&admin);
     (client, admin)
@@ -148,7 +148,7 @@ fn setup_zk(env: &Env) -> (ZkVerifierContractClient, Address) {
     (client, admin)
 }
 
-// ── quorum_proof benchmarks ───────────────────────────────────────────────────
+// ── trustora benchmarks ───────────────────────────────────────────────────
 
 #[test]
 fn bench_issue_credential() {
@@ -243,8 +243,8 @@ fn bench_revoke_credential() {
 fn bench_mint_sbt() {
     let env = Env::default();
     env.mock_all_auths();
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp_client = QuorumProofContractClient::new(&env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp_client = TrustoraContractClient::new(&env, &qp_id);
     let admin = Address::generate(&env);
     qp_client.initialize(&admin);
 
@@ -270,8 +270,8 @@ fn bench_mint_sbt() {
 fn bench_burn_sbt() {
     let env = Env::default();
     env.mock_all_auths();
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp_client = QuorumProofContractClient::new(&env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp_client = TrustoraContractClient::new(&env, &qp_id);
     let admin = Address::generate(&env);
     qp_client.initialize(&admin);
 
@@ -441,7 +441,7 @@ fn bench_verify_aggregated_proofs_batch16() {
 /// Measures how attest cost scales with attestor count in a slice.
 /// Detects O(n²) regressions in attestation logic.
 ///
-/// n is capped at `MAX_ATTESTORS_PER_SLICE` (20, contracts/quorum_proof/src/lib.rs:37) —
+/// n is capped at `MAX_ATTESTORS_PER_SLICE` (20, contracts/trustora/src/lib.rs:37) —
 /// no real slice can ever have more attestors than that, so this is the full
 /// range reachable through the public contract API. Points are recorded via
 /// `scaling::record_point` for `bin/scaling_report.rs` to fit a complexity
@@ -480,19 +480,19 @@ fn bench_attest_scaling() {
 // ── Cross-contract: verify_engineer ──────────────────────────────────────────
 
 /// Benchmarks the full cross-contract verify_engineer path:
-/// QuorumProof → SbtRegistry (get_tokens_by_owner + get_token) → ZkVerifier (verify_claim).
+/// Trustora → SbtRegistry (get_tokens_by_owner + get_token) → ZkVerifier (verify_claim).
 /// This is the most expensive user-facing operation and the most regression-sensitive.
 #[test]
 fn bench_verify_engineer() {
     let env = Env::default();
-    // verify_engineer's cross-contract chain (QuorumProof -> ZkVerifier ->
+    // verify_engineer's cross-contract chain (Trustora -> ZkVerifier ->
     // SbtRegistry) needs non-root auth allowed, same as the equivalent
-    // quorum_proof unit tests — plain mock_all_auths() only covers
+    // trustora unit tests — plain mock_all_auths() only covers
     // top-level require_auth() calls.
     env.mock_all_auths_allowing_non_root_auth();
 
-    let qp_id = env.register_contract(None, QuorumProofContract);
-    let qp_client = QuorumProofContractClient::new(&env, &qp_id);
+    let qp_id = env.register_contract(None, TrustoraContract);
+    let qp_client = TrustoraContractClient::new(&env, &qp_id);
     let admin = Address::generate(&env);
     qp_client.initialize(&admin);
 
@@ -573,7 +573,7 @@ fn bench_batch_issue_credentials_5() {
 
 /// Measures how batch_issue_credentials cost scales with batch size.
 ///
-/// n is capped at `MAX_BATCH_SIZE` (50, contracts/quorum_proof/src/lib.rs:38) —
+/// n is capped at `MAX_BATCH_SIZE` (50, contracts/trustora/src/lib.rs:38) —
 /// no real batch call can ever exceed that, so this is the full range
 /// reachable through the public contract API. Data-collection only: points
 /// are recorded via `scaling::record_point` for `bin/scaling_report.rs` to
@@ -607,14 +607,14 @@ fn bench_batch_issue_credentials_scaling() {
 
 /// Issue #1398: Measures `batch_issue_credentials_by_did` across a batch-size
 /// sweep, with a slice already created at `MAX_ATTESTORS_PER_SLICE` (20,
-/// contracts/quorum_proof/src/lib.rs:74) attestors present in contract state —
+/// contracts/trustora/src/lib.rs:74) attestors present in contract state —
 /// the realistic worst case of a heavily-attested deployment issuing a large
 /// batch via the DID resolution path (register_did + DID lookup per subject
 /// adds real overhead the plain-Address `batch_issue_credentials` bench above
 /// doesn't capture).
 ///
 /// `n=100` is intentionally included even though it exceeds `MAX_BATCH_SIZE`
-/// (50, contracts/quorum_proof/src/lib.rs:75): the call reverts before doing
+/// (50, contracts/trustora/src/lib.rs:75): the call reverts before doing
 /// any issuance work, which *is* the practical batch-size ceiling this bench
 /// exists to document (see docs/batch-issuance-limits.md). It is recorded as
 /// a rejection, not a cpu/mem data point.
@@ -715,11 +715,11 @@ fn bench_verify_attestations_batch_5() {
 
 /// Measures how verify_attestations_batch cost scales with batch size.
 ///
-/// n is capped at `MAX_BATCH_SIZE` (50, contracts/quorum_proof/src/lib.rs:38).
+/// n is capped at `MAX_BATCH_SIZE` (50, contracts/trustora/src/lib.rs:38).
 /// This is the operation most likely to show superlinear growth: its
 /// implementation does a nested scan (per credential, per attestation
 /// record, linear scan over slice.attestors) rather than a map lookup —
-/// see contracts/quorum_proof/src/lib.rs:9894-9911. Data-collection only:
+/// see contracts/trustora/src/lib.rs:9894-9911. Data-collection only:
 /// points are recorded via `scaling::record_point`; the fixed n=5 threshold
 /// gate above is unaffected.
 #[test]

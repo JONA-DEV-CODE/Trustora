@@ -8,7 +8,7 @@ import {
   getCredentialsBySubject,
   getAttestors,
   revokeCredentials,
-} from '../../lib/contracts/quorumProof';
+} from '../../lib/contracts/trustora';
 import type { WalletState } from '../../context/WalletContextValue';
 
 vi.mock('../../components/Navbar', () => ({ Navbar: () => <div>Navbar</div> }));
@@ -16,7 +16,7 @@ vi.mock('../../hooks', () => ({
   useWallet: vi.fn(),
   useRealtimeUpdates: vi.fn(() => ({ status: 'polling', reconnect: vi.fn() })),
 }));
-vi.mock('../../lib/contracts/quorumProof', () => ({
+vi.mock('../../lib/contracts/trustora', () => ({
   getCredential: vi.fn(),
   getCredentialsBySubject: vi.fn(),
   getAttestors: vi.fn(),

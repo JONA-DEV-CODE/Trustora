@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scripts/verify_snapshot.sh — Verify integrity of a QuorumProof state snapshot.
+# scripts/verify_snapshot.sh — Verify integrity of a Trustora state snapshot.
 #
 # Usage:
 #   ./scripts/verify_snapshot.sh <snapshot.json>
